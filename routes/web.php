@@ -159,6 +159,3 @@ Route::get('/i/{slug}', ThemePage::class)->name('invitation.show');
 
 // Sinkronisasi Tema Crimson Botanical ke Database Hosting
 Route::get('/add-cb', [ThemeDeploymentController::class, 'addCrimsonBotanicalTheme'])->name('deploy.crimson-botanical');
-
-// Sinkronisasi Sementara Tema 3D Silent Haven ke Database Hosting
-Route::get('/add-sh', [ThemeDeploymentController::class, 'addSilentHavenTheme'])->name('deploy.3d-silent-haven');
