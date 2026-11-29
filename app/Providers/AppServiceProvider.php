@@ -9,6 +9,7 @@ use App\Livewire\Themes\RoyalGold;
 use App\Livewire\Themes\AdatBugis02;
 use App\Livewire\Themes\WeddingWalasuji;
 use App\Livewire\Themes\CrimsonBotanical;
+use App\Livewire\Themes\SilentHaven3d;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -78,6 +79,8 @@ class AppServiceProvider extends ServiceProvider
         Livewire::component('themes.adat-bugis-02', AdatBugis02::class);
         Livewire::component('themes.wedding-walasuji', WeddingWalasuji::class);
         Livewire::component('themes.crimson-botanical', CrimsonBotanical::class);
+        Livewire::component('themes.3d-silent-haven', SilentHaven3d::class);
+        Livewire::component('themes.silent-haven', SilentHaven3d::class);
         Paginator::useTailwind();
     }
 }

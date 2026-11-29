@@ -216,6 +216,14 @@ class ImageService
                 $rel = $bugisCoverRel;
             }
 
+            $silentHavenCoverRel = 'themes/3d-silent-haven/assets/img/og-cover.jpg';
+            if (str_ends_with(strtolower($rel), '.webp')
+                && str_starts_with($rel, 'themes/3d-silent-haven/assets/')
+                && is_file(public_path($silentHavenCoverRel))
+            ) {
+                $rel = $silentHavenCoverRel;
+            }
+
             if (is_file(public_path($rel))) {
                 $info = @getimagesize(public_path($rel));
 
