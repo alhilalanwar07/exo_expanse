@@ -210,6 +210,8 @@ class Builder extends Component
 
     public $childPhotoUpload = null;
 
+    public $celebrantPhotoUpload = null;
+
     public $musicUpload = null;
 
     public string $guestInput = '';
@@ -716,6 +718,34 @@ class Builder extends Component
         if (! empty($oldPhoto)) {
             Storage::disk('public')->delete($oldPhoto);
             Arr::set($this->event_data, 'child.photo', null);
+        }
+    }
+
+    public function updatedCelebrantPhotoUpload(): void
+    {
+        $this->validate([
+            'celebrantPhotoUpload' => 'image|max:5120', // 5MB
+        ]);
+
+        if ($this->celebrantPhotoUpload) {
+            $oldPhoto = Arr::get($this->event_data, 'celebrant.photo');
+            if (! empty($oldPhoto)) {
+                Storage::disk('public')->delete($oldPhoto);
+            }
+
+            $imageService = app(ImageService::class);
+            $path = $imageService->storeAsWebp($this->celebrantPhotoUpload, 'invitations/celebrants');
+            Arr::set($this->event_data, 'celebrant.photo', $path);
+            $this->celebrantPhotoUpload = null;
+        }
+    }
+
+    public function removeCelebrantPhoto(): void
+    {
+        $oldPhoto = Arr::get($this->event_data, 'celebrant.photo');
+        if (! empty($oldPhoto)) {
+            Storage::disk('public')->delete($oldPhoto);
+            Arr::set($this->event_data, 'celebrant.photo', null);
         }
     }
 

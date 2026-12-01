@@ -1,4 +1,4 @@
-@props(['wishes', 'totalWishesCount' => 0, 'enableRsvp' => true, 'enableWishes' => true, 'rsvpStatus' => 'confirmed', 'placeholder' => 'Tulis doa terbaik untuk ananda...'])
+@props(['wishes', 'totalWishesCount' => 0, 'enableRsvp' => true, 'enableWishes' => true, 'rsvpStatus' => 'confirmed', 'placeholder' => 'Tulis doa terbaik untuk ananda...', 'confirmedLabel' => 'InsyaAllah Hadir'])
 
 @if($enableRsvp || $enableWishes)
 <div class="space-y-5">
@@ -33,7 +33,7 @@
                         class="w-full px-3 py-2.5 rounded-xl text-sm border bg-white/90 focus:outline-none"
                         style="border-color: var(--theme-border); color: var(--theme-text);"
                     >
-                        <option value="confirmed">InsyaAllah Hadir</option>
+                        <option value="confirmed">{{ $confirmedLabel }}</option>
                         <option value="tentative">Masih Ragu</option>
                         <option value="declined">Maaf Tidak Hadir</option>
                     </select>
