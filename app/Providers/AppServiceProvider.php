@@ -10,6 +10,7 @@ use App\Domain\Invitations\Definitions\WeddingTypeDefinition;
 use App\Domain\Invitations\InvitationTypeRegistry;
 use App\Livewire\Themes\AdatBugis02;
 use App\Livewire\Themes\AqiqahSerenity;
+use App\Livewire\Themes\BirthdayLumiere;
 use App\Livewire\Themes\CrimsonBotanical;
 use App\Livewire\Themes\FloralRomance;
 use App\Livewire\Themes\Generic;
@@ -99,6 +100,7 @@ class AppServiceProvider extends ServiceProvider
         Livewire::component('themes.silent-haven', SilentHaven3d::class);
         Livewire::component('themes.aqiqah-serenity', AqiqahSerenity::class);
         Livewire::component('themes.khitan-royal-emerald', KhitanRoyalEmerald::class);
+        Livewire::component('themes.birthday-lumiere', BirthdayLumiere::class);
         Paginator::useTailwind();
     }
 }

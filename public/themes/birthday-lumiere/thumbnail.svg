@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="600" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="55%" stop-color="#FBF3E6"/>
+      <stop offset="100%" stop-color="#F5E4D0"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="120" y1="120" x2="480" y2="680" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D7A95B"/>
+      <stop offset="50%" stop-color="#B8863B"/>
+      <stop offset="100%" stop-color="#BE5A6A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="#D7A95B" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#D7A95B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <rect width="600" height="800" fill="url(#glow)"/>
+
+  <!-- Editorial Outer Frame -->
+  <rect x="34" y="34" width="532" height="732" rx="28" stroke="#B8863B" stroke-opacity="0.32" stroke-width="1.5"/>
+  <rect x="48" y="48" width="504" height="704" rx="22" stroke="#BE5A6A" stroke-opacity="0.18" stroke-width="1"/>
+
+  <!-- Starburst Sparkles -->
+  <path d="M485 110L490 135L515 140L490 145L485 170L480 145L455 140L480 135L485 110Z" fill="#B8863B" fill-opacity="0.55"/>
+  <path d="M122 175L125 190L140 193L125 196L122 211L119 196L104 193L119 190L122 175Z" fill="#BE5A6A" fill-opacity="0.45"/>
+  <circle cx="468" cy="585" r="5" fill="#BE5A6A" fill-opacity="0.35"/>
+  <circle cx="132" cy="555" r="4" fill="#B8863B" fill-opacity="0.4"/>
+
+  <!-- Eyebrow Pill -->
+  <rect x="195" y="102" width="210" height="34" rx="17" fill="#B8863B" fill-opacity="0.12" stroke="#B8863B" stroke-opacity="0.35"/>
+  <text x="300" y="124" text-anchor="middle" fill="#8C6226" font-family="sans-serif" font-size="12" font-weight="700" letter-spacing="3">BIRTHDAY EDITION</text>
+
+  <!-- Arch Centerpiece -->
+  <path d="M175 315C175 246 231 190 300 190C369 190 425 246 425 315V470C425 488 410 502 392 502H208C190 502 175 488 175 470V315Z" fill="#FFFFFF" stroke="url(#gold)" stroke-width="2.5"/>
+  <path d="M190 318C190 257 239 208 300 208C361 208 410 257 410 318V462C410 474 400 484 388 484H212C200 484 190 474 190 462V318Z" fill="#B8863B" fill-opacity="0.08"/>
+
+  <!-- Big Age Numeral -->
+  <text x="300" y="378" text-anchor="middle" fill="#261E1B" font-family="Georgia, serif" font-size="118" font-weight="700">17</text>
+  <text x="300" y="422" text-anchor="middle" fill="#BE5A6A" font-family="sans-serif" font-size="15" font-weight="700" letter-spacing="5">SWEET SEVENTEEN</text>
+
+  <!-- Title -->
+  <text x="300" y="572" text-anchor="middle" fill="#261E1B" font-family="Georgia, serif" font-size="44" font-weight="700">Birthday Lumiere</text>
+  <text x="300" y="610" text-anchor="middle" fill="#7A6A62" font-family="sans-serif" font-size="15" letter-spacing="2">ELEGANT &amp; PLAYFUL ADAPTIVE THEME</text>
+
+  <!-- Bottom CTA Pill Mock -->
+  <rect x="190" y="655" width="220" height="48" rx="24" fill="#2B211E"/>
+  <text x="300" y="685" text-anchor="middle" fill="#F2D49B" font-family="sans-serif" font-size="14" font-weight="700" letter-spacing="2">BUKA UNDANGAN</text>
+</svg>
