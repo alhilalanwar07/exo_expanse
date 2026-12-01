@@ -31,6 +31,22 @@
 
             <!-- Action Buttons: Added shrink-0 to protect buttons -->
             <div class="flex items-center gap-2 shrink-0">
+                @if($invitationId && $slug)
+                    <a
+                        href="{{ route('invitation.show', $slug) }}"
+                        target="_blank"
+                        id="builder-preview-link"
+                        class="px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-all flex items-center gap-1.5 border border-slate-200 dark:border-slate-600 sm:border-transparent"
+                        title="Lihat Undangan"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        </svg>
+                        <span class="hidden md:inline font-medium">Lihat</span>
+                    </a>
+                @endif
+
                 <!-- Save Button -->
                 <button wire:click="save" wire:loading.attr="disabled" class="px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-all flex items-center gap-2 border border-slate-200 dark:border-slate-600 sm:border-transparent">
                     <span wire:loading.remove wire:target="save">💾</span>
@@ -777,11 +793,7 @@
                                                         <div class="absolute inset-0 opacity-80 mix-blend-multiply bg-gradient-to-br from-white to-black"></div>
                                                         <div class="w-full h-full flex items-center justify-center" style="background: linear-gradient(135deg, {{ $selectedTheme->background_color ?? '#f8fafc' }} 0%, {{ $selectedTheme->secondary_color ?? '#e2e8f0' }} 100%);">
                                                             <span class="text-5xl opacity-80 drop-shadow-lg">
-                                                                @switch(strpos($selectedTheme->slug, 'gold') !== false ? 'gold' : (strpos($selectedTheme->slug, 'floral') !== false ? 'floral' : 'other'))
-                                                                    @case('gold') 👑 @break
-                                                                    @case('floral') 🌸 @break
-                                                                    @default 💍
-                                                                @endswitch
+                                                                {{ $selectedTheme->invitationType()->emoji() }}
                                                             </span>
                                                         </div>
                                                     @endif
@@ -797,10 +809,20 @@
                                                         Tema ini akan diterapkan pada undangan Anda. Semua layout dan pengaturan visual telah disesuaikan dengan template otomatis.
                                                     </p>
                                                     
-                                                    <button @click="showAll = true" type="button" class="w-full sm:w-auto px-5 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-xl transition-colors border border-slate-200 dark:border-slate-600 flex items-center justify-center gap-2">
-                                                        <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                                                        Ganti Tema
-                                                    </button>
+                                                    <div class="flex flex-wrap items-center gap-2.5">
+                                                        <button @click="showAll = true" type="button" class="w-full sm:w-auto px-5 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-xl transition-colors border border-slate-200 dark:border-slate-600 flex items-center justify-center gap-2">
+                                                            <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                                            Ganti Tema
+                                                        </button>
+                                                        <a
+                                                            href="{{ route('invitation.demo', ['type' => $selectedTheme->invitationType()->value, 'theme' => $selectedTheme->slug]) }}"
+                                                            target="_blank"
+                                                            class="w-full sm:w-auto px-4 py-2.5 bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-slate-700 text-rose-600 dark:text-rose-400 font-semibold rounded-xl transition-colors border border-rose-200 dark:border-slate-600 flex items-center justify-center gap-1.5 text-sm"
+                                                        >
+                                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                                            Preview Demo
+                                                        </a>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -824,11 +846,7 @@
                                                             <div class="absolute inset-0 opacity-80 mix-blend-multiply bg-gradient-to-br from-white to-black"></div>
                                                             <div class="w-full h-full transition-transform duration-700 group-hover:scale-110 flex items-center justify-center" style="background: linear-gradient(135deg, {{ $theme->background_color ?? '#f8fafc' }} 0%, {{ $theme->secondary_color ?? '#e2e8f0' }} 100%);">
                                                                 <span class="text-6xl drop-shadow-lg opacity-80">
-                                                                    @switch(strpos($theme->slug, 'gold') !== false ? 'gold' : (strpos($theme->slug, 'floral') !== false ? 'floral' : 'other'))
-                                                                        @case('gold') 👑 @break
-                                                                        @case('floral') 🌸 @break
-                                                                        @default 💍
-                                                                    @endswitch
+                                                                    {{ $theme->invitationType()->emoji() }}
                                                                 </span>
                                                             </div>
                                                         @endif
@@ -850,7 +868,17 @@
     
                                                         <!-- Color Info overlay bottom -->
                                                         <div class="absolute bottom-0 left-0 right-0 p-4 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-                                                            <h4 class="font-bold text-white text-base truncate drop-shadow-md">{{ $theme->name }}</h4>
+                                                            <div class="flex items-center justify-between gap-2">
+                                                                <h4 class="font-bold text-white text-base truncate drop-shadow-md">{{ $theme->name }}</h4>
+                                                                <a
+                                                                    href="{{ route('invitation.demo', ['type' => $theme->invitationType()->value, 'theme' => $theme->slug]) }}"
+                                                                    target="_blank"
+                                                                    @click.stop
+                                                                    class="px-2 py-0.5 rounded-md bg-white/90 hover:bg-white text-slate-900 text-[10px] font-semibold transition-colors shrink-0"
+                                                                >
+                                                                    Demo
+                                                                </a>
+                                                            </div>
                                                             
                                                             <div class="flex items-center gap-2 mt-2 opacity-100 group-hover:opacity-100 transition-opacity">
                                                                 <div class="flex -space-x-1">

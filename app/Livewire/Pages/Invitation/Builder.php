@@ -258,10 +258,23 @@ class Builder extends Component
                 }
             }
 
-            $defaultTheme = Theme::where('is_active', true)
-                ->forType($this->type)
-                ->orderBy('name')
-                ->first();
+            $requestedThemeSlug = is_string(request('theme')) ? trim(request('theme')) : '';
+            $defaultTheme = null;
+
+            if ($requestedThemeSlug !== '') {
+                $defaultTheme = Theme::where('is_active', true)
+                    ->forType($this->type)
+                    ->where('slug', $requestedThemeSlug)
+                    ->first();
+            }
+
+            if (! $defaultTheme) {
+                $defaultTheme = Theme::where('is_active', true)
+                    ->forType($this->type)
+                    ->orderBy('name')
+                    ->first();
+            }
+
             $this->theme_id = $defaultTheme?->id;
         }
     }

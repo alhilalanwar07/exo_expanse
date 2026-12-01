@@ -105,7 +105,7 @@
 
             <p class="mt-7 text-center text-white/60 text-sm">
                 Belum punya akun?
-                <a href="{{ route('register') }}" class="font-semibold text-rose-400 hover:text-rose-300 transition-colors">Daftar gratis</a>
+                <a href="{{ $this->registerLinkUrl() }}" class="font-semibold text-rose-400 hover:text-rose-300 transition-colors">Daftar gratis</a>
             </p>
         </div>
 

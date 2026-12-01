@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages\Auth;
 
+use App\Enums\InvitationType;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -16,6 +17,42 @@ class Login extends Component
     public string $password = '';
 
     public bool $remember = false;
+
+    public string $intendedType = '';
+
+    public string $intendedTheme = '';
+
+    public function mount(): void
+    {
+        $rawType = is_string(request('type')) ? strtolower(trim(request('type'))) : '';
+        $resolvedType = InvitationType::tryFrom($rawType);
+
+        if ($resolvedType && $resolvedType->isAvailable()) {
+            $this->intendedType = $resolvedType->value;
+
+            $rawTheme = is_string(request('theme')) ? trim(request('theme')) : '';
+            if ($rawTheme !== '' && preg_match('/^[a-z0-9-]+$/i', $rawTheme)) {
+                $this->intendedTheme = $rawTheme;
+            }
+
+            $params = array_filter([
+                'type' => $this->intendedType,
+                'theme' => $this->intendedTheme !== '' ? $this->intendedTheme : null,
+            ]);
+
+            session()->put('url.intended', route('invitations.create', $params));
+        }
+    }
+
+    public function registerLinkUrl(): string
+    {
+        $params = array_filter([
+            'type' => $this->intendedType !== '' ? $this->intendedType : null,
+            'theme' => $this->intendedTheme !== '' ? $this->intendedTheme : null,
+        ]);
+
+        return route('register', $params);
+    }
 
     protected function rules(): array
     {
@@ -70,9 +107,14 @@ class Login extends Component
 
         if (Auth::user()->role === 'admin') {
             return $this->redirectRoute('admin.dashboard', navigate: true);
-        } else {
-            return $this->redirectRoute('dashboard', navigate: true);
         }
+
+        $intended = session()->pull('url.intended');
+        if (is_string($intended) && str_starts_with($intended, url('/'))) {
+            return $this->redirect($intended, navigate: false);
+        }
+
+        return $this->redirectRoute('dashboard', navigate: true);
     }
 
     public function render()

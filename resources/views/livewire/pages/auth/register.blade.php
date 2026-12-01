@@ -122,7 +122,7 @@
 
             <p class="mt-7 text-center text-white/60 text-sm">
                 Sudah punya akun?
-                <a href="{{ route('login') }}" class="font-semibold text-rose-400 hover:text-rose-300 transition-colors">Masuk di sini</a>
+                <a href="{{ $this->loginLinkUrl() }}" class="font-semibold text-rose-400 hover:text-rose-300 transition-colors">Masuk di sini</a>
             </p>
         </div>
 
