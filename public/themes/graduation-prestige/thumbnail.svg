@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <defs>
+    <linearGradient id="navyBg" x1="0" y1="0" x2="600" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1D324D"/>
+      <stop offset="52%" stop-color="#16263B"/>
+      <stop offset="100%" stop-color="#0D1928"/>
+    </linearGradient>
+    <linearGradient id="antiqueGold" x1="140" y1="140" x2="460" y2="660" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ECD69F"/>
+      <stop offset="50%" stop-color="#C59B43"/>
+      <stop offset="100%" stop-color="#9A7223"/>
+    </linearGradient>
+    <radialGradient id="crestGlow" cx="50%" cy="38%" r="48%">
+      <stop offset="0%" stop-color="#C59B43" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#C59B43" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="600" height="800" fill="url(#navyBg)"/>
+  <rect width="600" height="800" fill="url(#crestGlow)"/>
+
+  <!-- Double Diploma Frame -->
+  <rect x="34" y="34" width="532" height="732" rx="28" stroke="#C59B43" stroke-opacity="0.45" stroke-width="1.8"/>
+  <rect x="48" y="48" width="504" height="704" rx="22" stroke="#E9D29A" stroke-opacity="0.22" stroke-width="1"/>
+
+  <!-- Corner Academic Diamonds -->
+  <path d="M74 74L80 80L74 86L68 80Z" fill="#C59B43" fill-opacity="0.6"/>
+  <path d="M526 74L532 80L526 86L520 80Z" fill="#C59B43" fill-opacity="0.6"/>
+  <path d="M74 714L80 720L74 726L68 720Z" fill="#C59B43" fill-opacity="0.6"/>
+  <path d="M526 714L532 720L526 726L520 720Z" fill="#C59B43" fill-opacity="0.6"/>
+
+  <!-- Top Eyebrow Pill -->
+  <rect x="176" y="102" width="248" height="34" rx="17" fill="#C59B43" fill-opacity="0.14" stroke="#C59B43" stroke-opacity="0.45"/>
+  <text x="300" y="124" text-anchor="middle" fill="#E9D29A" font-family="sans-serif" font-size="12" font-weight="700" letter-spacing="3">GRADUATION EDITION</text>
+
+  <!-- Center Academic Arch Medallion -->
+  <path d="M180 315C180 248 234 194 300 194C366 194 420 248 420 315V456C420 474 406 488 388 488H212C194 488 180 474 180 456V315Z" fill="#FBF9F4" fill-opacity="0.06" stroke="url(#antiqueGold)" stroke-width="2.5"/>
+  <path d="M196 318C196 260 243 213 300 213C357 213 404 260 404 318V448C404 460 394 470 382 470H218C206 470 196 460 196 448V318Z" stroke="#E9D29A" stroke-opacity="0.24" stroke-width="1"/>
+
+  <!-- Mortarboard Academic Cap Icon -->
+  <path d="M300 264L218 302L300 340L382 302L300 264Z" fill="#C59B43" fill-opacity="0.28" stroke="#E9D29A" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M250 319V364C250 378 272 390 300 390C328 390 350 378 350 364V319" stroke="#C59B43" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M370 308V360" stroke="#E9D29A" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="370" cy="368" r="6" fill="#E9D29A"/>
+
+  <!-- Honor Badge -->
+  <rect x="220" y="422" width="160" height="30" rx="15" fill="url(#antiqueGold)"/>
+  <text x="300" y="442" text-anchor="middle" fill="#0D1928" font-family="sans-serif" font-size="12" font-weight="700" letter-spacing="2.5">CUM LAUDE</text>
+
+  <!-- Theme Title -->
+  <text x="300" y="566" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, serif" font-size="42" font-weight="700">Graduation Prestige</text>
+  <text x="300" y="604" text-anchor="middle" fill="#D5C7A6" font-family="sans-serif" font-size="14" letter-spacing="2.4">OXFORD NAVY &amp; ANTIQUE GOLD</text>
+
+  <!-- CTA Pill Mock -->
+  <rect x="190" y="654" width="220" height="48" rx="24" fill="url(#antiqueGold)"/>
+  <text x="300" y="684" text-anchor="middle" fill="#0D1928" font-family="sans-serif" font-size="14" font-weight="700" letter-spacing="2">BUKA UNDANGAN</text>
+</svg>
