@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Domain\Invitations\Definitions\AqiqahTypeDefinition;
 use App\Domain\Invitations\Definitions\BirthdayTypeDefinition;
+use App\Domain\Invitations\Definitions\GraduationTypeDefinition;
 use App\Domain\Invitations\Definitions\KhitanTypeDefinition;
 use App\Domain\Invitations\Definitions\WeddingTypeDefinition;
 use App\Domain\Invitations\InvitationTypeRegistry;
@@ -37,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
                 new AqiqahTypeDefinition,
                 new KhitanTypeDefinition,
                 new BirthdayTypeDefinition,
+                new GraduationTypeDefinition,
             ]);
         });
     }
