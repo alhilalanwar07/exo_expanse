@@ -161,6 +161,3 @@ Route::get('/i/{slug}', ThemePage::class)->name('invitation.show');
 
 // Sinkronisasi Tema Crimson Botanical ke Database Hosting
 Route::get('/add-cb', [ThemeDeploymentController::class, 'addCrimsonBotanicalTheme'])->name('deploy.crimson-botanical');
-
-// Sinkronisasi Sementara Migrasi & Tema Starter Aqiqah & Khitanan ke Database Hosting
-Route::get('/sync-aqiqah-khitan', [ThemeDeploymentController::class, 'syncAqiqahKhitan'])->name('deploy.aqiqah-khitan');
