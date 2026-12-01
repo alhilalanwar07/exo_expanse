@@ -1,0 +1,3 @@
+{
+  "install": "composer install --no-interaction --prefer-dist && npm install --no-audit --no-fund && ([ -f .env ] || ([ -f .env.example ] && cp .env.example .env) || printf 'APP_NAME=\"Exo Expanse\"\\nAPP_ENV=local\\nAPP_KEY=\\nAPP_DEBUG=true\\nAPP_URL=http://localhost\\n\\nLOG_CHANNEL=stack\\nLOG_LEVEL=debug\\n\\nDB_CONNECTION=sqlite\\n\\nSESSION_DRIVER=database\\nCACHE_STORE=database\\nQUEUE_CONNECTION=database\\n' > .env) && (grep -Eq '^APP_KEY=.+' .env || php artisan key:generate --force --no-interaction) && touch database/database.sqlite && php artisan migrate --force --no-interaction && ([ -e public/storage ] || [ -L public/storage ] || php artisan storage:link --no-interaction) && ([ -f public/build/manifest.json ] || npm run build)"
+}
