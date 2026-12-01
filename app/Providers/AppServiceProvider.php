@@ -14,6 +14,7 @@ use App\Livewire\Themes\BirthdayLumiere;
 use App\Livewire\Themes\CrimsonBotanical;
 use App\Livewire\Themes\FloralRomance;
 use App\Livewire\Themes\Generic;
+use App\Livewire\Themes\GraduationPrestige;
 use App\Livewire\Themes\KhitanRoyalEmerald;
 use App\Livewire\Themes\ModernElegance;
 use App\Livewire\Themes\RoyalGold;
@@ -101,6 +102,7 @@ class AppServiceProvider extends ServiceProvider
         Livewire::component('themes.aqiqah-serenity', AqiqahSerenity::class);
         Livewire::component('themes.khitan-royal-emerald', KhitanRoyalEmerald::class);
         Livewire::component('themes.birthday-lumiere', BirthdayLumiere::class);
+        Livewire::component('themes.graduation-prestige', GraduationPrestige::class);
         Paginator::useTailwind();
     }
 }
