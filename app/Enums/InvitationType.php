@@ -95,7 +95,7 @@ enum InvitationType: string
     public function isAvailable(): bool
     {
         return match ($this) {
-            self::WEDDING, self::AQIQAH, self::KHITAN => true,
+            self::WEDDING, self::BIRTHDAY, self::AQIQAH, self::KHITAN, self::GRADUATION => true,
             default => false,
         };
     }
@@ -111,7 +111,7 @@ enum InvitationType: string
     public function isNewFeature(): bool
     {
         return match ($this) {
-            self::AQIQAH, self::KHITAN => true,
+            self::BIRTHDAY, self::GRADUATION => true,
             default => false,
         };
     }
