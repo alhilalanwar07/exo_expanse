@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     
-    <title>{{ $title ?? 'ExoInvite — Undangan Digital Pernikahan, Aqiqah & Khitanan' }}</title>
-    <meta name="description" content="{{ $metaDescription ?? 'Buat undangan digital elegan untuk Pernikahan, Aqiqah, dan Khitanan. Responsif di HP, lengkap dengan RSVP, peta lokasi, dan amplop digital.' }}">
+    <title>{{ $title ?? 'ExoInvite — Undangan Digital Pernikahan, Ulang Tahun, Aqiqah, Khitanan & Wisuda' }}</title>
+    <meta name="description" content="{{ $metaDescription ?? 'Buat undangan digital elegan untuk Pernikahan, Ulang Tahun, Aqiqah, Khitanan, dan Wisuda. Responsif di HP, lengkap dengan RSVP, peta lokasi, dan amplop digital.' }}">
     
     @if(isset($metaKeywords))
     <meta name="keywords" content="{{ $metaKeywords }}">
@@ -18,8 +18,8 @@
 
     {{-- Open Graph --}}
     <meta property="og:type" content="{{ $ogType ?? 'website' }}">
-    <meta property="og:title" content="{{ $title ?? 'ExoInvite — Undangan Digital Pernikahan, Aqiqah & Khitanan' }}">
-    <meta property="og:description" content="{{ $metaDescription ?? 'Buat undangan digital elegan untuk Pernikahan, Aqiqah, dan Khitanan dalam hitungan menit.' }}">
+    <meta property="og:title" content="{{ $title ?? 'ExoInvite — Undangan Digital Pernikahan, Ulang Tahun, Aqiqah, Khitanan & Wisuda' }}">
+    <meta property="og:description" content="{{ $metaDescription ?? 'Buat undangan digital elegan untuk Pernikahan, Ulang Tahun, Aqiqah, Khitanan, dan Wisuda dalam hitungan menit.' }}">
     <meta property="og:url" content="{{ $canonicalUrl ?? url()->current() }}">
     <meta property="og:site_name" content="ExoInvite">
     @if(isset($ogImage))
@@ -31,7 +31,7 @@
     {{-- Twitter Card --}}
     <meta name="twitter:card" content="{{ isset($ogImage) ? 'summary_large_image' : 'summary' }}">
     <meta name="twitter:title" content="{{ $title ?? 'ExoInvite' }}">
-    <meta name="twitter:description" content="{{ $metaDescription ?? 'Buat undangan digital elegan untuk Pernikahan, Aqiqah, dan Khitanan dalam hitungan menit.' }}">
+    <meta name="twitter:description" content="{{ $metaDescription ?? 'Buat undangan digital elegan untuk Pernikahan, Ulang Tahun, Aqiqah, Khitanan, dan Wisuda dalam hitungan menit.' }}">
     @if(isset($ogImage))
     <meta name="twitter:image" content="{{ $ogImage }}">
     @endif

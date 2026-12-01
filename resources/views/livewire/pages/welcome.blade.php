@@ -116,7 +116,7 @@
             <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
                 {{-- Editorial Eyebrow --}}
                 <p class="text-xs sm:text-sm font-semibold uppercase tracking-[0.24em] text-amber-200/85 mb-6">
-                    Undangan Digital Multi-Acara · Pernikahan, Aqiqah &amp; Khitanan
+                    Undangan Digital Multi-Acara · Pernikahan, Ulang Tahun, Aqiqah, Khitanan &amp; Wisuda
                 </p>
 
                 {{-- Single Main Headline --}}
@@ -130,7 +130,7 @@
 
                 {{-- Clear Value Proposition --}}
                 <p class="text-base sm:text-lg text-stone-300/85 max-w-2xl mx-auto mb-10 leading-relaxed">
-                    Rancang undangan online untuk <strong class="text-white font-medium">Pernikahan</strong>, <strong class="text-white font-medium">Aqiqah</strong>, dan <strong class="text-white font-medium">Khitanan</strong> dalam hitungan menit — tampil rapi di semua layar HP, lengkap dengan RSVP, peta lokasi, dan amplop digital.
+                    Rancang undangan online untuk <strong class="text-white font-medium">Pernikahan</strong>, <strong class="text-white font-medium">Ulang Tahun</strong>, <strong class="text-white font-medium">Aqiqah</strong>, <strong class="text-white font-medium">Khitanan</strong>, hingga <strong class="text-white font-medium">Wisuda</strong> dalam hitungan menit — tampil rapi di semua layar HP, lengkap dengan RSVP, peta lokasi, dan amplop digital.
                 </p>
 
                 {{-- Primary & Secondary CTAs --}}
@@ -173,7 +173,7 @@
                 </div>
 
                 {{-- Direct Type-Aware Public Demo Selector Bar --}}
-                <div class="max-w-2xl mx-auto rounded-2xl bg-white/[0.04] border border-white/10 p-3 sm:p-4 backdrop-blur-sm mb-14">
+                <div class="max-w-3xl mx-auto rounded-2xl bg-white/[0.04] border border-white/10 p-3 sm:p-4 backdrop-blur-sm mb-14">
                     <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
                         <span class="text-xs font-medium uppercase tracking-[0.16em] text-stone-400 shrink-0 px-1">
                             Coba Live Demo:
@@ -202,7 +202,7 @@
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-8 border-t border-white/10 text-left">
                     <div class="px-4 py-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                         <div class="text-2xl font-bold text-white">{{ count($this->availableTypeTabs) }} Jenis Acara</div>
-                        <p class="text-xs text-stone-400 mt-1">Pernikahan, Aqiqah &amp; Khitanan aktif</p>
+                        <p class="text-xs text-stone-400 mt-1">Pernikahan, Ulang Tahun, Aqiqah, Khitanan &amp; Wisuda</p>
                     </div>
                     <div class="px-4 py-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                         <div class="text-2xl font-bold text-white">{{ $this->totalActiveThemes }} Tema Siap Pakai</div>
@@ -236,7 +236,7 @@
                     </p>
                 </div>
 
-                <div class="grid md:grid-cols-3 gap-6 lg:gap-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
                     @foreach($this->availableTypeTabs as $eventType)
                         @php
                             $themeCount = $this->typeThemeCounts[$eventType->value] ?? 0;
@@ -434,7 +434,7 @@
                 <div class="grid md:grid-cols-3 gap-6 lg:gap-8">
                     @php
                         $steps = [
-                            ['01', 'Pilih Jenis Acara & Tema', 'Tentukan jenis undangan (Pernikahan, Aqiqah, atau Khitanan) lalu pilih desain tema yang paling sesuai selera keluarga.'],
+                            ['01', 'Pilih Jenis Acara & Tema', 'Tentukan jenis undangan (Pernikahan, Ulang Tahun, Aqiqah, Khitanan, atau Wisuda) lalu pilih desain tema yang paling sesuai.'],
                             ['02', 'Lengkapi Detail Acara', 'Isi profil, jadwal sesi acara, titik Google Maps, galeri foto, hingga rekening tanda kasih lewat builder yang rapi.'],
                             ['03', 'Sebar & Pantau RSVP', 'Generate link personal dengan nama tamu, kirim lewat WhatsApp atau Instagram, dan pantau ucapan secara real-time.'],
                         ];
@@ -470,7 +470,7 @@
                 <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     @php
                         $features = [
-                            ['Form Adaptif per Acara', 'Field data otomatis menyesuaikan Pernikahan, Aqiqah (profil bayi & doa), atau Khitanan (profil jagoan & walimatul khitan).', 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'],
+                            ['Form Adaptif per Acara', 'Field data otomatis menyesuaikan Pernikahan, Ulang Tahun, Aqiqah, Khitanan, hingga Wisuda lengkap dengan detail khas tiap acara.', 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'],
                             ['RSVP & Buku Doa Digital', 'Tamu bisa mengonfirmasi kehadiran dan menuliskan doa restu langsung dari halaman undangan.', 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
                             ['Sebar Nama Tamu Personal', 'Hasilkan link khusus per tamu dan template pesan WhatsApp yang ramah untuk setiap jenis acara.', 'M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z'],
                             ['Integrasi Google Maps', 'Navigasi langsung ke lokasi acara untuk 1 hingga 2 sesi berbeda agar tamu tidak tersesat.', 'M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z'],
@@ -506,7 +506,7 @@
                         Dipercaya Keluarga Indonesia
                     </h2>
                     <p class="text-base text-stone-600">
-                        Pengalaman nyata dari pengguna undangan Pernikahan, Aqiqah, dan Khitanan di ExoInvite.
+                        Pengalaman nyata dari pengguna undangan Pernikahan, Ulang Tahun, Aqiqah, Khitanan, dan Wisuda di ExoInvite.
                     </p>
                 </div>
 
@@ -585,7 +585,7 @@
                 <div>
                     <x-logo variant="full" :white="true" :subtitle="true" class="mb-4" />
                     <p class="text-sm text-stone-400 leading-relaxed">
-                        Platform undangan digital elegan untuk Pernikahan, Aqiqah, dan Khitanan. Siap dibagikan ke seluruh tamu dengan mudah.
+                        Platform undangan digital elegan untuk Pernikahan, Ulang Tahun, Aqiqah, Khitanan, dan Wisuda. Siap dibagikan ke seluruh tamu dengan mudah.
                     </p>
                 </div>
 

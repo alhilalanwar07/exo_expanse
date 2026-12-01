@@ -555,7 +555,7 @@
                                     🖼️ Galeri Foto
                                 </h3>
                                 <p class="text-slate-500 dark:text-slate-400 text-sm mb-4">
-                                    {{ $invitationType->isWedding() ? 'Upload foto-foto prewedding atau momen spesial lainnya' : 'Upload foto-foto momen hangat keluarga atau buah hati' }}
+                                    {{ $invitationType->isWedding() ? 'Upload foto-foto prewedding atau momen spesial lainnya' : 'Upload foto-foto momen spesial acara Anda' }}
                                 </p>
 
                                 <!-- Existing Photos -->
