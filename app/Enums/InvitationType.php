@@ -106,6 +106,65 @@ enum InvitationType: string
     }
 
     /**
+     * Highlight newly launched invitation types in customer-facing UI.
+     */
+    public function isNewFeature(): bool
+    {
+        return match ($this) {
+            self::AQIQAH, self::KHITAN => true,
+            default => false,
+        };
+    }
+
+    /**
+     * Concise editorial tagline for cards and public showcase.
+     */
+    public function tagline(): string
+    {
+        return match ($this) {
+            self::WEDDING => 'Abadikan momen sakral akad & resepsi dalam desain undangan yang berkelas.',
+            self::AQIQAH => 'Kabarkan kehadiran buah hati dan doa tasyakuran aqiqah dengan hangat.',
+            self::KHITAN => 'Undang keluarga & kerabat merayakan walimatul khitan jagoan tercinta.',
+            default => $this->description(),
+        };
+    }
+
+    /**
+     * Key feature highlights shown on type selector and public event cards.
+     *
+     * @return array<int, string>
+     */
+    public function highlights(): array
+    {
+        return match ($this) {
+            self::WEDDING => [
+                'Profil mempelai & kisah cinta',
+                'Jadwal akad, resepsi & peta lokasi',
+                'Galeri foto, RSVP & amplop digital',
+            ],
+            self::AQIQAH => [
+                'Profil kelahiran bayi & nama orang tua',
+                'Doa aqiqah & aksen adaptif putra/putri',
+                '1–2 sesi acara, RSVP & tanda kasih digital',
+            ],
+            self::KHITAN => [
+                'Profil jagoan khitan & doa anak sholeh',
+                'Jadwal walimatul khitan & syukuran',
+                'Countdown, peta lokasi, RSVP & amplop digital',
+            ],
+            default => [],
+        };
+    }
+
+    /**
+     * Context-specific CTA label for launching live demos.
+     */
+    public function demoCtaLabel(): string
+    {
+        return 'Lihat Demo '.$this->label();
+    }
+
+    /**
      * Get badge color classes for UI pills.
      */
     public function badgeClasses(): string
