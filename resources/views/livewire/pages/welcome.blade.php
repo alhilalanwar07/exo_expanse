@@ -10,9 +10,7 @@
         :class="scrolled ? 'bg-[#121114]/92 backdrop-blur-md border-b border-white/10 py-3 shadow-xl shadow-black/20' : 'py-5'"
     >
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-            <a href="{{ route('home') }}" class="shrink-0 focus:outline-none">
-                <x-logo variant="full" :white="true" />
-            </a>
+            <x-logo variant="full" :white="true" class="shrink-0" />
 
             {{-- Desktop Nav --}}
             <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-7">

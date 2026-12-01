@@ -1,3 +1,7 @@
+@php
+    $invType = $invitation->invitationType();
+@endphp
+
 <div class="min-h-screen bg-gradient-to-br from-rose-50 via-white to-amber-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900"
      x-data="{ toast: { show: false, message: '', type: 'success' } }"
      x-on:toast.window="toast.message = $event.detail.message; toast.type = $event.detail.type; toast.show = true; setTimeout(() => toast.show = false, 3000)">
@@ -6,20 +10,26 @@
 
     <!-- Header -->
     <header class="sticky top-0 z-40 bg-white/80 dark:bg-slate-800/80 backdrop-blur-lg border-b border-slate-200 dark:border-slate-700">
-        <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-4">
-                <a href="{{ route('dashboard') }}" class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200">
+        <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                <a href="{{ route('dashboard') }}" class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 </a>
-                <div>
-                    <h1 class="font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                        📤 Sebar Undangan
-                    </h1>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">{{ $invitation->title }}</p>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
+                            📤 Sebar Undangan
+                        </h1>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border {{ $invType->badgeClasses() }}">
+                            <span>{{ $invType->emoji() }}</span>
+                            <span>{{ $invType->label() }}</span>
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 truncate">{{ $invitation->title }}</p>
                 </div>
             </div>
             @if($invitation->theme)
-                <span class="px-3 py-1 bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300 text-sm rounded-full">
+                <span class="hidden sm:inline-flex px-3 py-1 bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300 text-xs font-semibold rounded-full shrink-0">
                     {{ $invitation->theme->name }}
                 </span>
             @endif
@@ -32,17 +42,24 @@
         <!-- Invitation Preview Card -->
         <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 mb-8">
             <div class="flex items-center gap-5">
-                @if($invitation->cover_photo)
-                    <img src="{{ img_url($invitation->cover_photo) }}" class="w-20 h-20 rounded-full object-cover border-4 border-rose-200 dark:border-rose-800">
+                @if($invitation->cover_image)
+                    <img src="{{ img_url($invitation->cover_image) }}" alt="{{ $invitation->title }}" class="w-20 h-20 rounded-2xl object-cover border-2 border-rose-200 dark:border-rose-800 shrink-0">
+                @elseif($invitation->theme?->protected_thumbnail)
+                    <img src="{{ $invitation->theme->protected_thumbnail }}" alt="{{ $invitation->title }}" class="w-20 h-20 rounded-2xl object-cover object-top border-2 border-slate-200 dark:border-slate-700 shrink-0">
                 @else
-                    <div class="w-20 h-20 rounded-full bg-gradient-to-br from-rose-100 to-amber-100 dark:from-rose-900/30 dark:to-amber-900/30 flex items-center justify-center">
-                        <span class="text-3xl">💍</span>
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-rose-100 to-amber-100 dark:from-rose-900/30 dark:to-amber-900/30 flex items-center justify-center shrink-0">
+                        <span class="text-3xl" aria-hidden="true">{{ $invType->emoji() }}</span>
                     </div>
                 @endif
-                <div>
-                    <h2 class="text-xl font-bold text-slate-800 dark:text-white">{{ $invitation->title }}</h2>
-                    <p class="text-slate-500 dark:text-slate-400 text-sm">{{ $invitation->event_date?->translatedFormat('l, d F Y') ?? 'Tanggal belum diset' }}</p>
-                    <a href="{{ $this->baseUrl }}" target="_blank" class="text-rose-500 hover:text-rose-600 text-sm mt-1 inline-flex items-center gap-1">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h2 class="text-xl font-bold text-slate-800 dark:text-white truncate">{{ $invitation->title }}</h2>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border {{ $invType->badgeClasses() }}">
+                            {{ $invType->label() }}
+                        </span>
+                    </div>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm mt-0.5">{{ $invitation->event_date?->translatedFormat('l, d F Y') ?? 'Tanggal belum diset' }}</p>
+                    <a href="{{ $this->baseUrl }}" target="_blank" class="text-rose-500 hover:text-rose-600 text-sm mt-1 inline-flex items-center gap-1 break-all">
                         🔗 {{ $this->baseUrl }}
                     </a>
                 </div>

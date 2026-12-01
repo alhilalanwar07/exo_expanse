@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages\Auth;
 
+use App\Enums\InvitationType;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
@@ -19,6 +20,42 @@ class Register extends Component
     public string $password = '';
 
     public string $password_confirmation = '';
+
+    public string $intendedType = '';
+
+    public string $intendedTheme = '';
+
+    public function mount(): void
+    {
+        $rawType = is_string(request('type')) ? strtolower(trim(request('type'))) : '';
+        $resolvedType = InvitationType::tryFrom($rawType);
+
+        if ($resolvedType && $resolvedType->isAvailable()) {
+            $this->intendedType = $resolvedType->value;
+
+            $rawTheme = is_string(request('theme')) ? trim(request('theme')) : '';
+            if ($rawTheme !== '' && preg_match('/^[a-z0-9-]+$/i', $rawTheme)) {
+                $this->intendedTheme = $rawTheme;
+            }
+
+            $params = array_filter([
+                'type' => $this->intendedType,
+                'theme' => $this->intendedTheme !== '' ? $this->intendedTheme : null,
+            ]);
+
+            session()->put('url.intended', route('invitations.create', $params));
+        }
+    }
+
+    public function loginLinkUrl(): string
+    {
+        $params = array_filter([
+            'type' => $this->intendedType !== '' ? $this->intendedType : null,
+            'theme' => $this->intendedTheme !== '' ? $this->intendedTheme : null,
+        ]);
+
+        return route('login', $params);
+    }
 
     protected function rules(): array
     {
