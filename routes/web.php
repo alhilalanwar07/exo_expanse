@@ -11,10 +11,12 @@ use App\Livewire\Admin\ArticleForm as AdminArticleForm;
 use App\Livewire\Admin\ArticleManagement as AdminArticleManagement;
 use App\Livewire\Admin\Dashboard as AdminDashboard;
 use App\Livewire\Admin\InvitationManagement as AdminInvitationManagement;
+use App\Livewire\Admin\MusicManager;
 use App\Livewire\Admin\Settings as AdminSettings;
 use App\Livewire\Admin\SiswakkriHistoryManagement as AdminSiswakkriHistoryManagement;
 use App\Livewire\Admin\ThemeBuilder as AdminThemeBuilder;
 use App\Livewire\Admin\ThemeManagement as AdminThemeManagement;
+use App\Livewire\Admin\ThemePreview;
 use App\Livewire\Admin\UserManagement as AdminUserManagement;
 use App\Livewire\DemoPage;
 use App\Livewire\Pages\Auth\Login;
@@ -122,8 +124,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/themes', AdminThemeManagement::class)->name('themes');
         Route::get('/themes/create', AdminThemeBuilder::class)->name('themes.create');
         Route::get('/themes/{id}/edit', AdminThemeBuilder::class)->name('themes.edit');
-        Route::get('/themes/preview', \App\Livewire\Admin\ThemePreview::class)->name('themes.preview')->middleware('allow.iframe');
-        Route::get('/music', \App\Livewire\Admin\MusicManager::class)->name('music');
+        Route::get('/themes/preview', ThemePreview::class)->name('themes.preview')->middleware('allow.iframe');
+        Route::get('/music', MusicManager::class)->name('music');
         Route::get('/settings', AdminSettings::class)->name('settings');
         Route::get('/articles', AdminArticleManagement::class)->name('articles');
         Route::get('/articles/create', AdminArticleForm::class)->name('articles.create');
@@ -159,3 +161,6 @@ Route::get('/i/{slug}', ThemePage::class)->name('invitation.show');
 
 // Sinkronisasi Tema Crimson Botanical ke Database Hosting
 Route::get('/add-cb', [ThemeDeploymentController::class, 'addCrimsonBotanicalTheme'])->name('deploy.crimson-botanical');
+
+// Sinkronisasi Sementara Migrasi & Tema Starter Aqiqah & Khitanan ke Database Hosting
+Route::get('/sync-aqiqah-khitan', [ThemeDeploymentController::class, 'syncAqiqahKhitan'])->name('deploy.aqiqah-khitan');
