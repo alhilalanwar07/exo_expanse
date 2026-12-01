@@ -123,6 +123,7 @@ enum InvitationType: string
     {
         return match ($this) {
             self::WEDDING => 'Abadikan momen sakral akad & resepsi dalam desain undangan yang berkelas.',
+            self::BIRTHDAY => 'Rayakan hari lahir anak, Sweet 17, hingga orang tersayang dengan undangan berkesan.',
             self::AQIQAH => 'Kabarkan kehadiran buah hati dan doa tasyakuran aqiqah dengan hangat.',
             self::KHITAN => 'Undang keluarga & kerabat merayakan walimatul khitan jagoan tercinta.',
             default => $this->description(),
@@ -141,6 +142,11 @@ enum InvitationType: string
                 'Profil mempelai & kisah cinta',
                 'Jadwal akad, resepsi & peta lokasi',
                 'Galeri foto, RSVP & amplop digital',
+            ],
+            self::BIRTHDAY => [
+                'Profil ulang tahun, usia & gaya Elegant/Playful',
+                'Info dress code, 1–2 sesi acara & peta lokasi',
+                'Galeri foto, RSVP jumlah tamu & kado digital',
             ],
             self::AQIQAH => [
                 'Profil kelahiran bayi & nama orang tua',

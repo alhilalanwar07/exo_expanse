@@ -1,0 +1,574 @@
+<?php
+
+namespace App\Domain\Invitations\Definitions;
+
+use App\Domain\Invitations\Contracts\InvitationTypeDefinition;
+use App\Models\Invitation;
+use App\Models\Theme;
+use Illuminate\Support\Arr;
+
+abstract class AbstractPersonalEventTypeDefinition implements InvitationTypeDefinition
+{
+    abstract protected function profileTabLabel(): string;
+
+    abstract protected function profileTabIcon(): string;
+
+    abstract protected function defaultEventPrefix(): string;
+
+    abstract protected function defaultPrimaryEventTitle(): string;
+
+    abstract protected function defaultSecondaryEventTitle(): string;
+
+    abstract protected function defaultPrimaryTime(): string;
+
+    abstract protected function defaultPrimaryEndTime(): string;
+
+    abstract protected function defaultSecondaryTime(): string;
+
+    abstract protected function defaultSecondaryEndTime(): string;
+
+    abstract protected function defaultVenue(): string;
+
+    abstract protected function defaultAddress(): string;
+
+    abstract protected function defaultWelcomeMessage(): string;
+
+    abstract protected function defaultClosingNote(): string;
+
+    abstract protected function defaultPrimaryColor(): string;
+
+    abstract protected function defaultCelebrantBaseData(): array;
+
+    abstract protected function defaultHostData(): array;
+
+    abstract protected function defaultDetailsData(): array;
+
+    abstract protected function defaultTitle(): string;
+
+    abstract protected function defaultSlug(): string;
+
+    abstract protected function defaultCoverTitle(): string;
+
+    abstract protected function defaultCoverSubtitle(): string;
+
+    abstract protected function metadataInviteVerb(): string;
+
+    /**
+     * Type-specific fields merged into `event_data.celebrant`.
+     *
+     * @return array<string, mixed>
+     */
+    protected function extraCelebrantDefaults(): array
+    {
+        return [];
+    }
+
+    /**
+     * Normalize type-specific fields stored under `event_data.celebrant`.
+     *
+     * @param  array<string, mixed>  $celebrant
+     * @return array<string, mixed>
+     */
+    protected function normalizeExtraCelebrantData(array $celebrant): array
+    {
+        return [];
+    }
+
+    /**
+     * Type-specific validation rules appended to base personal-event rules.
+     *
+     * @return array<string, mixed>
+     */
+    protected function extraValidationRules(): array
+    {
+        return [];
+    }
+
+    /**
+     * Type-specific Indonesian validation attribute names.
+     *
+     * @return array<string, string>
+     */
+    protected function extraValidationAttributes(): array
+    {
+        return [];
+    }
+
+    protected function defaultHeadingFont(): string
+    {
+        return 'Cormorant Garamond';
+    }
+
+    protected function defaultBodyFont(): string
+    {
+        return 'Plus Jakarta Sans';
+    }
+
+    public function tabs(): array
+    {
+        return [
+            'cover' => ['label' => 'Cover', 'icon' => '🎨'],
+            'mempelai' => ['label' => $this->profileTabLabel(), 'icon' => $this->profileTabIcon()],
+            'acara' => ['label' => 'Acara', 'icon' => '📅'],
+            'gallery' => ['label' => 'Gallery', 'icon' => '📸'],
+            'tamu' => ['label' => 'Tamu', 'icon' => '👥'],
+            'settings' => ['label' => 'Settings', 'icon' => '⚙️'],
+        ];
+    }
+
+    public function defaultEventData(string $defaultDate): array
+    {
+        return [
+            'celebrant' => array_merge([
+                'full_name' => '',
+                'nickname' => '',
+                'bio' => '',
+                'photo' => null,
+            ], $this->defaultCelebrantBaseData(), $this->extraCelebrantDefaults()),
+            'host' => array_merge([
+                'name' => '',
+                'note' => '',
+            ], $this->defaultHostData()),
+            'details' => array_merge([
+                'dress_code' => '',
+                'gift_note' => '',
+            ], $this->defaultDetailsData()),
+            'events' => [
+                'primary' => [
+                    'title' => $this->defaultPrimaryEventTitle(),
+                    'date' => $defaultDate,
+                    'time' => $this->defaultPrimaryTime(),
+                    'end_time' => $this->defaultPrimaryEndTime(),
+                    'venue' => $this->defaultVenue(),
+                    'address' => $this->defaultAddress(),
+                    'maps_link' => 'https://maps.google.com/?q=-6.2088,106.8456',
+                ],
+                'secondary_enabled' => false,
+                'secondary' => [
+                    'title' => $this->defaultSecondaryEventTitle(),
+                    'date' => $defaultDate,
+                    'time' => $this->defaultSecondaryTime(),
+                    'end_time' => $this->defaultSecondaryEndTime(),
+                    'venue' => '',
+                    'address' => '',
+                    'maps_link' => '',
+                ],
+            ],
+            'closing_note' => $this->defaultClosingNote(),
+        ];
+    }
+
+    public function defaultBuilderState(string $defaultDate): array
+    {
+        return array_merge([
+            'title' => $this->defaultTitle(),
+            'slug' => $this->defaultSlug(),
+            'cover_title' => $this->defaultCoverTitle(),
+            'cover_subtitle' => $this->defaultCoverSubtitle(),
+            'event_date' => $defaultDate,
+            'akad_date' => $defaultDate,
+            'resepsi_date' => $defaultDate,
+            'welcome_message' => $this->defaultWelcomeMessage(),
+            'settings' => [
+                'primary_color' => $this->defaultPrimaryColor(),
+                'font_heading' => $this->defaultHeadingFont(),
+                'font_body' => $this->defaultBodyFont(),
+            ],
+            'event_data' => $this->defaultEventData($defaultDate),
+        ], $this->defaultQuoteState());
+    }
+
+    public function validationRules(?int $invitationId = null): array
+    {
+        return array_merge([
+            'title' => 'required|string|max:255',
+            'slug' => 'required|string|max:255|unique:invitations,slug'.($invitationId ? ','.$invitationId : ''),
+            'timezone' => 'required|in:WIB,WITA,WIT',
+            'event_data.celebrant.full_name' => 'required|string|max:255',
+            'event_data.celebrant.nickname' => 'required|string|max:100',
+            'event_data.celebrant.bio' => 'nullable|string|max:1000',
+            'event_data.host.name' => 'nullable|string|max:255',
+            'event_data.host.note' => 'nullable|string|max:255',
+            'event_data.details.dress_code' => 'nullable|string|max:160',
+            'event_data.details.gift_note' => 'nullable|string|max:500',
+            'event_data.events.primary.title' => 'required|string|max:150',
+            'event_data.events.primary.date' => 'required|date',
+            'event_data.events.primary.time' => 'nullable|string|max:30',
+            'event_data.events.primary.venue' => 'nullable|string|max:255',
+            'event_data.events.primary.address' => 'nullable|string|max:1000',
+            'event_data.events.primary.maps_link' => 'nullable|url|max:1000',
+            'event_data.events.secondary_enabled' => 'boolean',
+            'event_data.events.secondary.title' => 'nullable|required_if:event_data.events.secondary_enabled,true|string|max:150',
+            'event_data.events.secondary.date' => 'nullable|required_if:event_data.events.secondary_enabled,true|date',
+            'event_data.events.secondary.time' => 'nullable|string|max:30',
+            'event_data.events.secondary.venue' => 'nullable|string|max:255',
+            'event_data.events.secondary.address' => 'nullable|string|max:1000',
+            'event_data.events.secondary.maps_link' => 'nullable|url|max:1000',
+        ], $this->extraValidationRules());
+    }
+
+    public function validationAttributes(): array
+    {
+        return array_merge([
+            'title' => 'Judul undangan',
+            'slug' => 'URL / Slug',
+            'timezone' => 'Zona waktu',
+            'event_data.celebrant.full_name' => 'Nama lengkap',
+            'event_data.celebrant.nickname' => 'Nama panggilan',
+            'event_data.details.dress_code' => 'Dress code',
+            'event_data.events.primary.title' => 'Nama acara utama',
+            'event_data.events.primary.date' => 'Tanggal acara utama',
+            'event_data.events.primary.maps_link' => 'Link Google Maps acara utama',
+            'event_data.events.secondary.title' => 'Nama sesi tambahan',
+            'event_data.events.secondary.date' => 'Tanggal sesi tambahan',
+            'event_data.events.secondary.maps_link' => 'Link Google Maps sesi tambahan',
+        ], $this->extraValidationAttributes());
+    }
+
+    public function hydrateBuilderState(Invitation $invitation): array
+    {
+        $fallbackDate = $invitation->akad_date?->format('Y-m-d') ?? date('Y-m-d', strtotime('+1 month'));
+        $defaults = $this->defaultEventData($fallbackDate);
+        $stored = is_array($invitation->event_data) ? $invitation->event_data : [];
+
+        $merged = [
+            'celebrant' => array_merge($defaults['celebrant'], is_array($stored['celebrant'] ?? null) ? $stored['celebrant'] : []),
+            'host' => array_merge($defaults['host'], is_array($stored['host'] ?? null) ? $stored['host'] : []),
+            'details' => array_merge($defaults['details'], is_array($stored['details'] ?? null) ? $stored['details'] : []),
+            'events' => [
+                'primary' => array_merge(
+                    $defaults['events']['primary'],
+                    is_array(Arr::get($stored, 'events.primary')) ? Arr::get($stored, 'events.primary') : []
+                ),
+                'secondary_enabled' => (bool) Arr::get($stored, 'events.secondary_enabled', false),
+                'secondary' => array_merge(
+                    $defaults['events']['secondary'],
+                    is_array(Arr::get($stored, 'events.secondary')) ? Arr::get($stored, 'events.secondary') : []
+                ),
+            ],
+            'closing_note' => (string) ($stored['closing_note'] ?? $defaults['closing_note']),
+        ];
+
+        $quoteDefaults = $this->defaultQuoteState();
+        $styles = $invitation->custom_styles ?? [];
+
+        return [
+            'event_data' => $merged,
+            'event_date' => $merged['events']['primary']['date'] ?: $fallbackDate,
+            'quote_title' => (isset($styles['quote_title']) && trim((string) $styles['quote_title']) !== '')
+                ? $styles['quote_title']
+                : $quoteDefaults['quote_title'],
+            'quran_verse' => (isset($styles['quran_verse']) && trim((string) $styles['quran_verse']) !== '')
+                ? $styles['quran_verse']
+                : $quoteDefaults['quran_verse'],
+            'quran_ref' => array_key_exists('quran_ref', $styles)
+                ? (string) ($styles['quran_ref'] ?? '')
+                : $quoteDefaults['quran_ref'],
+            'welcome_message' => (isset($styles['welcome_message']) && trim((string) $styles['welcome_message']) !== '')
+                ? $styles['welcome_message']
+                : $this->defaultWelcomeMessage(),
+        ];
+    }
+
+    public function buildPersistencePayload(array $state, ?Invitation $existing = null): array
+    {
+        $eventData = is_array($state['event_data'] ?? null) ? $state['event_data'] : [];
+        $celebrantInput = is_array($eventData['celebrant'] ?? null) ? $eventData['celebrant'] : [];
+        $primary = is_array(Arr::get($eventData, 'events.primary')) ? Arr::get($eventData, 'events.primary') : [];
+        $secondaryEnabled = (bool) Arr::get($eventData, 'events.secondary_enabled', false);
+        $secondary = is_array(Arr::get($eventData, 'events.secondary')) ? Arr::get($eventData, 'events.secondary') : [];
+
+        $primaryDate = trim((string) ($primary['date'] ?? ''));
+        $primaryTime = trim((string) ($primary['time'] ?? $this->defaultPrimaryTime()));
+        $secondaryDate = trim((string) ($secondary['date'] ?? ''));
+        $secondaryTime = trim((string) ($secondary['time'] ?? $this->defaultSecondaryTime()));
+
+        $timezone = in_array($state['timezone'] ?? 'WIB', ['WIB', 'WITA', 'WIT'], true) ? $state['timezone'] : 'WIB';
+
+        $normalizedCelebrant = array_merge([
+            'full_name' => trim((string) ($celebrantInput['full_name'] ?? '')),
+            'nickname' => trim((string) ($celebrantInput['nickname'] ?? '')),
+            'bio' => trim((string) ($celebrantInput['bio'] ?? '')),
+            'photo' => $celebrantInput['photo'] ?? null,
+        ], $this->normalizeExtraCelebrantData($celebrantInput));
+
+        $normalizedEventData = [
+            'celebrant' => $normalizedCelebrant,
+            'host' => [
+                'name' => trim((string) Arr::get($eventData, 'host.name', '')),
+                'note' => trim((string) Arr::get($eventData, 'host.note', '')),
+            ],
+            'details' => [
+                'dress_code' => trim((string) Arr::get($eventData, 'details.dress_code', '')),
+                'gift_note' => trim((string) Arr::get($eventData, 'details.gift_note', '')),
+            ],
+            'events' => [
+                'primary' => [
+                    'title' => trim((string) ($primary['title'] ?? $this->defaultPrimaryEventTitle())),
+                    'date' => $primaryDate,
+                    'time' => $primaryTime,
+                    'end_time' => trim((string) ($primary['end_time'] ?? $this->defaultPrimaryEndTime())) ?: 'Selesai',
+                    'venue' => trim((string) ($primary['venue'] ?? '')),
+                    'address' => trim((string) ($primary['address'] ?? '')),
+                    'maps_link' => trim((string) ($primary['maps_link'] ?? '')),
+                ],
+                'secondary_enabled' => $secondaryEnabled,
+                'secondary' => [
+                    'title' => trim((string) ($secondary['title'] ?? $this->defaultSecondaryEventTitle())),
+                    'date' => $secondaryDate,
+                    'time' => $secondaryTime,
+                    'end_time' => trim((string) ($secondary['end_time'] ?? $this->defaultSecondaryEndTime())) ?: 'Selesai',
+                    'venue' => trim((string) ($secondary['venue'] ?? '')),
+                    'address' => trim((string) ($secondary['address'] ?? '')),
+                    'maps_link' => trim((string) ($secondary['maps_link'] ?? '')),
+                ],
+            ],
+            'closing_note' => trim((string) ($eventData['closing_note'] ?? '')),
+        ];
+
+        $fullName = $normalizedCelebrant['full_name'];
+        $nickname = $normalizedCelebrant['nickname'] ?: $fullName;
+
+        return [
+            'invitation_type' => $this->type()->value,
+            'title' => $state['title'],
+            'slug' => $state['slug'],
+            'theme_id' => $state['theme_id'],
+
+            // Safe non-null fallback strings for legacy wedding columns
+            'groom_name' => $fullName,
+            'groom_nickname' => $nickname,
+            'groom_father' => $normalizedEventData['host']['name'] ?: null,
+            'groom_mother' => null,
+            'groom_photo' => $normalizedCelebrant['photo'],
+            'instagram_groom' => null,
+
+            'bride_name' => '',
+            'bride_nickname' => null,
+            'bride_father' => null,
+            'bride_mother' => null,
+            'bride_photo' => null,
+            'instagram_bride' => null,
+
+            // Sync primary & optional secondary session into legacy sortable schedule columns
+            'akad_date' => $primaryDate !== '' ? trim($primaryDate.' '.($primaryTime ?: $this->defaultPrimaryTime())) : null,
+            'akad_time' => $primaryTime ?: null,
+            'akad_venue' => $normalizedEventData['events']['primary']['venue'] ?: null,
+            'akad_address' => $normalizedEventData['events']['primary']['address'] ?: null,
+            'akad_maps_link' => $normalizedEventData['events']['primary']['maps_link'] ?: null,
+
+            'resepsi_date' => ($secondaryEnabled && $secondaryDate !== '')
+                ? trim($secondaryDate.' '.($secondaryTime ?: $this->defaultSecondaryTime()))
+                : null,
+            'resepsi_time' => $secondaryEnabled ? ($secondaryTime ?: null) : null,
+            'resepsi_venue' => $secondaryEnabled ? ($normalizedEventData['events']['secondary']['venue'] ?: null) : null,
+            'resepsi_address' => $secondaryEnabled ? ($normalizedEventData['events']['secondary']['address'] ?: null) : null,
+            'resepsi_maps_link' => $secondaryEnabled ? ($normalizedEventData['events']['secondary']['maps_link'] ?: null) : null,
+
+            // Media & Content
+            'cover_image' => $state['cover_photo'],
+            'background_music' => (($state['music_enabled'] ?? false) && empty($state['music_id'])) ? (($state['music_url'] ?? null) ?: null) : null,
+            'music_id' => ($state['music_enabled'] ?? false) ? (($state['music_id'] ?? null) ?: null) : null,
+            'love_story' => [],
+            'bank_accounts' => ($state['gift_enabled'] ?? false) ? ($state['bank_accounts'] ?? []) : null,
+
+            // Feature toggles
+            'enable_rsvp' => (bool) ($state['rsvp_enabled'] ?? true),
+            'enable_wishes' => (bool) ($state['wishes_enabled'] ?? true),
+            'enable_gallery' => (bool) ($state['gallery_enabled'] ?? true),
+            'enable_gift' => (bool) ($state['gift_enabled'] ?? false),
+            'is_published' => $existing?->is_published ?? false,
+
+            // Styling JSON
+            'custom_colors' => [
+                'primary' => $state['settings']['primary_color'] ?? $this->defaultPrimaryColor(),
+            ],
+            'custom_styles' => array_merge($existing?->custom_styles ?? [], [
+                'event_type' => $secondaryEnabled ? 'both' : 'akad_only',
+                'timezone' => $timezone,
+                'event_date' => $primaryDate,
+                'cover_title' => $state['cover_title'] ?? $nickname,
+                'cover_subtitle' => $state['cover_subtitle'] ?? $this->defaultCoverSubtitle(),
+                'maps_embed' => $state['maps_embed'] ?? '',
+                'welcome_message' => $state['welcome_message'] ?? $this->defaultWelcomeMessage(),
+                'quote_title' => $state['quote_title'] ?? '',
+                'quran_verse' => $state['quran_verse'] ?? '',
+                'quran_ref' => $state['quran_ref'] ?? '',
+                'quote_image' => $state['quote_photo'] ?? null,
+                'countdown_enabled' => (bool) ($state['countdown_enabled'] ?? true),
+            ]),
+            'custom_fonts' => [
+                'heading' => $state['settings']['font_heading'] ?? null,
+                'body' => $state['settings']['font_body'] ?? null,
+            ],
+            'event_data' => $normalizedEventData,
+        ];
+    }
+
+    public function eventTabView(): ?string
+    {
+        return 'livewire.pages.invitation.partials.tabs.events-personal';
+    }
+
+    public function buildMetadata(Invitation $invitation, array $ogMeta, ?string $guestName = null): array
+    {
+        $celebrantName = trim((string) ($invitation->eventData('celebrant.full_name') ?: $invitation->eventData('celebrant.nickname') ?: $invitation->title));
+        $invitationTitle = trim((string) ($invitation->title ?? ''));
+        $ogTitle = $invitationTitle !== '' ? $invitationTitle : ($this->defaultEventPrefix().' '.$celebrantName);
+
+        $guest = trim((string) $guestName);
+        $inviteSentence = 'Kami mengundang Bapak/Ibu/Sahabat untuk menghadiri acara '.$this->metadataInviteVerb().' '.$celebrantName.'.';
+        $description = $guest !== '' ? ('Kepada Yth. '.$guest.' — '.$inviteSentence) : $inviteSentence;
+
+        return [
+            'title' => $ogTitle,
+            'description' => $description,
+            'image' => $ogMeta['url'],
+            'image_alt' => $ogTitle,
+            'image_type' => $ogMeta['type'],
+            'image_width' => $ogMeta['width'],
+            'image_height' => $ogMeta['height'],
+            'url' => request()->fullUrl(),
+        ];
+    }
+
+    public function buildShareTitle(Invitation $invitation): string
+    {
+        $celebrantName = trim((string) $invitation->eventData('celebrant.full_name', ''));
+        if ($celebrantName !== '') {
+            return $this->defaultEventPrefix().' '.$celebrantName;
+        }
+
+        return (string) $invitation->title;
+    }
+
+    public function buildShareEventBlocks(Invitation $invitation): array
+    {
+        $blocks = [];
+
+        $primary = $invitation->eventData('events.primary', []);
+        if (is_array($primary) && ! empty($primary['date'])) {
+            $blocks[] = [
+                'title' => 'Pada: '.($primary['title'] ?: $this->defaultPrimaryEventTitle()),
+                'date' => $primary['date'],
+                'time_formatted' => $this->formatSessionTime($invitation, $primary),
+                'address' => ($primary['address'] ?? '') ?: ($primary['venue'] ?? null),
+            ];
+        }
+
+        $secondaryEnabled = (bool) $invitation->eventData('events.secondary_enabled', false);
+        $secondary = $invitation->eventData('events.secondary', []);
+        if ($secondaryEnabled && is_array($secondary) && ! empty($secondary['date'])) {
+            $blocks[] = [
+                'title' => 'Pada: '.($secondary['title'] ?: $this->defaultSecondaryEventTitle()),
+                'date' => $secondary['date'],
+                'time_formatted' => $this->formatSessionTime($invitation, $secondary),
+                'address' => ($secondary['address'] ?? '') ?: ($secondary['venue'] ?? null),
+            ];
+        }
+
+        return $blocks;
+    }
+
+    public function buildDemoInvitation(?Theme $theme = null): Invitation
+    {
+        $demoDate = now()->addMonths(1)->format('Y-m-d');
+        $eventData = $this->defaultEventData($demoDate);
+        $eventData['events']['secondary_enabled'] = true;
+        $eventData['events']['secondary']['venue'] = $eventData['events']['primary']['venue'];
+        $eventData['events']['secondary']['address'] = $eventData['events']['primary']['address'];
+        $eventData['events']['secondary']['maps_link'] = $eventData['events']['primary']['maps_link'];
+
+        $quote = $this->defaultQuoteState();
+
+        $invitation = new Invitation;
+        $invitation->forceFill([
+            'id' => 0,
+            'theme_id' => $theme?->id,
+            'user_id' => 1,
+            'invitation_type' => $this->type()->value,
+            'title' => $this->defaultTitle(),
+            'slug' => 'demo',
+
+            'groom_name' => $eventData['celebrant']['full_name'],
+            'groom_nickname' => $eventData['celebrant']['nickname'],
+            'groom_father' => $eventData['host']['name'],
+            'groom_mother' => null,
+            'groom_photo' => null,
+
+            'bride_name' => '',
+            'bride_nickname' => null,
+            'bride_father' => null,
+            'bride_mother' => null,
+            'bride_photo' => null,
+
+            'akad_date' => $demoDate.' '.$this->defaultPrimaryTime().':00',
+            'akad_time' => $eventData['events']['primary']['time'],
+            'akad_venue' => $eventData['events']['primary']['venue'],
+            'akad_address' => $eventData['events']['primary']['address'],
+            'akad_maps_link' => $eventData['events']['primary']['maps_link'],
+
+            'resepsi_date' => $demoDate.' '.$this->defaultSecondaryTime().':00',
+            'resepsi_time' => $eventData['events']['secondary']['time'],
+            'resepsi_venue' => $eventData['events']['secondary']['venue'],
+            'resepsi_address' => $eventData['events']['secondary']['address'],
+            'resepsi_maps_link' => $eventData['events']['secondary']['maps_link'],
+
+            'cover_image' => null,
+            'background_music' => null,
+            'gallery_images' => [],
+            'love_story' => [],
+
+            'bank_accounts' => [
+                ['bank' => 'BCA', 'account_number' => '8290123456', 'account_name' => $eventData['celebrant']['full_name']],
+                ['bank' => 'Mandiri', 'account_number' => '1310009876543', 'account_name' => $eventData['celebrant']['full_name']],
+            ],
+
+            'is_published' => true,
+            'enable_rsvp' => true,
+            'enable_wishes' => true,
+            'enable_gallery' => true,
+            'enable_gift' => true,
+
+            'custom_colors' => ['primary' => $this->defaultPrimaryColor()],
+            'custom_fonts' => [],
+            'custom_styles' => [
+                'timezone' => 'WIB',
+                'event_date' => $demoDate,
+                'cover_title' => $this->defaultCoverTitle(),
+                'cover_subtitle' => $this->defaultCoverSubtitle(),
+                'welcome_message' => $this->defaultWelcomeMessage(),
+                'quote_title' => $quote['quote_title'],
+                'quran_verse' => $quote['quran_verse'],
+                'quran_ref' => $quote['quran_ref'],
+                'countdown_enabled' => true,
+            ],
+            'event_data' => $eventData,
+        ]);
+
+        $invitation->setRelation('theme', $theme);
+        $invitation->setRelation('wishes', collect([]));
+        $invitation->setRelation('guests', collect([]));
+        $invitation->setRelation('photos', collect([]));
+
+        return $invitation;
+    }
+
+    /**
+     * Format a personal-event session time cleanly using the invitation's timezone.
+     *
+     * @param  array<string, mixed>  $session
+     */
+    protected function formatSessionTime(Invitation $invitation, array $session): string
+    {
+        $fallback = $this->defaultPrimaryTime();
+        $start = trim((string) ($session['time'] ?? $fallback)) ?: $fallback;
+        $end = trim((string) ($session['end_time'] ?? 'Selesai'));
+
+        if ($end === '' || strcasecmp($end, 'selesai') === 0) {
+            return $invitation->formatCustomTime($start, $fallback, true);
+        }
+
+        return $invitation->formatCustomTime($start, $fallback, false).' - '.$end;
+    }
+}
