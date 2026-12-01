@@ -250,13 +250,42 @@
     <section id="themes" class="py-24 sm:py-32 bg-white relative overflow-hidden">
         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-gradient-to-br from-rose-100/30 to-amber-100/30 rounded-full blur-[120px]"></div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-            <div class="text-center mb-16">
+            <div class="text-center mb-10">
                 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 text-amber-600 text-sm font-medium mb-4">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
                     Koleksi Tema
                 </div>
                 <h2 class="text-4xl sm:text-5xl font-bold text-slate-900 mb-4">Tema Pilihan Terbaik</h2>
-                <p class="text-lg text-slate-500 max-w-2xl mx-auto">Desain elegan yang dibuat oleh desainer profesional, siap untuk disesuaikan.</p>
+                <p class="text-lg text-slate-500 max-w-2xl mx-auto">Desain elegan untuk Pernikahan, Aqiqah, dan Khitanan — siap disesuaikan dalam hitungan menit.</p>
+
+                <!-- Filter Jenis Acara -->
+                <div class="flex flex-wrap items-center justify-center gap-2 mt-7">
+                    <button
+                        type="button"
+                        wire:click="setThemeTypeFilter('all')"
+                        @class([
+                            'px-4 py-2 rounded-full text-sm font-semibold transition-all border',
+                            'bg-slate-900 text-white border-slate-900 shadow-sm' => $themeTypeFilter === 'all',
+                            'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50' => $themeTypeFilter !== 'all',
+                        ])
+                    >
+                        Semua Acara
+                    </button>
+                    @foreach($this->availableTypeTabs as $typeTab)
+                        <button
+                            type="button"
+                            wire:click="setThemeTypeFilter('{{ $typeTab->value }}')"
+                            @class([
+                                'px-4 py-2 rounded-full text-sm font-semibold transition-all border inline-flex items-center gap-1.5',
+                                'bg-rose-600 text-white border-rose-600 shadow-sm' => $themeTypeFilter === $typeTab->value,
+                                'bg-white text-slate-600 border-slate-200 hover:border-rose-300 hover:bg-rose-50/40' => $themeTypeFilter !== $typeTab->value,
+                            ])
+                        >
+                            <span>{{ $typeTab->emoji() }}</span>
+                            <span>{{ $typeTab->label() }}</span>
+                        </button>
+                    @endforeach
+                </div>
             </div>
 
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -275,20 +304,27 @@
                 @endphp
 
                 @forelse($this->themes as $index => $theme)
-                <div class="group relative rounded-3xl overflow-hidden bg-white shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 border border-slate-100">
+                @php $themeType = $theme->invitationType(); @endphp
+                <div wire:key="welcome-theme-{{ $theme->id }}" class="group relative rounded-3xl overflow-hidden bg-white shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 border border-slate-100">
                     <div class="aspect-[3/4] relative bg-slate-100 flex items-center justify-center overflow-hidden">
                         @if($theme->thumbnail_url)
                             <img src="{{ $theme->protected_thumbnail }}" alt="{{ $theme->name }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
                         @else
                             <div class="absolute inset-0 bg-gradient-to-br {{ $gradients[$index % count($gradients)] }} flex items-center justify-center">
-                                <span class="text-7xl group-hover:scale-125 transition-transform duration-500">{{ $emojis[$index % count($emojis)] }}</span>
+                                <span class="text-7xl group-hover:scale-125 transition-transform duration-500">{{ $themeType->emoji() }}</span>
                             </div>
                             <!-- Decorative Lines for fallback -->
                             <div class="absolute inset-4 border border-white/40 rounded-2xl pointer-events-none"></div>
                             <div class="absolute top-6 left-6 right-6 text-center pointer-events-none">
-                                <div class="text-xs text-slate-600/60 font-medium uppercase tracking-widest">Wedding Invitation</div>
+                                <div class="text-xs text-slate-600/60 font-medium uppercase tracking-widest">{{ $themeType->label() }}</div>
                             </div>
                         @endif
+                        <div class="absolute top-3 left-3 z-10">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/90 text-slate-800 backdrop-blur-sm shadow-sm">
+                                <span>{{ $themeType->emoji() }}</span>
+                                <span>{{ $themeType->label() }}</span>
+                            </span>
+                        </div>
                     </div>
                     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-500"></div>
                     <div class="absolute bottom-0 left-0 right-0 p-6 sm:translate-y-full sm:group-hover:translate-y-0 transition-transform duration-500">

@@ -1,0 +1,349 @@
+<?php
+
+namespace App\Domain\Invitations\Definitions;
+
+use App\Domain\Invitations\Contracts\InvitationTypeDefinition;
+use App\Enums\InvitationType;
+use App\Models\Invitation;
+use App\Models\Theme;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
+
+class WeddingTypeDefinition implements InvitationTypeDefinition
+{
+    public function type(): InvitationType
+    {
+        return InvitationType::WEDDING;
+    }
+
+    public function tabs(): array
+    {
+        return [
+            'cover' => ['label' => 'Cover', 'icon' => '🎨'],
+            'mempelai' => ['label' => 'Mempelai', 'icon' => '💑'],
+            'acara' => ['label' => 'Acara', 'icon' => '📅'],
+            'gallery' => ['label' => 'Gallery', 'icon' => '📸'],
+            'tamu' => ['label' => 'Tamu', 'icon' => '👥'],
+            'settings' => ['label' => 'Settings', 'icon' => '⚙️'],
+        ];
+    }
+
+    public function defaultBuilderState(string $defaultDate): array
+    {
+        return array_merge([
+            'title' => 'Pernikahan Andi & Rina',
+            'slug' => 'pernikahan-andi-rina',
+            'cover_title' => 'Andi & Rina',
+            'cover_subtitle' => 'The Wedding of',
+            'event_date' => $defaultDate,
+            'akad_date' => $defaultDate,
+            'resepsi_date' => $defaultDate,
+            'welcome_message' => 'Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami.',
+            'settings' => [
+                'primary_color' => '#d97706',
+                'font_heading' => 'Great Vibes',
+                'font_body' => 'Serif',
+            ],
+            'event_data' => [],
+        ], $this->defaultQuoteState());
+    }
+
+    public function defaultQuoteState(): array
+    {
+        return [
+            'quote_title' => 'WE FOUND LOVE',
+            'quran_verse' => 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.',
+            'quran_ref' => 'Q.S Ar-Rum : 21',
+        ];
+    }
+
+    public function validationRules(?int $invitationId = null): array
+    {
+        return [
+            'title' => 'required|string|max:255',
+            'slug' => 'required|string|max:255|unique:invitations,slug'.($invitationId ? ','.$invitationId : ''),
+            'timezone' => 'required|in:WIB,WITA,WIT',
+        ];
+    }
+
+    public function validationAttributes(): array
+    {
+        return [
+            'title' => 'Judul undangan',
+            'slug' => 'URL / Slug',
+            'timezone' => 'Zona waktu',
+        ];
+    }
+
+    public function hydrateBuilderState(Invitation $invitation): array
+    {
+        return [
+            'event_data' => is_array($invitation->event_data) ? $invitation->event_data : [],
+        ];
+    }
+
+    public function buildPersistencePayload(array $state, ?Invitation $existing = null): array
+    {
+        $eventType = $state['event_type'] ?? 'both';
+        $akadDate = $state['akad_date'] ?? '';
+        $akadTime = $state['akad_time'] ?? '';
+        $resepsiDate = $state['resepsi_date'] ?? '';
+        $resepsiTime = $state['resepsi_time'] ?? '';
+        $timezone = in_array($state['timezone'] ?? 'WIB', ['WIB', 'WITA', 'WIT'], true) ? $state['timezone'] : 'WIB';
+
+        return [
+            'invitation_type' => InvitationType::WEDDING->value,
+            'title' => $state['title'],
+            'slug' => $state['slug'],
+            'theme_id' => $state['theme_id'],
+
+            // Couple
+            'groom_name' => $state['groom_name'],
+            'groom_nickname' => $state['groom_nickname'],
+            'groom_father' => $state['groom_father'],
+            'groom_mother' => $state['groom_mother'],
+            'groom_photo' => $state['groom_photo'],
+            'instagram_groom' => $state['groom_instagram'],
+
+            'bride_name' => $state['bride_name'],
+            'bride_nickname' => $state['bride_nickname'],
+            'bride_father' => $state['bride_father'],
+            'bride_mother' => $state['bride_mother'],
+            'bride_photo' => $state['bride_photo'],
+            'instagram_bride' => $state['bride_instagram'],
+
+            // Events
+            'akad_date' => ($eventType === 'resepsi_only' || empty($akadDate))
+                ? null
+                : trim($akadDate.' '.($akadTime ?: '08:00')),
+            'akad_time' => $eventType === 'resepsi_only' ? null : $akadTime,
+            'akad_venue' => $eventType === 'resepsi_only' ? null : ($state['akad_venue'] ?? null),
+            'akad_address' => $eventType === 'resepsi_only' ? null : ($state['akad_address'] ?? null),
+            'akad_maps_link' => $eventType === 'resepsi_only' ? null : ($state['akad_maps_link'] ?? null),
+
+            'resepsi_date' => ($eventType === 'akad_only' || empty($resepsiDate))
+                ? null
+                : trim($resepsiDate.' '.($resepsiTime ?: '11:00')),
+            'resepsi_time' => $eventType === 'akad_only' ? null : $resepsiTime,
+            'resepsi_venue' => $eventType === 'akad_only' ? null : ($state['resepsi_venue'] ?? null),
+            'resepsi_address' => $eventType === 'akad_only' ? null : ($state['resepsi_address'] ?? null),
+            'resepsi_maps_link' => $eventType === 'akad_only' ? null : ($state['resepsi_maps_link'] ?? null),
+
+            // Media & Content
+            'cover_image' => $state['cover_photo'],
+            'background_music' => (($state['music_enabled'] ?? false) && empty($state['music_id'])) ? (($state['music_url'] ?? null) ?: null) : null,
+            'music_id' => ($state['music_enabled'] ?? false) ? (($state['music_id'] ?? null) ?: null) : null,
+            'love_story' => $state['love_story'] ?? [],
+            'bank_accounts' => ($state['gift_enabled'] ?? false) ? ($state['bank_accounts'] ?? []) : null,
+
+            // Settings Columns
+            'enable_rsvp' => (bool) ($state['rsvp_enabled'] ?? true),
+            'enable_wishes' => (bool) ($state['wishes_enabled'] ?? true),
+            'enable_gallery' => (bool) ($state['gallery_enabled'] ?? true),
+            'enable_gift' => (bool) ($state['gift_enabled'] ?? false),
+            'is_published' => $existing?->is_published ?? false,
+
+            // JSON Columns
+            'custom_colors' => [
+                'primary' => $state['settings']['primary_color'] ?? '#d97706',
+            ],
+            'custom_styles' => array_merge($existing?->custom_styles ?? [], [
+                'name_order' => $state['name_order'] ?? 'groom_first',
+                'groom_child_order' => trim((string) ($state['groom_child_order'] ?? '')) !== '' ? trim((string) $state['groom_child_order']) : 'Putra Pertama Dari',
+                'bride_child_order' => trim((string) ($state['bride_child_order'] ?? '')) !== '' ? trim((string) $state['bride_child_order']) : 'Putri Pertama Dari',
+                'event_type' => $eventType,
+                'timezone' => $timezone,
+                'event_date' => $state['event_date'] ?? '',
+                'cover_title' => $state['cover_title'] ?? '',
+                'cover_subtitle' => $state['cover_subtitle'] ?? '',
+                'maps_embed' => $state['maps_embed'] ?? '',
+                'welcome_message' => $state['welcome_message'] ?? '',
+                'quote_title' => $state['quote_title'] ?? '',
+                'quran_verse' => $state['quran_verse'] ?? '',
+                'quran_ref' => $state['quran_ref'] ?? '',
+                'quote_image' => $state['quote_photo'] ?? null,
+                'countdown_enabled' => (bool) ($state['countdown_enabled'] ?? true),
+            ]),
+            'custom_fonts' => [
+                'heading' => $state['settings']['font_heading'] ?? null,
+                'body' => $state['settings']['font_body'] ?? null,
+            ],
+            'event_data' => $existing?->event_data,
+        ];
+    }
+
+    public function profileTabView(): ?string
+    {
+        return null;
+    }
+
+    public function eventTabView(): ?string
+    {
+        return null;
+    }
+
+    public function buildMetadata(Invitation $invitation, array $ogMeta, ?string $guestName = null): array
+    {
+        $order = $invitation->custom_styles['name_order'] ?? 'groom_first';
+        $groomOrBride = $order === 'bride_first'
+            ? $invitation->bride_nickname.' & '.$invitation->groom_nickname
+            : $invitation->groom_nickname.' & '.$invitation->bride_nickname;
+
+        $invitationTitle = trim((string) ($invitation->title ?? ''));
+        $ogTitle = $invitationTitle !== '' ? $invitationTitle : ('The Wedding of '.$groomOrBride);
+        $guest = trim((string) $guestName);
+        $inviteSentence = 'Kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan '.$groomOrBride.'.';
+        $description = $guest !== '' ? ('Kepada Yth. '.$guest.' — '.$inviteSentence) : $inviteSentence;
+
+        return [
+            'title' => $ogTitle,
+            'description' => $description,
+            'image' => $ogMeta['url'],
+            'image_alt' => $ogTitle,
+            'image_type' => $ogMeta['type'],
+            'image_width' => $ogMeta['width'],
+            'image_height' => $ogMeta['height'],
+            'url' => request()->fullUrl(),
+        ];
+    }
+
+    public function buildShareTitle(Invitation $invitation): string
+    {
+        if ($invitation->groom_name && $invitation->bride_name) {
+            $styles = $invitation->custom_styles ?? [];
+            $order = $styles['name_order'] ?? 'groom_first';
+            $first = $order === 'bride_first' ? $invitation->bride_name : $invitation->groom_name;
+            $second = $order === 'bride_first' ? $invitation->groom_name : $invitation->bride_name;
+
+            return "The Wedding of {$first} dan {$second}";
+        }
+
+        return (string) $invitation->title;
+    }
+
+    public function buildShareEventBlocks(Invitation $invitation): array
+    {
+        $eventType = $invitation->event_type;
+        $blocks = [];
+
+        if (in_array($eventType, ['akad_only', 'both'], true) && $invitation->akad_date) {
+            $blocks[] = [
+                'title' => 'Pada: Akad Pernikahan',
+                'date' => $invitation->akad_date,
+                'time_formatted' => $invitation->formatEventTime('akad', true),
+                'address' => $invitation->akad_address ?: $invitation->akad_venue,
+            ];
+        }
+
+        if (in_array($eventType, ['resepsi_only', 'both'], true) && $invitation->resepsi_date) {
+            $blocks[] = [
+                'title' => 'Pada: Resepsi Pernikahan',
+                'date' => $invitation->resepsi_date,
+                'time_formatted' => $invitation->formatEventTime('resepsi', true),
+                'address' => $invitation->resepsi_address ?: $invitation->resepsi_venue,
+            ];
+        }
+
+        return $blocks;
+    }
+
+    public function buildDemoInvitation(?Theme $theme = null): Invitation
+    {
+        $invitation = new Invitation;
+        $invitation->forceFill([
+            'id' => 0,
+            'theme_id' => $theme?->id,
+            'user_id' => 1,
+            'invitation_type' => InvitationType::WEDDING->value,
+            'title' => 'Undangan Pernikahan Arya & Sari',
+            'slug' => 'demo',
+
+            'groom_name' => 'Arya Kusuma Wijaya',
+            'groom_nickname' => 'Arya',
+            'groom_father' => 'Bapak Hendra Wijaya',
+            'groom_mother' => 'Ibu Ratna Sari',
+            'groom_photo' => null,
+
+            'bride_name' => 'Sari Permata Dewi',
+            'bride_nickname' => 'Sari',
+            'bride_father' => 'Bapak Darmawan Dewi',
+            'bride_mother' => 'Ibu Kartini Dewi',
+            'bride_photo' => null,
+
+            'akad_date' => now()->addMonths(2)->format('Y-m-d'),
+            'akad_time' => '08:00',
+            'akad_venue' => 'Masjid Istiqlal',
+            'akad_address' => 'Jl. Taman Wijaya Kusuma, Jakarta Pusat',
+            'akad_maps_link' => 'https://maps.google.com',
+
+            'resepsi_date' => now()->addMonths(2)->format('Y-m-d'),
+            'resepsi_time' => '11:00',
+            'resepsi_venue' => 'Balai Kartini Grand Ballroom',
+            'resepsi_address' => 'Jl. Gatot Subroto Kav.37, Jakarta Selatan',
+            'resepsi_maps_link' => 'https://maps.google.com',
+
+            'cover_image' => null,
+            'background_music' => null,
+            'gallery_images' => [],
+
+            'love_story' => [
+                ['title' => 'Pertama Bertemu', 'date' => '2020', 'story' => 'Kami pertama kali bertemu di sebuah acara kampus. Senyuman hangat menjadi awal dari segalanya.'],
+                ['title' => 'Mulai Dekat', 'date' => '2021', 'story' => 'Dari pertemanan biasa, kami mulai sering menghabiskan waktu bersama dan merasa ada yang spesial.'],
+                ['title' => 'Lamaran', 'date' => '2025', 'story' => 'Dengan penuh keyakinan dan doa, kami memutuskan untuk melangkah ke jenjang pernikahan.'],
+            ],
+
+            'bank_accounts' => [
+                ['bank' => 'BCA', 'account_number' => '1234567890', 'account_name' => 'Arya Kusuma Wijaya'],
+                ['bank' => 'Mandiri', 'account_number' => '0987654321', 'account_name' => 'Sari Permata Dewi'],
+            ],
+
+            'is_published' => true,
+            'enable_rsvp' => true,
+            'enable_wishes' => true,
+            'enable_gallery' => true,
+            'enable_gift' => true,
+
+            'custom_colors' => [],
+            'custom_fonts' => [],
+            'custom_styles' => ['name_order' => 'groom_first'],
+            'event_data' => [],
+        ]);
+
+        $invitation->setRelation('theme', $theme);
+        $invitation->setRelation('wishes', collect([]));
+        $invitation->setRelation('guests', collect([]));
+        $invitation->setRelation('photos', collect([]));
+
+        return $invitation;
+    }
+
+    public function buildDemoWishes(): Collection
+    {
+        return collect([
+            (object) [
+                'id' => 'demo-1',
+                'name' => 'Rizky Pratama',
+                'attendance_status' => 'confirmed',
+                'pax' => 2,
+                'message' => 'Selamat menempuh hidup baru! Semoga menjadi keluarga sakinah, mawaddah, warahmah.',
+                'created_at' => Carbon::now()->subMinutes(15),
+            ],
+            (object) [
+                'id' => 'demo-2',
+                'name' => 'Nadia Putri',
+                'attendance_status' => 'confirmed',
+                'pax' => 1,
+                'message' => 'Barakallahu lakuma wa baraka alaikuma. Bahagia selalu dunia akhirat!',
+                'created_at' => Carbon::now()->subHours(3),
+            ],
+            (object) [
+                'id' => 'demo-3',
+                'name' => 'Hendra Wijaya',
+                'attendance_status' => 'tentative',
+                'pax' => 1,
+                'message' => 'Semoga acara akad dan resepsi berjalan lancar penuh keberkahan.',
+                'created_at' => Carbon::now()->subDays(1),
+            ],
+        ]);
+    }
+}

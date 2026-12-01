@@ -27,12 +27,16 @@
                 <select
                     x-data
                     x-on:change="window.location.href = '{{ route('invitation.demo') }}?theme=' + $event.target.value"
-                    class="text-xs bg-white/15 border border-white/30 rounded-lg px-3 py-1.5 text-white focus:ring-2 focus:ring-white/30 focus:border-white/50 max-w-[180px] backdrop-blur-sm [&>option]:text-slate-900"
+                    class="text-xs bg-white/15 border border-white/30 rounded-lg px-3 py-1.5 text-white focus:ring-2 focus:ring-white/30 focus:border-white/50 max-w-[200px] backdrop-blur-sm [&>option]:text-slate-900 [&>optgroup]:text-slate-900"
                 >
-                    @foreach($themes as $t)
-                        <option value="{{ $t['slug'] }}" @selected($t['slug'] === $themeSlug)>
-                            {{ $t['name'] }}{{ $t['is_premium'] ? ' ★' : '' }}
-                        </option>
+                    @foreach($groupedThemes as $groupLabel => $groupItems)
+                        <optgroup label="{{ $groupLabel }}">
+                            @foreach($groupItems as $t)
+                                <option value="{{ $t['slug'] }}" @selected($t['slug'] === $themeSlug)>
+                                    {{ $t['name'] }}{{ $t['is_premium'] ? ' ★' : '' }}
+                                </option>
+                            @endforeach
+                        </optgroup>
                     @endforeach
                 </select>
 

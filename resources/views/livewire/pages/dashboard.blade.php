@@ -139,11 +139,17 @@
                     <div class="p-6 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
                         <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                             <div class="flex items-start md:items-center gap-4 w-full md:w-auto">
+                                @php $invType = $invitation->invitationType(); @endphp
                                 <div class="w-14 h-14 bg-gradient-to-br from-rose-100 to-amber-100 dark:from-rose-900/30 dark:to-amber-900/30 rounded-xl flex items-center justify-center shrink-0">
-                                    <span class="text-2xl">💍</span>
+                                    <span class="text-2xl">{{ $invType->emoji() }}</span>
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white truncate">{{ $invitation->title }}</h3>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h3 class="text-lg font-semibold text-slate-900 dark:text-white truncate">{{ $invitation->title }}</h3>
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border {{ $invType->badgeClasses() }}">
+                                            {{ $invType->label() }}
+                                        </span>
+                                    </div>
                                     <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
                                         <span>{{ $invitation->theme?->name ?? 'No theme' }}</span>
                                         <span class="hidden md:inline">•</span>

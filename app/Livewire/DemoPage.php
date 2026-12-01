@@ -2,6 +2,8 @@
 
 namespace App\Livewire;
 
+use App\Domain\Invitations\InvitationTypeRegistry;
+use App\Enums\InvitationType;
 use App\Models\Invitation;
 use App\Models\Theme;
 use App\Services\ImageService;
@@ -14,6 +16,9 @@ class DemoPage extends Component
 {
     #[Url(as: 'theme')]
     public string $themeSlug = '';
+
+    #[Url(as: 'type')]
+    public string $eventTypeFilter = '';
 
     #[Locked]
     public string $themeComponent = 'themes.generic';
@@ -31,16 +36,30 @@ class DemoPage extends Component
 
     public array $themes = [];
 
+    public array $groupedThemes = [];
+
     public function mount(ThemeService $themeService): void
     {
-        // Load available themes for the selector
-        $this->themes = Theme::where('is_active', true)
+        $activeThemes = Theme::where('is_active', true)
             ->orderBy('name')
-            ->get(['id', 'name', 'slug', 'thumbnail_url', 'is_premium'])
-            ->toArray();
+            ->get(['id', 'name', 'slug', 'invitation_type', 'thumbnail_url', 'is_premium']);
 
-        // Build demo invitation
-        $this->invitation = $this->buildDemoInvitation($themeService);
+        $this->themes = $activeThemes->toArray();
+
+        $grouped = [];
+        foreach ($activeThemes as $t) {
+            $typeEnum = $t->invitationType();
+            $label = $typeEnum->emoji().' '.$typeEnum->label();
+            $grouped[$label][] = [
+                'slug' => $t->slug,
+                'name' => $t->name,
+                'is_premium' => (bool) $t->is_premium,
+            ];
+        }
+        $this->groupedThemes = $grouped;
+
+        // Build demo invitation matching the selected theme's invitation type
+        $this->invitation = $this->buildDemoInvitation();
 
         // Generate theme rendering data
         $this->resolveTheme($themeService);
@@ -61,12 +80,13 @@ class DemoPage extends Component
         $this->googleFontsUrl = $themeService->getGoogleFontsUrl($themeConfig['fonts']);
 
         $ogMeta = app(ImageService::class)->resolveOgImageMetadata(null, $theme?->thumbnail_url);
+        $typeLabel = $this->invitation->invitationType()->label();
 
         $this->metadata = [
-            'title' => 'Demo Tema Undangan Digital - ExoInvite',
-            'description' => 'Preview tema undangan digital ExoInvite. Lihat berbagai pilihan tema premium untuk undangan pernikahan online Anda.',
+            'title' => "Demo Tema Undangan {$typeLabel} - ExoInvite",
+            'description' => "Preview tema undangan digital {$typeLabel} ExoInvite. Lihat berbagai pilihan tema premium untuk undangan online Anda.",
             'image' => $ogMeta['url'],
-            'image_alt' => 'Demo Tema Undangan Digital - ExoInvite',
+            'image_alt' => "Demo Tema Undangan {$typeLabel} - ExoInvite",
             'image_type' => $ogMeta['type'],
             'image_width' => $ogMeta['width'],
             'image_height' => $ogMeta['height'],
@@ -74,94 +94,36 @@ class DemoPage extends Component
         ];
     }
 
-    private function buildDemoInvitation(ThemeService $themeService): Invitation
+    private function buildDemoInvitation(): Invitation
     {
         $theme = null;
-        if ($this->themeSlug) {
+
+        if ($this->themeSlug !== '') {
             $theme = Theme::where('slug', $this->themeSlug)->where('is_active', true)->first();
         }
-        if (! $theme) {
-            $theme = Theme::where('is_active', true)->first();
-            if ($theme) {
-                $this->themeSlug = $theme->slug;
+
+        if (! $theme && $this->eventTypeFilter !== '') {
+            $requestedType = InvitationType::tryFrom(strtolower(trim($this->eventTypeFilter)));
+            if ($requestedType) {
+                $theme = Theme::where('is_active', true)->forType($requestedType)->orderBy('name')->first();
             }
         }
 
-        // Create an in-memory Invitation (not persisted)
-        $invitation = new Invitation;
-        $invitation->forceFill([
-            'id' => 0,
-            'theme_id' => $theme?->id,
-            'user_id' => 1,
-            'title' => 'Undangan Pernikahan Arya & Sari',
-            'slug' => 'demo',
+        if (! $theme) {
+            $theme = Theme::where('is_active', true)->first();
+        }
 
-            // Groom
-            'groom_name' => 'Arya Kusuma Wijaya',
-            'groom_nickname' => 'Arya',
-            'groom_father' => 'Bapak Hendra Wijaya',
-            'groom_mother' => 'Ibu Ratna Sari',
-            'groom_photo' => null,
+        if ($theme) {
+            $this->themeSlug = $theme->slug;
+        }
 
-            // Bride
-            'bride_name' => 'Sari Permata Dewi',
-            'bride_nickname' => 'Sari',
-            'bride_father' => 'Bapak Darmawan Dewi',
-            'bride_mother' => 'Ibu Kartini Dewi',
-            'bride_photo' => null,
+        $resolvedType = $theme
+            ? $theme->invitationType()
+            : InvitationType::resolve($this->eventTypeFilter ?: null);
 
-            // Akad
-            'akad_date' => now()->addMonths(2)->format('Y-m-d'),
-            'akad_time' => '08:00',
-            'akad_venue' => 'Masjid Istiqlal',
-            'akad_address' => 'Jl. Taman Wijaya Kusuma, Jakarta Pusat',
-            'akad_maps_link' => 'https://maps.google.com',
-
-            // Resepsi
-            'resepsi_date' => now()->addMonths(2)->format('Y-m-d'),
-            'resepsi_time' => '11:00',
-            'resepsi_venue' => 'Balai Kartini Grand Ballroom',
-            'resepsi_address' => 'Jl. Gatot Subroto Kav.37, Jakarta Selatan',
-            'resepsi_maps_link' => 'https://maps.google.com',
-
-            // Media
-            'cover_image' => null,
-            'background_music' => null,
-            'gallery_images' => [],
-
-            // Content
-            'love_story' => [
-                ['title' => 'Pertama Bertemu', 'date' => '2020', 'story' => 'Kami pertama kali bertemu di sebuah acara kampus. Senyuman hangat menjadi awal dari segalanya.'],
-                ['title' => 'Mulai Dekat', 'date' => '2021', 'story' => 'Dari pertemanan biasa, kami mulai sering menghabiskan waktu bersama dan merasa ada yang spesial.'],
-                ['title' => 'Lamaran', 'date' => '2025', 'story' => 'Dengan penuh keyakinan dan doa, kami memutuskan untuk melangkah ke jenjang pernikahan.'],
-            ],
-
-            'bank_accounts' => [
-                ['bank' => 'BCA', 'account_number' => '1234567890', 'account_name' => 'Arya Kusuma Wijaya'],
-                ['bank' => 'Mandiri', 'account_number' => '0987654321', 'account_name' => 'Sari Permata Dewi'],
-            ],
-
-            // Settings
-            'is_published' => true,
-            'enable_rsvp' => true,
-            'enable_wishes' => true,
-            'enable_gallery' => true,
-            'enable_gift' => true,
-
-            // Customization
-            'custom_colors' => [],
-            'custom_fonts' => [],
-            'custom_styles' => ['name_order' => 'groom_first'],
-            'theme_customization' => [],
-        ]);
-
-        // Set the relationship manually
-        $invitation->setRelation('theme', $theme);
-        $invitation->setRelation('wishes', collect([]));
-        $invitation->setRelation('guests', collect([]));
-        $invitation->setRelation('photos', collect([]));
-
-        return $invitation;
+        return app(InvitationTypeRegistry::class)
+            ->forType($resolvedType)
+            ->buildDemoInvitation($theme);
     }
 
     public function render()

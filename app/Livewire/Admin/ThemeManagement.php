@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Admin;
 
+use App\Domain\Invitations\StarterThemeCatalog;
+use App\Enums\InvitationType;
 use App\Models\Theme;
 use App\Services\ImageService;
 use Illuminate\Support\Facades\Storage;
@@ -23,6 +25,9 @@ class ThemeManagement extends Component
     #[Url(history: true)]
     public $search = '';
 
+    #[Url(history: true)]
+    public string $typeFilter = '';
+
     public $perPage = 12;
 
     public $confirmDeleteId = null;
@@ -32,9 +37,22 @@ class ThemeManagement extends Component
         $this->resetPage();
     }
 
+    public function updatingTypeFilter()
+    {
+        $this->resetPage();
+    }
+
     public function updatingPerPage()
     {
         $this->resetPage();
+    }
+
+    public function syncStarterThemes(): void
+    {
+        $synced = StarterThemeCatalog::sync();
+        $count = count($synced);
+
+        $this->dispatch('toast', message: "{$count} tema starter (Aqiqah & Khitanan) berhasil disinkronkan.", type: 'success');
     }
 
     public function toggleActive($id)
@@ -114,6 +132,7 @@ class ThemeManagement extends Component
         if ($theme->invitations_count > 0) {
             $this->dispatch('toast', message: "Gagal menghapus: Tema '{$theme->name}' digunakan oleh {$theme->invitations_count} undangan.", type: 'error');
             $this->confirmDeleteId = null;
+
             return;
         }
 
@@ -138,12 +157,13 @@ class ThemeManagement extends Component
         $theme = Theme::findOrFail($id);
         $json = json_encode($theme->toExportArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
 
-        $this->dispatch('download-json', filename: $theme->slug . '.json', content: $json);
+        $this->dispatch('download-json', filename: $theme->slug.'.json', content: $json);
     }
 
     public function render()
     {
         $themes = Theme::withCount('invitations')
+            ->when($this->typeFilter !== '', fn ($q) => $q->forType($this->typeFilter))
             ->where(function ($query) {
                 $query->where('name', 'like', '%'.$this->search.'%')
                     ->orWhere('slug', 'like', '%'.$this->search.'%');
@@ -153,7 +173,7 @@ class ThemeManagement extends Component
 
         return view('livewire.admin.theme-management', [
             'themes' => $themes,
+            'typeOptions' => InvitationType::availableOptions(),
         ]);
     }
 }
-

@@ -49,29 +49,12 @@ class ThemePage extends Component
             $this->invitation->theme?->thumbnail_url
         );
 
-        // groom atau bride yang pertama
-        $order = $this->invitation->custom_styles['name_order'] ?? 'groom_first';
-        $groomOrBride = $order === 'bride_first'
-            ? $this->invitation->bride_nickname.' & '.$this->invitation->groom_nickname
-            : $this->invitation->groom_nickname.' & '.$this->invitation->bride_nickname;
-
-        $invitationTitle = trim((string) ($this->invitation->title ?? ''));
-        $ogTitle = $invitationTitle !== '' ? $invitationTitle : ('The Wedding of '.$groomOrBride);
         $guestName = trim((string) request('kpd', request('to', '')));
-        $inviteSentence = 'Kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan '.$groomOrBride.'.';
-        $description = $guestName !== '' ? ('Kepada Yth. '.$guestName.' — '.$inviteSentence) : $inviteSentence;
 
-        // Metadata for SEO & WhatsApp / Social Previews
-        $this->metadata = [
-            'title' => $ogTitle,
-            'description' => $description,
-            'image' => $ogMeta['url'],
-            'image_alt' => $ogTitle,
-            'image_type' => $ogMeta['type'],
-            'image_width' => $ogMeta['width'],
-            'image_height' => $ogMeta['height'],
-            'url' => request()->fullUrl(),
-        ];
+        // Metadata for SEO & WhatsApp / Social Previews (delegated by invitation type)
+        $this->metadata = $this->invitation
+            ->typeDefinition()
+            ->buildMetadata($this->invitation, $ogMeta, $guestName);
     }
 
     public function render()

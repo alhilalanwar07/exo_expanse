@@ -15,7 +15,12 @@
             <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Kelola Tema</h1>
             <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Buat, edit, dan atur ketersediaan koleksi tema undangan Anda.</p>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+            <button type="button" wire:click="syncStarterThemes" wire:loading.attr="disabled" class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-xl transition-colors shadow-sm focus:ring-4 focus:ring-emerald-500/20 disabled:opacity-50">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <span wire:loading.remove wire:target="syncStarterThemes">Sinkronkan Tema Starter</span>
+                <span wire:loading wire:target="syncStarterThemes">Menyinkronkan...</span>
+            </button>
             <a href="{{ route('admin.themes.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl transition-colors shadow-sm focus:ring-4 focus:ring-indigo-500/20">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                 Buat Tema Baru
@@ -51,16 +56,24 @@
                 </div>
             </div>
 
-            <!-- Per Page Selector -->
-            <div class="flex items-center gap-2">
-                <label for="perPage" class="text-sm font-medium text-slate-500 dark:text-slate-400">Tampilkan:</label>
-                <select id="perPage" wire:model.live="perPage" class="block w-20 py-2 px-3 border border-slate-200 dark:border-slate-700 rounded-xl leading-5 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 sm:text-sm transition-colors text-slate-800 dark:text-slate-200">
-                    <option value="12">12</option>
-                    <option value="24">24</option>
-                    <option value="48">48</option>
-                    <option value="100">100</option>
-                    <option value="200">200</option>
+            <!-- Type Filter & Per Page Selector -->
+            <div class="flex flex-wrap items-center gap-3">
+                <select wire:model.live="typeFilter" class="block py-2 px-3 border border-slate-200 dark:border-slate-700 rounded-xl leading-5 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 sm:text-sm transition-colors text-slate-800 dark:text-slate-200">
+                    <option value="">Semua Jenis Acara</option>
+                    @foreach($typeOptions as $value => $label)
+                        <option value="{{ $value }}">{{ $label }}</option>
+                    @endforeach
                 </select>
+                <div class="flex items-center gap-2">
+                    <label for="perPage" class="text-sm font-medium text-slate-500 dark:text-slate-400">Tampilkan:</label>
+                    <select id="perPage" wire:model.live="perPage" class="block w-20 py-2 px-3 border border-slate-200 dark:border-slate-700 rounded-xl leading-5 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 sm:text-sm transition-colors text-slate-800 dark:text-slate-200">
+                        <option value="12">12</option>
+                        <option value="24">24</option>
+                        <option value="48">48</option>
+                        <option value="100">100</option>
+                        <option value="200">200</option>
+                    </select>
+                </div>
             </div>
         </div>
     </div>
@@ -97,7 +110,7 @@
                             </div>
                         @endif
                         
-                        <div class="absolute top-3 left-3 flex gap-2">
+                        <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
                             @if($theme->is_premium)
                                 <span class="bg-amber-100 text-amber-800 dark:bg-amber-900/80 dark:text-amber-300 text-[10px] uppercase font-bold px-2.5 py-1 rounded-lg backdrop-blur-md shadow-sm flex items-center gap-1 border border-amber-200/50 dark:border-amber-700/50">
                                     <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
@@ -128,6 +141,11 @@
                     <!-- Detail & Action -->
                     <div class="p-4 flex-1 flex flex-col min-h-0"> 
                         <div class="mb-3">
+                            @php $themeType = $theme->invitationType(); @endphp
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border mb-1.5 {{ $themeType->badgeClasses() }}">
+                                <span>{{ $themeType->emoji() }}</span>
+                                <span>{{ $themeType->label() }}</span>
+                            </span>
                             <h3 class="text-sm font-bold text-slate-900 dark:text-white truncate" title="{{ $theme->name }}">
                                 {{ $theme->name }}
                             </h3>

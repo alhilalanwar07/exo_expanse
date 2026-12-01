@@ -2,6 +2,9 @@
 
 namespace App\Livewire\Pages\Invitation;
 
+use App\Domain\Invitations\Contracts\InvitationTypeDefinition;
+use App\Domain\Invitations\InvitationTypeRegistry;
+use App\Enums\InvitationType;
 use App\Models\BackgroundMusic;
 use App\Models\Guest;
 use App\Models\Invitation;
@@ -12,9 +15,11 @@ use App\Services\GuestService;
 use App\Services\ImageService;
 use App\Services\InvitationService;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -48,10 +53,13 @@ class Builder extends Component
     public ?string $cover_photo = null;
 
     // ==================
-    // TAB 2: MEMPELAI
+    // TAB 2: MEMPELAI / PROFIL ACARA
     // ==================
 
     public string $type = 'wedding';
+
+    /** @var array<string, mixed> */
+    public array $event_data = [];
 
     public string $name_order = 'groom_first';
 
@@ -135,7 +143,7 @@ class Builder extends Component
     public bool $music_enabled = false;
 
     public ?int $music_id = null;
-    
+
     // Kept $music_url for legacy backward compatibility logic
     public ?string $music_url = null;
 
@@ -200,6 +208,8 @@ class Builder extends Component
 
     public $bridePhotoUpload = null;
 
+    public $childPhotoUpload = null;
+
     public $musicUpload = null;
 
     public string $guestInput = '';
@@ -219,24 +229,40 @@ class Builder extends Component
 
     public function mount(?int $id = null): void
     {
-        if (request()->has('type')) {
-            $this->type = request('type');
-        }
-
         if ($id) {
             $invitation = Invitation::where('user_id', Auth::id())->findOrFail($id);
             $this->invitationId = $id;
+            $this->type = $invitation->invitationType()->value;
+            $this->tabs = $this->typeDefinition()->tabs();
 
             // Hydrate properties
             $this->mountInvitation($invitation);
             $this->loadExistingPhotos($invitation);
             $this->loadGuests($invitation);
         } else {
-            // Set default date to tomorrow
+            $requestedType = InvitationType::resolve(request('type'));
+            if (! $requestedType->isAvailable()) {
+                $requestedType = InvitationType::WEDDING;
+            }
+            $this->type = $requestedType->value;
+
+            $definition = $this->typeDefinition();
+            $this->tabs = $definition->tabs();
+
             $defaultDate = date('Y-m-d', strtotime('+1 month'));
-            $this->event_date = $defaultDate;
-            $this->akad_date = $defaultDate;
-            $this->resepsi_date = $defaultDate;
+            $defaults = $definition->defaultBuilderState($defaultDate);
+
+            foreach ($defaults as $key => $value) {
+                if (property_exists($this, $key)) {
+                    $this->{$key} = $value;
+                }
+            }
+
+            $defaultTheme = Theme::where('is_active', true)
+                ->forType($this->type)
+                ->orderBy('name')
+                ->first();
+            $this->theme_id = $defaultTheme?->id;
         }
     }
 
@@ -333,99 +359,110 @@ class Builder extends Component
 
         // Love Story
         $this->love_story = $invitation->love_story ?? [];
+
+        // Hydrate type-specific state (e.g. Aqiqah / Khitan event_data & defaults)
+        foreach ($this->typeDefinition()->hydrateBuilderState($invitation) as $key => $value) {
+            if (property_exists($this, $key)) {
+                $this->{$key} = $value;
+            }
+        }
     }
 
-    protected function prepareInvitationData(): array
+    public function invitationType(): InvitationType
+    {
+        return InvitationType::resolve($this->type);
+    }
+
+    public function typeDefinition(): InvitationTypeDefinition
+    {
+        return app(InvitationTypeRegistry::class)->forType($this->type);
+    }
+
+    protected function collectBuilderState(): array
     {
         return [
             'title' => $this->title,
             'slug' => $this->slug,
             'theme_id' => $this->theme_id,
-
-            // Couple
+            'cover_title' => $this->cover_title,
+            'cover_subtitle' => $this->cover_subtitle,
+            'cover_photo' => $this->cover_photo,
+            'name_order' => $this->name_order,
             'groom_name' => $this->groom_name,
             'groom_nickname' => $this->groom_nickname,
             'groom_father' => $this->groom_father,
             'groom_mother' => $this->groom_mother,
+            'groom_instagram' => $this->groom_instagram,
+            'groom_child_order' => $this->groom_child_order,
             'groom_photo' => $this->groom_photo,
-            'instagram_groom' => $this->groom_instagram,
-
             'bride_name' => $this->bride_name,
             'bride_nickname' => $this->bride_nickname,
             'bride_father' => $this->bride_father,
             'bride_mother' => $this->bride_mother,
+            'bride_instagram' => $this->bride_instagram,
+            'bride_child_order' => $this->bride_child_order,
             'bride_photo' => $this->bride_photo,
-            'instagram_bride' => $this->bride_instagram,
-
-            // Events
-            'akad_date' => ($this->event_type === 'resepsi_only' || empty($this->akad_date))
-                ? null
-                : trim($this->akad_date.' '.($this->akad_time ?: '08:00')),
-            'akad_time' => $this->event_type === 'resepsi_only' ? null : $this->akad_time,
-            'akad_venue' => $this->event_type === 'resepsi_only' ? null : $this->akad_venue,
-            'akad_address' => $this->event_type === 'resepsi_only' ? null : $this->akad_address,
-            'akad_maps_link' => $this->event_type === 'resepsi_only' ? null : $this->akad_maps_link,
-
-            'resepsi_date' => ($this->event_type === 'akad_only' || empty($this->resepsi_date))
-                ? null
-                : trim($this->resepsi_date.' '.($this->resepsi_time ?: '11:00')),
-            'resepsi_time' => $this->event_type === 'akad_only' ? null : $this->resepsi_time,
-            'resepsi_venue' => $this->event_type === 'akad_only' ? null : $this->resepsi_venue,
-            'resepsi_address' => $this->event_type === 'akad_only' ? null : $this->resepsi_address,
-            'resepsi_maps_link' => $this->event_type === 'akad_only' ? null : $this->resepsi_maps_link,
-
-            // Media & Content
-            'cover_image' => $this->cover_photo,
-            'background_music' => ($this->music_enabled && empty($this->music_id)) ? ($this->music_url ?: null) : null,
-            'music_id' => $this->music_enabled ? ($this->music_id ?: null) : null,
+            'event_type' => $this->event_type,
+            'timezone' => $this->timezone,
+            'event_date' => $this->event_date,
+            'akad_date' => $this->akad_date,
+            'akad_time' => $this->akad_time,
+            'akad_venue' => $this->akad_venue,
+            'akad_address' => $this->akad_address,
+            'akad_maps_link' => $this->akad_maps_link,
+            'resepsi_date' => $this->resepsi_date,
+            'resepsi_time' => $this->resepsi_time,
+            'resepsi_venue' => $this->resepsi_venue,
+            'resepsi_address' => $this->resepsi_address,
+            'resepsi_maps_link' => $this->resepsi_maps_link,
+            'maps_embed' => $this->maps_embed,
+            'music_enabled' => $this->music_enabled,
+            'music_id' => $this->music_id,
+            'music_url' => $this->music_url,
+            'gift_enabled' => $this->gift_enabled,
+            'bank_accounts' => $this->bank_accounts,
+            'countdown_enabled' => $this->countdown_enabled,
+            'rsvp_enabled' => $this->rsvp_enabled,
+            'wishes_enabled' => $this->wishes_enabled,
+            'gallery_enabled' => $this->gallery_enabled,
+            'settings' => $this->settings,
+            'welcome_message' => $this->welcome_message,
+            'quote_title' => $this->quote_title,
+            'quran_verse' => $this->quran_verse,
+            'quran_ref' => $this->quran_ref,
+            'quote_photo' => $this->quote_photo,
             'love_story' => $this->love_story,
-            'bank_accounts' => $this->gift_enabled ? $this->bank_accounts : null,
-
-            // Settings Columns
-            'enable_rsvp' => $this->rsvp_enabled,
-            'enable_wishes' => $this->wishes_enabled,
-            'enable_gallery' => $this->gallery_enabled,
-            'enable_gift' => $this->gift_enabled,
-            'is_published' => $this->invitation?->is_published ?? false,
-
-            // JSON Columns
-            'custom_colors' => [
-                'primary' => $this->settings['primary_color'] ?? '#d97706',
-            ],
-            'custom_styles' => array_merge($this->invitation?->custom_styles ?? [], [
-                'name_order' => $this->name_order,
-                'groom_child_order' => trim($this->groom_child_order) !== '' ? trim($this->groom_child_order) : 'Putra Pertama Dari',
-                'bride_child_order' => trim($this->bride_child_order) !== '' ? trim($this->bride_child_order) : 'Putri Pertama Dari',
-                'event_type' => $this->event_type,
-                'timezone' => in_array($this->timezone, ['WIB', 'WITA', 'WIT'], true) ? $this->timezone : 'WIB',
-                'event_date' => $this->event_date,
-                'cover_title' => $this->cover_title,
-                'cover_subtitle' => $this->cover_subtitle,
-                'maps_embed' => $this->maps_embed,
-                'welcome_message' => $this->welcome_message,
-                'quote_title' => $this->quote_title,
-                'quran_verse' => $this->quran_verse,
-                'quran_ref' => $this->quran_ref,
-                'quote_image' => $this->quote_photo,
-                'countdown_enabled' => $this->countdown_enabled,
-            ]),
-            'custom_fonts' => [
-                'heading' => $this->settings['font_heading'] ?? null,
-                'body' => $this->settings['font_body'] ?? null,
-            ],
+            'event_data' => $this->event_data,
         ];
+    }
+
+    protected function prepareInvitationData(): array
+    {
+        return $this->typeDefinition()->buildPersistencePayload(
+            $this->collectBuilderState(),
+            $this->invitation
+        );
     }
 
     #[Computed]
     public function themes(): Collection
     {
-        return Theme::orderBy('name')->get();
+        return Theme::query()
+            ->forType($this->type)
+            ->where(function ($query): void {
+                $query->where('is_active', true);
+                if ($this->theme_id) {
+                    $query->orWhere('id', $this->theme_id);
+                }
+            })
+            ->orderBy('name')
+            ->get();
     }
 
     #[Computed]
     public function backgroundMusics(): Collection
     {
-        return \App\Models\BackgroundMusic::where('is_active', true)->orderBy('title')->get();
+        return BackgroundMusic::where('is_active', true)->orderBy('title')->get();
     }
 
     #[Computed]
@@ -479,11 +516,11 @@ class Builder extends Component
     public function updatedEventType($value): void
     {
         if ($value === 'resepsi_only') {
-            if (!empty($this->event_date) && empty($this->resepsi_date)) {
+            if (! empty($this->event_date) && empty($this->resepsi_date)) {
                 $this->resepsi_date = $this->event_date;
             }
         } elseif ($value === 'akad_only') {
-            if (!empty($this->event_date) && empty($this->akad_date)) {
+            if (! empty($this->event_date) && empty($this->akad_date)) {
                 $this->akad_date = $this->event_date;
             }
         }
@@ -641,11 +678,40 @@ class Builder extends Component
         }
     }
 
+    public function updatedChildPhotoUpload(): void
+    {
+        $this->validate([
+            'childPhotoUpload' => 'image|max:5120', // 5MB
+        ]);
+
+        if ($this->childPhotoUpload) {
+            $oldPhoto = Arr::get($this->event_data, 'child.photo');
+            if (! empty($oldPhoto)) {
+                Storage::disk('public')->delete($oldPhoto);
+            }
+
+            $imageService = app(ImageService::class);
+            $path = $imageService->storeAsWebp($this->childPhotoUpload, 'invitations/children');
+            Arr::set($this->event_data, 'child.photo', $path);
+            $this->childPhotoUpload = null;
+        }
+    }
+
+    public function removeChildPhoto(): void
+    {
+        $oldPhoto = Arr::get($this->event_data, 'child.photo');
+        if (! empty($oldPhoto)) {
+            Storage::disk('public')->delete($oldPhoto);
+            Arr::set($this->event_data, 'child.photo', null);
+        }
+    }
+
     public function resetQuoteDefaults(): void
     {
-        $this->quote_title = 'WE FOUND LOVE';
-        $this->quran_verse = 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.';
-        $this->quran_ref = 'Q.S Ar-Rum : 21';
+        $defaults = $this->typeDefinition()->defaultQuoteState();
+        $this->quote_title = $defaults['quote_title'];
+        $this->quran_verse = $defaults['quran_verse'];
+        $this->quran_ref = $defaults['quran_ref'];
     }
 
     // ==================
@@ -849,22 +915,37 @@ class Builder extends Component
     // SAVE
     // ==================
 
+    protected function validateBuilder(): void
+    {
+        $definition = $this->typeDefinition();
+        $rules = array_merge($definition->validationRules($this->invitationId), [
+            'theme_id' => 'required|exists:themes,id',
+        ]);
+        $attributes = array_merge($definition->validationAttributes(), [
+            'theme_id' => 'Tema',
+        ]);
+
+        $this->validate($rules, [], $attributes);
+
+        $theme = Theme::find($this->theme_id);
+        if (! $theme || $theme->invitationType() !== $this->invitationType()) {
+            $this->addError('theme_id', 'Tema yang dipilih tidak sesuai dengan jenis undangan '.$this->invitationType()->label().'.');
+
+            throw ValidationException::withMessages([
+                'theme_id' => 'Tema yang dipilih tidak sesuai dengan jenis undangan '.$this->invitationType()->label().'.',
+            ]);
+        }
+    }
+
     public function save(): void
     {
-        $this->validate([
-            'title' => 'required|string|max:255',
-            'slug' => 'required|string|max:255|unique:invitations,slug'.($this->invitationId ? ','.$this->invitationId : ''),
-            'timezone' => 'required|in:WIB,WITA,WIT',
-        ]);
+        $this->validateBuilder();
 
         $service = app(InvitationService::class);
         $data = $this->prepareInvitationData();
 
         if ($this->invitationId) {
             $invitation = Invitation::find($this->invitationId);
-            // $invitation = $service->update($invitation, $data);
-            // Update logic usually returns the invitation or boolean
-            // Assuming service updates model in place or returns it
             $service->update($invitation, $data);
             $invitation->refresh();
         } else {
@@ -880,9 +961,6 @@ class Builder extends Component
         if (! $this->invitationId) {
             $this->invitationId = $invitation->id;
 
-            // $this->redirect(route('invitations.edit', $invitation->id));
-            // No redirect needed if we update ID? Livewire might lose state if not careful.
-            // Safer to redirect
             return;
         }
     }
@@ -929,11 +1007,7 @@ class Builder extends Component
 
     public function publish(): void
     {
-        $this->validate([
-            'title' => 'required|string|max:255',
-            'slug' => 'required|string|max:255|unique:invitations,slug'.($this->invitationId ? ','.$this->invitationId : ''),
-            'timezone' => 'required|in:WIB,WITA,WIT',
-        ]);
+        $this->validateBuilder();
 
         $service = app(InvitationService::class);
         $data = $this->prepareInvitationData();
@@ -958,6 +1032,9 @@ class Builder extends Component
 
     public function render()
     {
-        return view('livewire.pages.invitation.builder');
+        return view('livewire.pages.invitation.builder', [
+            'invitationType' => $this->invitationType(),
+            'typeDefinition' => $this->typeDefinition(),
+        ]);
     }
 }

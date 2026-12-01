@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\InvitationType;
 use App\Http\Controllers\Controller;
 use App\Models\Guest;
 use App\Models\Invitation;
@@ -28,11 +29,18 @@ class MobileInvitationController extends Controller
             return response()->json(['message' => 'Unauthorized.'], 401);
         }
 
-        $all = $user->invitations()
+        $requestedType = strtolower(trim((string) $request->query('type', InvitationType::WEDDING->value)));
+
+        $query = $user->invitations()
             ->with('theme')
             ->withCount(['wishes', 'guests as guests_count',
-                'guests as guests_confirmed_count' => fn ($q) => $q->where('status', 'confirmed')])
-            ->get();
+                'guests as guests_confirmed_count' => fn ($q) => $q->where('status', 'confirmed')]);
+
+        if ($requestedType !== 'all') {
+            $query->ofType(InvitationType::resolve($requestedType));
+        }
+
+        $all = $query->get();
 
         return response()->json([
             'stats' => [
@@ -43,10 +51,11 @@ class MobileInvitationController extends Controller
             ],
             'data' => $all->sortByDesc('created_at')->values()->map(fn ($inv) => [
                 'id' => (string) $inv->id,
+                'invitation_type' => $inv->invitationType()->value,
                 'title' => $inv->title ?? 'Undangan Tanpa Judul',
                 'theme' => $inv->theme?->name ?? 'Digital Classic',
                 'slug' => $inv->slug ?? '',
-                'date' => $inv->akad_date?->format('d F Y') ?? $inv->resepsi_date?->format('d F Y') ?? '-',
+                'date' => $inv->event_date?->format('d F Y') ?? $inv->akad_date?->format('d F Y') ?? $inv->resepsi_date?->format('d F Y') ?? '-',
                 'status' => $inv->is_published ? 'Aktif' : 'Draf',
                 'thumbnail' => $inv->cover_image ? url('storage/'.$inv->cover_image) : null,
                 'url' => url('/i/'.$inv->slug),
@@ -73,6 +82,7 @@ class MobileInvitationController extends Controller
         return response()->json([
             'data' => [
                 'id' => $invitation->id,
+                'invitation_type' => $invitation->invitationType()->value,
                 'title' => $invitation->title,
                 'slug' => $invitation->slug,
                 'is_published' => $invitation->is_published,
@@ -106,6 +116,7 @@ class MobileInvitationController extends Controller
                 'background_music' => $invitation->background_music,
                 'music_id' => $invitation->music_id,
                 'love_story' => $invitation->love_story ?? [],
+                'event_data' => $invitation->event_data ?? [],
                 'gallery_photos' => $invitation->photos->map(fn ($p) => [
                     'id' => $p->id,
                     'url' => $p->url,
@@ -133,9 +144,11 @@ class MobileInvitationController extends Controller
             return response()->json(['message' => 'Unauthorized.'], 401);
         }
 
+        $invitationType = InvitationType::resolve($request->input('invitation_type'));
+
         $request->validate([
             'title' => 'required|string|max:255',
-            'groom_name' => 'required|string|max:255',
+            'groom_name' => $invitationType->isWedding() ? 'required|string|max:255' : 'nullable|string|max:255',
         ]);
 
         $slug = $this->uniqueSlug(Str::slug($request->input('slug') ?: $request->input('title')));
@@ -144,7 +157,11 @@ class MobileInvitationController extends Controller
 
         return response()->json([
             'message' => 'Undangan berhasil dibuat.',
-            'data' => ['id' => $invitation->id, 'slug' => $invitation->slug],
+            'data' => [
+                'id' => $invitation->id,
+                'slug' => $invitation->slug,
+                'invitation_type' => $invitation->invitationType()->value,
+            ],
         ], 201);
     }
 
@@ -192,6 +209,12 @@ class MobileInvitationController extends Controller
             ], 422);
         }
 
+        if ($theme->invitationType() !== $invitation->invitationType()) {
+            return response()->json([
+                'message' => 'Tema tidak sesuai dengan jenis undangan ini.',
+            ], 422);
+        }
+
         if ($theme->isLocked($user->id)) {
             return response()->json([
                 'message' => 'Tema premium ini membutuhkan akses langganan aktif.',
@@ -210,6 +233,7 @@ class MobileInvitationController extends Controller
                 'theme_id' => $theme->id,
                 'theme_name' => $theme->name,
                 'theme_slug' => $theme->slug,
+                'invitation_type' => $theme->invitationType()->value,
             ],
         ]);
     }
@@ -423,15 +447,20 @@ class MobileInvitationController extends Controller
                 ? trim($resepsiDateRaw.' '.(trim((string) $resepsiTime) !== '' ? trim((string) $resepsiTime) : '11:00'))
                 : $resepsiDateRaw);
 
+        $invitationType = $existing
+            ? $existing->invitationType()->value
+            : InvitationType::resolve($request->input('invitation_type'))->value;
+
         return [
+            'invitation_type' => $invitationType,
             'title' => $request->input('title'),
             'slug' => $slug,
-            'groom_name' => $request->input('groom_name'),
+            'groom_name' => $request->input('groom_name') ?? '',
             'groom_nickname' => $request->input('groom_nickname'),
             'groom_father' => $request->input('groom_father'),
             'groom_mother' => $request->input('groom_mother'),
             'instagram_groom' => $request->input('instagram_groom'),
-            'bride_name' => $request->input('bride_name'),
+            'bride_name' => $request->input('bride_name') ?? '',
             'bride_nickname' => $request->input('bride_nickname'),
             'bride_father' => $request->input('bride_father'),
             'bride_mother' => $request->input('bride_mother'),
@@ -453,6 +482,9 @@ class MobileInvitationController extends Controller
             'music_id' => $request->input('music_id') ?: null,
             'love_story' => $request->input('love_story', []),
             'custom_styles' => $styles,
+            'event_data' => $request->has('event_data')
+                ? $request->input('event_data')
+                : ($existing?->event_data ?? null),
         ];
     }
 }

@@ -66,6 +66,12 @@ class InvitationService
             Storage::disk('public')->delete($quoteImage);
         }
 
+        // Delete optional child profile photo from storage
+        $childPhoto = $invitation->eventData('child.photo');
+        if (! empty($childPhoto)) {
+            Storage::disk('public')->delete($childPhoto);
+        }
+
         return $invitation->forceDelete();
     }
 

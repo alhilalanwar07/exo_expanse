@@ -1,35 +1,3 @@
-<?php
-
-use App\Enums\InvitationType;
-use Livewire\Attributes\Layout;
-use Livewire\Component;
-
-new #[Layout('layouts::app')] 
-class extends Component
-{
-    public function select(string $type): void
-    {
-        $invitationType = InvitationType::from($type);
-        
-        if (!$invitationType->isAvailable()) {
-            $this->dispatch('toast', message: 'Mohon maaf, tipe undangan ini belum tersedia. Coming soon!', type: 'error');
-            return;
-        }
-        
-        $this->redirect(route('invitations.create', ['type' => $type]), navigate: false);
-    }
-
-    public function with()
-    {
-        $grouped = InvitationType::grouped();
-        
-        return [
-            'availableTypes' => $grouped['available'],
-            'comingSoonTypes' => $grouped['coming_soon'],
-        ];
-    }
-}; ?>
-
 <div x-data="{ toast: { show: false, message: '', type: 'success' } }"
      x-on:toast.window="toast.message = $event.detail.message; toast.type = $event.detail.type; toast.show = true; setTimeout(() => toast.show = false, 3000)">
 
@@ -48,22 +16,28 @@ class extends Component
         </h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             @foreach($availableTypes as $type)
-                <button 
+                <button
                     wire:click="select('{{ $type->value }}')"
                     class="group relative overflow-hidden rounded-2xl text-left transition-all duration-300 hover:scale-[1.02] hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2"
                 >
                     <!-- Background Gradient -->
                     <div class="absolute inset-0 bg-gradient-to-br {{ $type->gradient() }} opacity-90"></div>
-                    
+
                     <!-- Pattern Overlay -->
                     <div class="absolute inset-0 opacity-10" style="background-image: url('data:image/svg+xml,%3Csvg width=&quot;60&quot; height=&quot;60&quot; viewBox=&quot;0 0 60 60&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;%3E%3Cg fill=&quot;none&quot; fill-rule=&quot;evenodd&quot;%3E%3Cg fill=&quot;%23ffffff&quot; fill-opacity=&quot;0.4&quot;%3E%3Cpath d=&quot;M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2v-4h4v-2h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z&quot;/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
-                    
+
+                    @if(isset($themeCounts[$type->value]))
+                        <div class="absolute top-3 right-3 px-2.5 py-1 bg-white/20 backdrop-blur rounded-full text-xs font-medium text-white">
+                            {{ $themeCounts[$type->value] }} Tema
+                        </div>
+                    @endif
+
                     <!-- Content -->
                     <div class="relative p-6">
                         <div class="text-4xl mb-3">{{ $type->emoji() }}</div>
                         <h3 class="text-xl font-bold text-white mb-2">{{ $type->label() }}</h3>
-                        <p class="text-white/80 text-sm leading-relaxed">{{ $type->description() }}</p>
-                        
+                        <p class="text-white/85 text-sm leading-relaxed pr-6">{{ $type->description() }}</p>
+
                         <!-- Arrow indicator -->
                         <div class="absolute bottom-4 right-4 w-8 h-8 bg-white/20 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                             <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">

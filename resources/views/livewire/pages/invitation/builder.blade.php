@@ -14,9 +14,15 @@
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 </a>
                 <div class="min-w-0 flex-1">
-                    <h1 class="font-bold text-slate-800 dark:text-white text-base sm:text-lg truncate leading-tight">
-                        {{ $invitationId ? 'Edit Undangan' : 'Buat Baru' }}
-                    </h1>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="font-bold text-slate-800 dark:text-white text-base sm:text-lg truncate leading-tight">
+                            {{ $invitationId ? 'Edit Undangan' : 'Buat Baru' }}
+                        </h1>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border {{ $invitationType->badgeClasses() }}">
+                            <span>{{ $invitationType->emoji() }}</span>
+                            <span>{{ $invitationType->label() }}</span>
+                        </span>
+                    </div>
                     <p class="text-xs text-slate-500 dark:text-slate-400 truncate block">
                         {{ $this->title ?: 'Draft Undangan' }}
                     </p>
@@ -183,8 +189,11 @@
                         </div>
                     @endif
 
-                    {{-- TAB: MEMPELAI --}}
+                    {{-- TAB: MEMPELAI / PROFIL --}}
                     @if($tab === 'mempelai')
+                        @if($typeDefinition->profileTabView())
+                            @include($typeDefinition->profileTabView())
+                        @else
                         <div class="space-y-6">
                             <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-6">
                                 <h2 class="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
@@ -279,10 +288,14 @@
                                 </div>
                             </div>
                         </div>
+                        @endif
                     @endif
 
                     {{-- TAB: ACARA --}}
                     @if($tab === 'acara')
+                        @if($typeDefinition->eventTabView())
+                            @include($typeDefinition->eventTabView())
+                        @else
                         <div class="space-y-6">
                             <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-6">
                                 <h2 class="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
@@ -450,6 +463,7 @@
                                 </div>
                             </div>
                         </div>
+                        @endif
                     @endif
 
                     {{-- TAB: GALLERY --}}
@@ -459,9 +473,12 @@
                                 <h2 class="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
                                     📸 Foto & Galeri
                                 </h2>
-                                <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Upload foto mempelai dan galeri pernikahan</p>
+                                <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">
+                                    {{ $invitationType->isWedding() ? 'Upload foto mempelai dan galeri pernikahan' : 'Upload foto-foto momen spesial untuk galeri undangan' }}
+                                </p>
                             </div>
 
+                            @if($invitationType->isWedding())
                             {{-- Foto Mempelai --}}
                             <div class="grid md:grid-cols-2 gap-6">
                                 {{-- Mempelai Pria --}}
@@ -514,13 +531,16 @@
                                     </div>
                                 </div>
                             </div>
+                            @endif
 
                             {{-- Galeri Foto --}}
-                            <div class="border-t border-slate-200 dark:border-slate-700 pt-6">
+                            <div class="{{ $invitationType->isWedding() ? 'border-t border-slate-200 dark:border-slate-700 pt-6' : '' }}">
                                 <h3 class="text-lg font-semibold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
                                     🖼️ Galeri Foto
                                 </h3>
-                                <p class="text-slate-500 dark:text-slate-400 text-sm mb-4">Upload foto-foto prewedding atau momen spesial lainnya</p>
+                                <p class="text-slate-500 dark:text-slate-400 text-sm mb-4">
+                                    {{ $invitationType->isWedding() ? 'Upload foto-foto prewedding atau momen spesial lainnya' : 'Upload foto-foto momen hangat keluarga atau buah hati' }}
+                                </p>
 
                                 <!-- Existing Photos -->
                                 @if(count($existingPhotos) > 0)

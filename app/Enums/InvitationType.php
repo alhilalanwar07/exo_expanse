@@ -40,8 +40,8 @@ enum InvitationType: string
         return match ($this) {
             self::WEDDING => 'Buat undangan pernikahan untuk disebarkan ke seluruh tamu undangan',
             self::BIRTHDAY => 'Undangan untuk acara ulang tahun spesial',
-            self::AQIQAH => 'Cocok untuk semua acara anak',
-            self::KHITAN => 'Acara Khitanan atau sunatan untuk umat muslim',
+            self::AQIQAH => 'Undangan tasyakuran aqiqah & kelahiran buah hati tercinta',
+            self::KHITAN => 'Undangan walimatul khitan atau sunatan putra tercinta',
             self::GRADUATION => 'Berikan hadiah undangan untuk teman yang telah Wisuda atau Ujian',
             self::CORPORATE => 'Acara perusahaan, meeting, atau gathering',
             self::NATAL => 'Buat acara natal, acara keluarga, acara gereja',
@@ -90,14 +90,32 @@ enum InvitationType: string
     }
 
     /**
-     * Check if this invitation type is currently available
-     * Only Wedding is available for now, others coming soon
+     * Check if this invitation type is currently available.
      */
     public function isAvailable(): bool
     {
         return match ($this) {
-            self::WEDDING => true,
+            self::WEDDING, self::AQIQAH, self::KHITAN => true,
             default => false,
+        };
+    }
+
+    public function isWedding(): bool
+    {
+        return $this === self::WEDDING;
+    }
+
+    /**
+     * Get badge color classes for UI pills.
+     */
+    public function badgeClasses(): string
+    {
+        return match ($this) {
+            self::WEDDING => 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800',
+            self::AQIQAH => 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800',
+            self::KHITAN => 'bg-indigo-100 text-indigo-700 border-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-300 dark:border-indigo-800',
+            self::BIRTHDAY => 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800',
+            default => 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
         };
     }
 
@@ -127,7 +145,41 @@ enum InvitationType: string
      */
     public static function available(): array
     {
-        return array_filter(self::cases(), fn ($type) => $type->isAvailable());
+        return array_values(array_filter(self::cases(), fn ($type) => $type->isAvailable()));
+    }
+
+    /**
+     * Get value => label options for currently available invitation types.
+     *
+     * @return array<string, string>
+     */
+    public static function availableOptions(): array
+    {
+        $options = [];
+        foreach (self::available() as $type) {
+            $options[$type->value] = $type->label();
+        }
+
+        return $options;
+    }
+
+    /**
+     * Resolve a raw string or enum value safely, falling back to WEDDING.
+     */
+    public static function resolve(self|string|null $value): self
+    {
+        if ($value instanceof self) {
+            return $value;
+        }
+
+        if (is_string($value)) {
+            $resolved = self::tryFrom(strtolower(trim($value)));
+            if ($resolved !== null) {
+                return $resolved;
+            }
+        }
+
+        return self::WEDDING;
     }
 
     /**

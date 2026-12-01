@@ -30,7 +30,15 @@
                     </svg>
                 </div>
             </div>
-            
+            <!-- Filter Jenis Acara -->
+            <div class="flex items-center gap-2">
+                <select wire:model.live="typeFilter" class="block py-2 px-3 border border-slate-200 dark:border-slate-700 rounded-xl leading-5 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 sm:text-sm transition-colors text-slate-800 dark:text-slate-200">
+                    <option value="">Semua Jenis Acara</option>
+                    @foreach($typeOptions as $value => $label)
+                        <option value="{{ $value }}">{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
         </div>
 
         <!-- Tabel Data -->
@@ -57,22 +65,28 @@
                     <div wire:loading.class="absolute inset-0 z-10 bg-white/50 dark:bg-slate-800/50 backdrop-blur-[1px]" class="hidden"></div>
                     
                     @forelse($invitations as $invitation)
+                        @php $invType = $invitation->invitationType(); @endphp
                         <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="flex items-center">
                                     <div class="flex-shrink-0 h-10 w-10">
-                                        <div class="h-10 w-10 rounded-full bg-gradient-to-tr from-emerald-100 to-teal-50 dark:from-emerald-900/30 dark:to-teal-900/20 flex items-center justify-center text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-200 dark:border-emerald-800">
-                                            <svg class="w-5 h-5 opacity-75" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 19v-8.93a2 2 0 01.89-1.664l7-4.666a2 2 0 012.22 0l7 4.666A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5M3 10l6.75 4.5M21 10l-6.75 4.5m0 0l-1.14.76a2 2 0 01-2.22 0l-1.14-.76"/></svg>
+                                        <div class="h-10 w-10 rounded-full bg-gradient-to-tr from-emerald-100 to-teal-50 dark:from-emerald-900/30 dark:to-teal-900/20 flex items-center justify-center text-lg border border-emerald-200 dark:border-emerald-800">
+                                            {{ $invType->emoji() }}
                                         </div>
                                     </div>
-                                        <div class="ml-4">
+                                    <div class="ml-4">
+                                        <div class="flex items-center gap-2">
                                             <div class="text-sm font-medium text-slate-900 dark:text-white max-w-[200px] truncate" title="{{ $invitation->title }}">
                                                 {{ $invitation->title ?? 'Tanpa Judul' }}
                                             </div>
-                                            <a href="{{ route('invitation.show', $invitation->slug) }}" target="_blank" class="text-sm text-indigo-500 hover:text-indigo-600 dark:text-indigo-400 transition-colors hover:underline">
-                                                {{ url('/i/' . $invitation->slug) }}
-                                            </a>
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border {{ $invType->badgeClasses() }}">
+                                                {{ $invType->label() }}
+                                            </span>
                                         </div>
+                                        <a href="{{ route('invitation.show', $invitation->slug) }}" target="_blank" class="text-sm text-indigo-500 hover:text-indigo-600 dark:text-indigo-400 transition-colors hover:underline">
+                                            {{ url('/i/' . $invitation->slug) }}
+                                        </a>
+                                    </div>
                                 </div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
