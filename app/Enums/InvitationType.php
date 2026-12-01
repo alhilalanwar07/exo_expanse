@@ -126,6 +126,7 @@ enum InvitationType: string
             self::BIRTHDAY => 'Rayakan hari lahir anak, Sweet 17, hingga orang tersayang dengan undangan berkesan.',
             self::AQIQAH => 'Kabarkan kehadiran buah hati dan doa tasyakuran aqiqah dengan hangat.',
             self::KHITAN => 'Undang keluarga & kerabat merayakan walimatul khitan jagoan tercinta.',
+            self::GRADUATION => 'Bagikan kebahagiaan kelulusan, sidang & syukuran wisuda bersama keluarga dan sahabat.',
             default => $this->description(),
         };
     }
@@ -158,6 +159,11 @@ enum InvitationType: string
                 'Jadwal walimatul khitan & syukuran',
                 'Countdown, peta lokasi, RSVP & amplop digital',
             ],
+            self::GRADUATION => [
+                'Profil wisudawan, gelar, kampus & predikat',
+                'Jadwal prosesi wisuda, syukuran & dress code',
+                'Galeri toga, RSVP & ucapan selamat digital',
+            ],
             default => [],
         };
     }
@@ -180,6 +186,7 @@ enum InvitationType: string
             self::AQIQAH => 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800',
             self::KHITAN => 'bg-indigo-100 text-indigo-700 border-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-300 dark:border-indigo-800',
             self::BIRTHDAY => 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800',
+            self::GRADUATION => 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-800',
             default => 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
         };
     }
