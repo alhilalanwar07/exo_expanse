@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Enums\InvitationType;
 use App\Models\Theme;
 use App\Services\ImageService;
 use App\Services\ThemeBuilderService;
@@ -25,32 +26,52 @@ class ThemeBuilder extends Component
 
     // Metadata
     public string $name = '';
+
     public string $slug = '';
+
     public string $description = '';
+
     public string $category = '';
+
+    public string $invitation_type = 'wedding';
+
     public string $view_file = 'themes.generic';
+
     public bool $is_active = true;
+
     public bool $is_premium = false;
 
     // Colors
     public string $primary_color = '#C9A227';
+
     public string $secondary_color = '#1A1A1A';
+
     public string $accent_color = '#E8D5A3';
+
     public string $text_color = '#4A4A4A';
+
     public string $heading_color = '#1A1A1A';
+
     public string $background_color = '#FDF8F0';
 
     // Fonts
     public string $heading_font = 'Playfair Display';
+
     public string $body_font = 'Inter';
+
     public string $accent_font = 'Great Vibes';
 
     // Layout
     public int $container_max_width = 480;
+
     public int $heading_size = 40;
+
     public string $border_radius = '16px';
+
     public ?string $overlay_gradient = null;
+
     public int $overlay_opacity = 60;
+
     public string $button_style = 'rounded';
 
     // Advanced
@@ -58,11 +79,17 @@ class ThemeBuilder extends Component
 
     // File uploads
     public $thumbnail;
+
     public $frameUpload_tl;
+
     public $frameUpload_tr;
+
     public $frameUpload_bl;
+
     public $frameUpload_br;
+
     public $frameUpload_left;
+
     public $frameUpload_right;
 
     // UI state
@@ -71,11 +98,14 @@ class ThemeBuilder extends Component
 
     // Import JSON
     public string $importJson = '';
+
     public bool $showImportModal = false;
 
     // Sections config
     public array $sectionsConfig = [];
+
     public array $frameConfig = [];
+
     public array $navConfig = [];
 
     /**
@@ -101,6 +131,7 @@ class ThemeBuilder extends Component
         $this->slug = $theme->slug;
         $this->description = $theme->description ?? '';
         $this->category = $theme->category ?? '';
+        $this->invitation_type = $theme->invitationType()->value;
         $this->view_file = $theme->view_file ?? 'themes.generic';
         $this->is_active = $theme->is_active;
         $this->is_premium = $theme->is_premium;
@@ -163,9 +194,9 @@ class ThemeBuilder extends Component
         $files = [];
 
         if (is_dir($viewPath)) {
-            foreach (glob($viewPath . '/*.blade.php') as $file) {
+            foreach (glob($viewPath.'/*.blade.php') as $file) {
                 $basename = basename($file, '.blade.php');
-                $files['themes.' . $basename] = ucwords(str_replace('-', ' ', $basename));
+                $files['themes.'.$basename] = ucwords(str_replace('-', ' ', $basename));
             }
         }
 
@@ -263,16 +294,39 @@ class ThemeBuilder extends Component
     /**
      * Handle frame image upload — store immediately and update frameConfig.
      */
-    public function updatedFrameUploadTl(): void { $this->processFrameUpload('tl'); }
-    public function updatedFrameUploadTr(): void { $this->processFrameUpload('tr'); }
-    public function updatedFrameUploadBl(): void { $this->processFrameUpload('bl'); }
-    public function updatedFrameUploadBr(): void { $this->processFrameUpload('br'); }
-    public function updatedFrameUploadLeft(): void { $this->processFrameUpload('left'); }
-    public function updatedFrameUploadRight(): void { $this->processFrameUpload('right'); }
+    public function updatedFrameUploadTl(): void
+    {
+        $this->processFrameUpload('tl');
+    }
+
+    public function updatedFrameUploadTr(): void
+    {
+        $this->processFrameUpload('tr');
+    }
+
+    public function updatedFrameUploadBl(): void
+    {
+        $this->processFrameUpload('bl');
+    }
+
+    public function updatedFrameUploadBr(): void
+    {
+        $this->processFrameUpload('br');
+    }
+
+    public function updatedFrameUploadLeft(): void
+    {
+        $this->processFrameUpload('left');
+    }
+
+    public function updatedFrameUploadRight(): void
+    {
+        $this->processFrameUpload('right');
+    }
 
     protected function processFrameUpload(string $position): void
     {
-        $property = 'frameUpload_' . $position;
+        $property = 'frameUpload_'.$position;
 
         $this->validate([
             $property => 'image|max:2048',
@@ -283,9 +337,9 @@ class ThemeBuilder extends Component
             $path = $imageService->storeAsWebp($this->$property, 'themes/frames');
 
             if ($path) {
-                $this->frameConfig[$position] = '/storage/' . $path;
+                $this->frameConfig[$position] = '/storage/'.$path;
                 $this->$property = null;
-                $this->dispatch('toast', message: 'Frame ' . strtoupper($position) . ' berhasil diupload.', type: 'success');
+                $this->dispatch('toast', message: 'Frame '.strtoupper($position).' berhasil diupload.', type: 'success');
             }
         }
     }
@@ -303,7 +357,18 @@ class ThemeBuilder extends Component
         }
 
         $this->frameConfig[$position] = '';
-        $this->dispatch('toast', message: 'Frame ' . strtoupper($position) . ' dihapus.', type: 'info');
+        $this->dispatch('toast', message: 'Frame '.strtoupper($position).' dihapus.', type: 'info');
+    }
+
+    /**
+     * Available invitation types for the metadata dropdown.
+     *
+     * @return array<string, string>
+     */
+    #[Computed]
+    public function invitationTypeOptions(): array
+    {
+        return InvitationType::availableOptions();
     }
 
     /**
@@ -311,11 +376,14 @@ class ThemeBuilder extends Component
      */
     public function save(bool $redirect = false): void
     {
+        $allowedTypes = implode(',', array_keys(InvitationType::availableOptions()));
+
         $validated = $this->validate([
             'name' => 'required|string|max:255',
-            'slug' => 'required|string|max:255|unique:themes,slug,' . $this->themeId,
+            'slug' => 'required|string|max:255|unique:themes,slug,'.$this->themeId,
             'description' => 'nullable|string|max:1000',
             'category' => 'nullable|string|max:100',
+            'invitation_type' => 'required|string|in:'.$allowedTypes,
             'view_file' => 'required|string|max:255',
             'is_active' => 'boolean',
             'is_premium' => 'boolean',
@@ -340,6 +408,7 @@ class ThemeBuilder extends Component
         // Validate custom CSS for XSS
         if (! empty($validated['custom_css']) && ! ThemeBuilderService::validateCustomCss($validated['custom_css'])) {
             $this->addError('custom_css', 'Custom CSS mengandung kode berbahaya. Hapus javascript:, <script>, expression(), atau behavior:.');
+
             return;
         }
 
@@ -357,7 +426,7 @@ class ThemeBuilder extends Component
 
             $imageService = app(ImageService::class);
             $path = $imageService->storeAsWebp($this->thumbnail, 'themes');
-            $thumbnailUrl = '/storage/' . $path;
+            $thumbnailUrl = '/storage/'.$path;
         }
 
         $data = collect($validated)->except(['thumbnail'])->toArray();
@@ -384,7 +453,7 @@ class ThemeBuilder extends Component
         }
 
         // Generate Livewire component class + Blade view
-        $generator = new ThemeGeneratorService();
+        $generator = new ThemeGeneratorService;
         $generator->generate($theme);
 
         // Refresh view_file from the generated theme
@@ -453,6 +522,7 @@ class ThemeBuilder extends Component
             'slug' => $this->slug,
             'description' => $this->description,
             'category' => $this->category,
+            'invitation_type' => $this->invitation_type,
             'view_file' => $this->view_file,
             'is_active' => $this->is_active,
             'is_premium' => $this->is_premium,
@@ -489,7 +559,8 @@ class ThemeBuilder extends Component
         try {
             $data = json_decode($this->importJson, true, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException $e) {
-            $this->addError('importJson', 'Format JSON tidak valid: ' . $e->getMessage());
+            $this->addError('importJson', 'Format JSON tidak valid: '.$e->getMessage());
+
             return;
         }
 
@@ -498,6 +569,7 @@ class ThemeBuilder extends Component
         $this->slug = $data['slug'] ?? $this->slug;
         $this->description = $data['description'] ?? '';
         $this->category = $data['category'] ?? '';
+        $this->invitation_type = InvitationType::resolve($data['invitation_type'] ?? null)->value;
         $this->view_file = $data['view_file'] ?? 'themes.generic';
         $this->is_active = $data['is_active'] ?? true;
         $this->is_premium = $data['is_premium'] ?? false;
@@ -556,7 +628,7 @@ class ThemeBuilder extends Component
     {
         $fonts = collect([$this->heading_font, $this->body_font, $this->accent_font])
             ->unique()
-            ->map(fn($font) => str_replace(' ', '+', $font) . ':wght@300;400;500;600;700')
+            ->map(fn ($font) => str_replace(' ', '+', $font).':wght@300;400;500;600;700')
             ->implode('&family=');
 
         return "https://fonts.googleapis.com/css2?family={$fonts}&display=swap";
@@ -600,7 +672,7 @@ class ThemeBuilder extends Component
     {
         foreach ($this->sectionsConfig as &$section) {
             if ($section['id'] === $sectionId) {
-                $section['enabled'] = !$section['enabled'];
+                $section['enabled'] = ! $section['enabled'];
                 break;
             }
         }
@@ -621,10 +693,14 @@ class ThemeBuilder extends Component
             }
         }
 
-        if ($currentIndex === null) return;
+        if ($currentIndex === null) {
+            return;
+        }
 
         $targetIndex = $direction === 'up' ? $currentIndex - 1 : $currentIndex + 1;
-        if ($targetIndex < 0 || $targetIndex >= count($sections)) return;
+        if ($targetIndex < 0 || $targetIndex >= count($sections)) {
+            return;
+        }
 
         // Swap orders
         $sections[$currentIndex]['order'] = $targetIndex;

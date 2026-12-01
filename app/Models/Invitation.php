@@ -2,11 +2,17 @@
 
 namespace App\Models;
 
+use App\Domain\Invitations\Contracts\InvitationTypeDefinition;
+use App\Domain\Invitations\InvitationTypeRegistry;
+use App\Enums\InvitationType;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Arr;
 
 class Invitation extends Model
 {
@@ -21,6 +27,7 @@ class Invitation extends Model
     protected $fillable = [
         'theme_id',
         'user_id',
+        'invitation_type',
         'title',
         'bride_name',
         'bride_nickname',
@@ -53,6 +60,7 @@ class Invitation extends Model
         'custom_colors',
         'custom_fonts',
         'custom_styles',
+        'event_data',
         'slug',
         'is_published',
         'enable_rsvp',
@@ -70,12 +78,57 @@ class Invitation extends Model
         'custom_colors' => 'array',
         'custom_fonts' => 'array',
         'custom_styles' => 'array',
+        'event_data' => 'array',
         'is_published' => 'boolean',
         'enable_rsvp' => 'boolean',
         'enable_wishes' => 'boolean',
         'enable_gallery' => 'boolean',
         'enable_gift' => 'boolean',
     ];
+
+    // ========================
+    // SCOPES & TYPE HELPERS
+    // ========================
+
+    public function scopeOfType(Builder $query, InvitationType|string $type): Builder
+    {
+        $resolved = InvitationType::resolve($type);
+
+        if ($resolved === InvitationType::WEDDING) {
+            return $query->where(function (Builder $q): void {
+                $q->where('invitation_type', InvitationType::WEDDING->value)
+                    ->orWhereNull('invitation_type');
+            });
+        }
+
+        return $query->where('invitation_type', $resolved->value);
+    }
+
+    public function invitationType(): InvitationType
+    {
+        return InvitationType::resolve($this->invitation_type);
+    }
+
+    public function isType(InvitationType $type): bool
+    {
+        return $this->invitationType() === $type;
+    }
+
+    public function eventData(?string $key = null, mixed $default = null): mixed
+    {
+        $data = is_array($this->event_data) ? $this->event_data : [];
+
+        if ($key === null) {
+            return $data;
+        }
+
+        return Arr::get($data, $key, $default);
+    }
+
+    public function typeDefinition(): InvitationTypeDefinition
+    {
+        return app(InvitationTypeRegistry::class)->forInvitation($this);
+    }
 
     // ========================
     // RELATIONSHIPS
@@ -167,27 +220,38 @@ class Invitation extends Model
         ];
     }
 
-    public function getEventDateAttribute(): ?\Carbon\Carbon
+    public function getEventDateAttribute(): ?Carbon
     {
+        if (! $this->invitationType()->isWedding()) {
+            $primaryDate = $this->eventData('events.primary.date');
+            if (! empty($primaryDate)) {
+                try {
+                    return Carbon::parse($primaryDate);
+                } catch (\Throwable $e) {
+                }
+            }
+        }
+
         $styles = $this->custom_styles ?? [];
-        if (!empty($styles['event_date'])) {
+        if (! empty($styles['event_date'])) {
             try {
-                return \Carbon\Carbon::parse($styles['event_date']);
-            } catch (\Throwable $e) {}
+                return Carbon::parse($styles['event_date']);
+            } catch (\Throwable $e) {
+            }
         }
 
         $eventType = $styles['event_type'] ?? 'both';
         if ($eventType === 'resepsi_only') {
-            return $this->resepsi_date ? \Carbon\Carbon::parse($this->resepsi_date) : null;
+            return $this->resepsi_date ? Carbon::parse($this->resepsi_date) : null;
         }
 
         if ($eventType === 'akad_only') {
-            return $this->akad_date ? \Carbon\Carbon::parse($this->akad_date) : null;
+            return $this->akad_date ? Carbon::parse($this->akad_date) : null;
         }
 
-        return $this->akad_date 
-            ? \Carbon\Carbon::parse($this->akad_date) 
-            : ($this->resepsi_date ? \Carbon\Carbon::parse($this->resepsi_date) : null);
+        return $this->akad_date
+            ? Carbon::parse($this->akad_date)
+            : ($this->resepsi_date ? Carbon::parse($this->resepsi_date) : null);
     }
 
     public function getEventTypeAttribute(): string
@@ -230,7 +294,7 @@ class Invitation extends Model
 
         if ($dateCol) {
             try {
-                $hm = \Carbon\Carbon::parse($dateCol)->format('H:i');
+                $hm = Carbon::parse($dateCol)->format('H:i');
                 if ($hm !== '00:00') {
                     return $hm;
                 }
@@ -288,7 +352,7 @@ class Invitation extends Model
         return $this->formatCustomTime($raw, $fallback, $withSelesai, $separator);
     }
 
-    public function eventDateTime(string $event = 'akad'): ?\Carbon\Carbon
+    public function eventDateTime(string $event = 'akad'): ?Carbon
     {
         $isResepsi = $event === 'resepsi';
         $dateVal = $isResepsi ? $this->resepsi_date : $this->akad_date;
@@ -304,8 +368,8 @@ class Invitation extends Model
         );
 
         try {
-            $ymd = \Carbon\Carbon::parse($dateVal)->format('Y-m-d');
-            $dt = \Carbon\Carbon::createFromFormat('Y-m-d', $ymd, $this->ianaTimezone());
+            $ymd = Carbon::parse($dateVal)->format('Y-m-d');
+            $dt = Carbon::createFromFormat('Y-m-d', $ymd, $this->ianaTimezone());
             if (preg_match('/^(\d{1,2})[:.](\d{2})/', $hm, $m)) {
                 $dt->setTime((int) $m[1], (int) $m[2], 0);
             } else {
@@ -319,8 +383,41 @@ class Invitation extends Model
         }
     }
 
-    public function primaryEventDateTime(): \Carbon\Carbon
+    public function sessionDateTime(string $session = 'primary'): ?Carbon
     {
+        $dateVal = $this->eventData("events.{$session}.date");
+        if (empty($dateVal)) {
+            return null;
+        }
+
+        $fallback = $session === 'secondary' ? '11:00' : '09:00';
+        $hm = $this->resolveTimeHm($this->eventData("events.{$session}.time"), $dateVal, $fallback);
+
+        try {
+            $ymd = Carbon::parse($dateVal)->format('Y-m-d');
+            $dt = Carbon::createFromFormat('Y-m-d', $ymd, $this->ianaTimezone());
+            if (preg_match('/^(\d{1,2})[:.](\d{2})/', $hm, $m)) {
+                $dt->setTime((int) $m[1], (int) $m[2], 0);
+            } else {
+                [$fh, $fm] = explode(':', $fallback);
+                $dt->setTime((int) $fh, (int) $fm, 0);
+            }
+
+            return $dt;
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    public function primaryEventDateTime(): Carbon
+    {
+        if (! $this->invitationType()->isWedding()) {
+            $sessionDt = $this->sessionDateTime('primary') ?? $this->sessionDateTime('secondary');
+            if ($sessionDt) {
+                return $sessionDt;
+            }
+        }
+
         $eventType = $this->event_type;
         $dt = $eventType === 'resepsi_only'
             ? ($this->eventDateTime('resepsi') ?? $this->eventDateTime('akad'))
@@ -333,14 +430,14 @@ class Invitation extends Model
         $styles = $this->custom_styles ?? [];
         if (! empty($styles['event_date'])) {
             try {
-                $ymd = \Carbon\Carbon::parse($styles['event_date'])->format('Y-m-d');
+                $ymd = Carbon::parse($styles['event_date'])->format('Y-m-d');
                 $fallback = $eventType === 'resepsi_only' ? '11:00' : '08:00';
                 $hm = $this->resolveTimeHm(
                     $eventType === 'resepsi_only' ? $this->resepsi_time : ($this->akad_time ?: $this->resepsi_time),
                     null,
                     $fallback
                 );
-                $dt = \Carbon\Carbon::createFromFormat('Y-m-d', $ymd, $this->ianaTimezone());
+                $dt = Carbon::createFromFormat('Y-m-d', $ymd, $this->ianaTimezone());
                 if (preg_match('/^(\d{1,2})[:.](\d{2})/', $hm, $m)) {
                     $dt->setTime((int) $m[1], (int) $m[2], 0);
                 } else {
@@ -352,7 +449,7 @@ class Invitation extends Model
             }
         }
 
-        return \Carbon\Carbon::now($this->ianaTimezone())->addDays(30)->setTime(8, 0, 0);
+        return Carbon::now($this->ianaTimezone())->addDays(30)->setTime(8, 0, 0);
     }
 
     public function countdownTimestamp(): int
@@ -367,10 +464,15 @@ class Invitation extends Model
 
     public function googleCalendarDates(string $event = 'primary', int $durationHours = 3): string
     {
-        $start = ($event === 'primary'
-            ? $this->primaryEventDateTime()
-            : ($this->eventDateTime($event) ?? $this->primaryEventDateTime())
-        )->copy()->utc();
+        if ($event === 'primary') {
+            $start = $this->primaryEventDateTime();
+        } elseif ($event === 'secondary') {
+            $start = $this->sessionDateTime('secondary') ?? $this->primaryEventDateTime();
+        } else {
+            $start = $this->eventDateTime($event) ?? $this->primaryEventDateTime();
+        }
+
+        $start = $start->copy()->utc();
         $end = $start->copy()->addHours($durationHours);
 
         return $start->format('Ymd\THis\Z').'/'.$end->format('Ymd\THis\Z');

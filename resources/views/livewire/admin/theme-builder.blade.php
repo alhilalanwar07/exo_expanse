@@ -93,9 +93,20 @@
                                 @error('description') <span class="text-rose-500 text-xs mt-1 block font-medium">{{ $message }}</span> @enderror
                             </div>
 
+                            {{-- Invitation Type --}}
+                            <div>
+                                <label for="tb-type" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Jenis Acara <span class="text-rose-500">*</span></label>
+                                <select id="tb-type" wire:model="invitation_type" class="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-colors text-sm">
+                                    @foreach($this->invitationTypeOptions as $value => $label)
+                                        <option value="{{ $value }}">{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                                @error('invitation_type') <span class="text-rose-500 text-xs mt-1 block font-medium">{{ $message }}</span> @enderror
+                            </div>
+
                             {{-- Category --}}
                             <div>
-                                <label for="tb-cat" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Kategori</label>
+                                <label for="tb-cat" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Kategori Gaya</label>
                                 <select id="tb-cat" wire:model="category" class="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-colors text-sm">
                                     <option value="">Pilih Kategori...</option>
                                     @foreach($this->categories as $key => $label)
@@ -105,7 +116,7 @@
                             </div>
 
                             {{-- View File --}}
-                            <div>
+                            <div class="md:col-span-2">
                                 <label for="tb-view" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Template Blade <span class="text-rose-500">*</span></label>
                                 <select id="tb-view" wire:model="view_file" class="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-colors text-sm">
                                     @foreach($this->availableViewFiles as $value => $label)

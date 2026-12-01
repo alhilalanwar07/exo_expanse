@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Domain\Invitations;
+
+use App\Enums\InvitationType;
+use App\Models\Theme;
+use Illuminate\Support\Facades\Schema;
+
+class StarterThemeCatalog
+{
+    /**
+     * Definitions for built-in non-wedding starter themes.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function definitions(): array
+    {
+        return [
+            [
+                'name' => 'Aqiqah Serenity',
+                'slug' => 'aqiqah-serenity',
+                'invitation_type' => InvitationType::AQIQAH->value,
+                'view_file' => 'themes.aqiqah-serenity',
+                'thumbnail_url' => '/themes/aqiqah-serenity/thumbnail.svg',
+                'is_active' => true,
+                'is_premium' => false,
+                'category' => 'Islamic',
+                'description' => 'Tema aqiqah lembut bernuansa Sage Cream & Warm Gold (adaptif aksen putra/putri) dengan ornamen islami halus, profil kelahiran bayi, doa aqiqah, 1–2 sesi acara, galeri lightbox, tanda kasih digital, dan RSVP.',
+                'primary_color' => '#5C7C6B',
+                'secondary_color' => '#3B5447',
+                'accent_color' => '#C9A25B',
+                'text_color' => '#2F3A34',
+                'heading_color' => '#2F473A',
+                'background_color' => '#FAF7F0',
+                'heading_font' => 'Cormorant Garamond',
+                'body_font' => 'Plus Jakarta Sans',
+                'accent_font' => 'Amiri',
+                'container_max_width' => 460,
+                'heading_size' => 38,
+                'border_radius' => '20px',
+                'button_style' => 'rounded',
+                'overlay_opacity' => 35,
+            ],
+            [
+                'name' => 'Khitan Royal Emerald',
+                'slug' => 'khitan-royal-emerald',
+                'invitation_type' => InvitationType::KHITAN->value,
+                'view_file' => 'themes.khitan-royal-emerald',
+                'thumbnail_url' => '/themes/khitan-royal-emerald/thumbnail.svg',
+                'is_active' => true,
+                'is_premium' => false,
+                'category' => 'Islamic',
+                'description' => 'Tema walimatul khitan elegan bernuansa Royal Emerald & Champagne Gold dengan ornamen geometris islami, profil jagoan khitan, doa anak sholeh, 1–2 sesi acara, countdown, peta, amplop digital, dan RSVP.',
+                'primary_color' => '#0F5132',
+                'secondary_color' => '#093421',
+                'accent_color' => '#D4AF37',
+                'text_color' => '#1F2D27',
+                'heading_color' => '#0F5132',
+                'background_color' => '#F5F7F4',
+                'heading_font' => 'Cinzel',
+                'body_font' => 'DM Sans',
+                'accent_font' => 'Amiri',
+                'container_max_width' => 460,
+                'heading_size' => 36,
+                'border_radius' => '18px',
+                'button_style' => 'rounded',
+                'overlay_opacity' => 45,
+            ],
+        ];
+    }
+
+    /**
+     * Idempotently sync all starter themes into the themes table.
+     *
+     * @return array<int, Theme>
+     */
+    public static function sync(): array
+    {
+        $existingColumns = Schema::getColumnListing('themes');
+        $synced = [];
+
+        foreach (self::definitions() as $definition) {
+            $payload = $existingColumns !== []
+                ? array_intersect_key($definition, array_flip($existingColumns))
+                : $definition;
+
+            $synced[] = Theme::updateOrCreate(
+                ['slug' => $definition['slug']],
+                $payload
+            );
+        }
+
+        return $synced;
+    }
+}

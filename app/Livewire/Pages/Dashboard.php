@@ -37,6 +37,8 @@ class Dashboard extends Component
 
     public ?int $selectedThemeId = null;
 
+    public string $themeModalInvitationType = 'wedding';
+
     public function confirmDeletion(int $id, string $title): void
     {
         $this->invitationIdToDelete = $id;
@@ -136,9 +138,12 @@ class Dashboard extends Component
 
     public function openThemeModal(int $id, string $title, ?int $currentThemeId): void
     {
+        $invitation = Invitation::where('user_id', Auth::id())->find($id);
+
         $this->invitationIdToChangeTheme = $id;
         $this->invitationTitleToChangeTheme = $title;
         $this->selectedThemeId = $currentThemeId;
+        $this->themeModalInvitationType = $invitation?->invitationType()->value ?? 'wedding';
         $this->showingThemeModal = true;
     }
 
@@ -152,7 +157,15 @@ class Dashboard extends Component
     {
         if ($this->invitationIdToChangeTheme && $this->selectedThemeId) {
             $invitation = Invitation::where('user_id', Auth::id())->findOrFail($this->invitationIdToChangeTheme);
-            $invitation->update(['theme_id' => $this->selectedThemeId]);
+            $theme = Theme::where('is_active', true)->find($this->selectedThemeId);
+
+            if (! $theme || $theme->invitationType() !== $invitation->invitationType()) {
+                $this->dispatch('toast', message: 'Tema tidak sesuai dengan jenis undangan ini.', type: 'error');
+
+                return;
+            }
+
+            $invitation->update(['theme_id' => $theme->id]);
 
             $this->dispatch('toast', message: 'Tema berhasil diubah.', type: 'success');
             $this->closeThemeModal();
@@ -176,7 +189,10 @@ class Dashboard extends Component
                 ])
                 ->latest()
                 ->get(),
-            'themes' => Theme::where('is_active', true)->get(),
+            'themes' => Theme::where('is_active', true)
+                ->forType($this->themeModalInvitationType)
+                ->orderBy('name')
+                ->get(),
         ]);
     }
 }

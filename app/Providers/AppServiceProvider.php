@@ -2,14 +2,20 @@
 
 namespace App\Providers;
 
+use App\Domain\Invitations\Definitions\AqiqahTypeDefinition;
+use App\Domain\Invitations\Definitions\KhitanTypeDefinition;
+use App\Domain\Invitations\Definitions\WeddingTypeDefinition;
+use App\Domain\Invitations\InvitationTypeRegistry;
+use App\Livewire\Themes\AdatBugis02;
+use App\Livewire\Themes\AqiqahSerenity;
+use App\Livewire\Themes\CrimsonBotanical;
 use App\Livewire\Themes\FloralRomance;
 use App\Livewire\Themes\Generic;
+use App\Livewire\Themes\KhitanRoyalEmerald;
 use App\Livewire\Themes\ModernElegance;
 use App\Livewire\Themes\RoyalGold;
-use App\Livewire\Themes\AdatBugis02;
-use App\Livewire\Themes\WeddingWalasuji;
-use App\Livewire\Themes\CrimsonBotanical;
 use App\Livewire\Themes\SilentHaven3d;
+use App\Livewire\Themes\WeddingWalasuji;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -24,7 +30,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(InvitationTypeRegistry::class, function (): InvitationTypeRegistry {
+            return new InvitationTypeRegistry([
+                new WeddingTypeDefinition,
+                new AqiqahTypeDefinition,
+                new KhitanTypeDefinition,
+            ]);
+        });
     }
 
     /**
@@ -81,6 +93,8 @@ class AppServiceProvider extends ServiceProvider
         Livewire::component('themes.crimson-botanical', CrimsonBotanical::class);
         Livewire::component('themes.3d-silent-haven', SilentHaven3d::class);
         Livewire::component('themes.silent-haven', SilentHaven3d::class);
+        Livewire::component('themes.aqiqah-serenity', AqiqahSerenity::class);
+        Livewire::component('themes.khitan-royal-emerald', KhitanRoyalEmerald::class);
         Paginator::useTailwind();
     }
 }

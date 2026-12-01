@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\InvitationType;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,6 +17,7 @@ class Theme extends Model
         'slug',
         'description',
         'category',
+        'invitation_type',
         'view_file',
         'thumbnail_url',
         'is_active',
@@ -60,6 +63,25 @@ class Theme extends Model
         'Dark' => 'Dark Mode',
     ];
 
+    public function scopeForType(Builder $query, InvitationType|string $type): Builder
+    {
+        $resolved = InvitationType::resolve($type);
+
+        if ($resolved === InvitationType::WEDDING) {
+            return $query->where(function (Builder $q): void {
+                $q->where('invitation_type', InvitationType::WEDDING->value)
+                    ->orWhereNull('invitation_type');
+            });
+        }
+
+        return $query->where('invitation_type', $resolved->value);
+    }
+
+    public function invitationType(): InvitationType
+    {
+        return InvitationType::resolve($this->invitation_type);
+    }
+
     public function invitations(): HasMany
     {
         return $this->hasMany(Invitation::class);
@@ -100,6 +122,7 @@ class Theme extends Model
             'id' => $this->id,
             'name' => $this->name,
             'slug' => $this->slug,
+            'invitation_type' => $this->invitationType()->value,
             'description' => $this->description ?? '',
             'thumbnail_url' => $this->thumbnail_url,
             'colors' => [
@@ -232,8 +255,8 @@ class Theme extends Model
     public function duplicate(): self
     {
         $newTheme = $this->replicate();
-        $newTheme->name = $this->name . ' (Copy)';
-        $newTheme->slug = $this->slug . '-copy-' . time();
+        $newTheme->name = $this->name.' (Copy)';
+        $newTheme->slug = $this->slug.'-copy-'.time();
         $newTheme->thumbnail_url = $this->thumbnail_url;
         $newTheme->save();
 
@@ -263,7 +286,7 @@ class Theme extends Model
         $slug = $originalSlug;
         $counter = 1;
         while (static::where('slug', $slug)->exists()) {
-            $slug = $originalSlug . '-' . $counter++;
+            $slug = $originalSlug.'-'.$counter++;
         }
         $data['slug'] = $slug;
 

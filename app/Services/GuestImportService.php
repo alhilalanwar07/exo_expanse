@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 class GuestImportService
 {
     public const INSTAGRAM_DM_MAX_UTF16_LENGTH = 860;
+
     /**
      * Parse comma-separated text into guest array.
      * Input: "Bapak Budi, Ibu Siti, Pak Ahmad"
@@ -306,16 +307,7 @@ class GuestImportService
      */
     public function getInvitationTitle(Invitation $invitation): string
     {
-        if ($invitation->groom_name && $invitation->bride_name) {
-            $styles = $invitation->custom_styles ?? [];
-            $order = $styles['name_order'] ?? 'groom_first';
-            $first = $order === 'bride_first' ? $invitation->bride_name : $invitation->groom_name;
-            $second = $order === 'bride_first' ? $invitation->groom_name : $invitation->bride_name;
-
-            return "The Wedding of {$first} dan {$second}";
-        }
-
-        return $invitation->title;
+        return $invitation->typeDefinition()->buildShareTitle($invitation);
     }
 
     /**
@@ -324,34 +316,17 @@ class GuestImportService
     public function formatEventDetails(Invitation $invitation, bool $includeAddress = true, ?int $maxAddressLength = null): string
     {
         $blocks = [];
-        $eventType = $invitation->event_type;
-
-        $events = [
-            [
-                'enabled' => in_array($eventType, ['akad_only', 'both'], true) && $invitation->akad_date,
-                'title' => 'Pada: Akad Pernikahan',
-                'date' => $invitation->akad_date,
-                'key' => 'akad',
-                'address' => $invitation->akad_address ?: $invitation->akad_venue,
-            ],
-            [
-                'enabled' => in_array($eventType, ['resepsi_only', 'both'], true) && $invitation->resepsi_date,
-                'title' => 'Pada: Resepsi Pernikahan',
-                'date' => $invitation->resepsi_date,
-                'key' => 'resepsi',
-                'address' => $invitation->resepsi_address ?: $invitation->resepsi_venue,
-            ],
-        ];
+        $events = $invitation->typeDefinition()->buildShareEventBlocks($invitation);
 
         foreach ($events as $event) {
-            if (! $event['enabled']) {
+            if (empty($event['date'])) {
                 continue;
             }
 
             $lines = [
                 $event['title'],
                 "\u{1F5D3}\u{FE0F} Tanggal: ".Carbon::parse($event['date'])->translatedFormat('d-m-Y'),
-                "\u{1F55B} Pukul: ".$invitation->formatEventTime($event['key'], true),
+                "\u{1F55B} Pukul: ".$event['time_formatted'],
             ];
 
             if ($includeAddress && ! empty($event['address'])) {

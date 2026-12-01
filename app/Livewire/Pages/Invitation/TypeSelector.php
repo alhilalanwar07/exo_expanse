@@ -3,6 +3,7 @@
 namespace App\Livewire\Pages\Invitation;
 
 use App\Enums\InvitationType;
+use App\Models\Theme;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -25,10 +26,16 @@ class TypeSelector extends Component
     public function render()
     {
         $grouped = InvitationType::grouped();
+        $themeCounts = [];
+
+        foreach ($grouped['available'] as $type) {
+            $themeCounts[$type->value] = Theme::where('is_active', true)->forType($type)->count();
+        }
 
         return view('livewire.pages.invitation.type-selector', [
             'availableTypes' => $grouped['available'],
             'comingSoonTypes' => $grouped['coming_soon'],
+            'themeCounts' => $themeCounts,
         ]);
     }
 }
