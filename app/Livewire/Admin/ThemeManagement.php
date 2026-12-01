@@ -52,7 +52,7 @@ class ThemeManagement extends Component
         $synced = StarterThemeCatalog::sync();
         $count = count($synced);
 
-        $this->dispatch('toast', message: "{$count} tema starter (Aqiqah & Khitanan) berhasil disinkronkan.", type: 'success');
+        $this->dispatch('toast', message: "{$count} tema starter multi-acara berhasil disinkronkan.", type: 'success');
     }
 
     public function toggleActive($id)

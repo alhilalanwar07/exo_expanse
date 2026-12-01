@@ -125,16 +125,41 @@ class Welcome extends Component
         $selected = collect();
         $selectedIds = [];
 
+        // Phase 1: Pick 1 theme per available type so all active event types appear in the first 8 cards
         foreach (InvitationType::available() as $type) {
-            $matches = $allActive->filter(fn (Theme $t) => $t->invitationType() === $type)->take(2);
-            foreach ($matches as $theme) {
-                if ($selected->count() < 8 && ! in_array($theme->id, $selectedIds, true)) {
-                    $selected->push($theme);
-                    $selectedIds[] = $theme->id;
+            if ($selected->count() >= 8) {
+                break;
+            }
+
+            $firstMatch = $allActive->first(
+                fn (Theme $t) => $t->invitationType() === $type && ! in_array($t->id, $selectedIds, true)
+            );
+
+            if ($firstMatch !== null) {
+                $selected->push($firstMatch);
+                $selectedIds[] = $firstMatch->id;
+            }
+        }
+
+        // Phase 2: Round-robin one additional theme per available type up to 8 cards
+        if ($selected->count() < 8) {
+            foreach (InvitationType::available() as $type) {
+                if ($selected->count() >= 8) {
+                    break;
+                }
+
+                $nextMatch = $allActive->first(
+                    fn (Theme $t) => $t->invitationType() === $type && ! in_array($t->id, $selectedIds, true)
+                );
+
+                if ($nextMatch !== null) {
+                    $selected->push($nextMatch);
+                    $selectedIds[] = $nextMatch->id;
                 }
             }
         }
 
+        // Phase 3: Fill any remaining slots up to 8 from the remaining active themes
         if ($selected->count() < 8) {
             foreach ($allActive as $theme) {
                 if ($selected->count() >= 8) {
