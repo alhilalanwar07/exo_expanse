@@ -4,15 +4,18 @@ namespace App\Livewire\Pages;
 
 use App\Enums\InvitationType;
 use App\Models\Theme;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('layouts.guest')]
-#[Title('Undangan Digital Premium & Elegan')]
+#[Title('ExoInvite — Undangan Digital Pernikahan, Aqiqah & Khitanan')]
 class Welcome extends Component
 {
+    #[Url(as: 'kategori', except: 'all')]
     public string $themeTypeFilter = 'all';
 
     public function setThemeTypeFilter(string $type): void
@@ -22,27 +25,129 @@ class Welcome extends Component
         }
     }
 
+    /**
+     * @return array<int, InvitationType>
+     */
     #[Computed]
     public function availableTypeTabs(): array
     {
         return InvitationType::available();
     }
 
+    /**
+     * @return array<int, InvitationType>
+     */
     #[Computed]
-    public function themes()
+    public function comingSoonTypes(): array
     {
-        // Pastikan Model Theme ada, jika tidak, mock
-        if (class_exists(Theme::class)) {
-            $query = Theme::where('is_active', true);
+        return InvitationType::grouped()['coming_soon'];
+    }
 
-            if ($this->themeTypeFilter !== 'all') {
-                $query->forType($this->themeTypeFilter);
-            }
-
-            return $query->limit(8)->get();
+    /**
+     * Active theme counts grouped by resolved invitation type value.
+     *
+     * @return array<string, int>
+     */
+    #[Computed]
+    public function typeThemeCounts(): array
+    {
+        $counts = [];
+        foreach (InvitationType::available() as $type) {
+            $counts[$type->value] = 0;
         }
 
-        return collect([]);
+        if (! class_exists(Theme::class)) {
+            return $counts;
+        }
+
+        $rows = Theme::where('is_active', true)
+            ->selectRaw("COALESCE(NULLIF(invitation_type, ''), 'wedding') as resolved_type, COUNT(*) as total")
+            ->groupBy('resolved_type')
+            ->pluck('total', 'resolved_type');
+
+        foreach ($rows as $typeKey => $total) {
+            $resolved = InvitationType::resolve((string) $typeKey);
+            $counts[$resolved->value] = ($counts[$resolved->value] ?? 0) + (int) $total;
+        }
+
+        return $counts;
+    }
+
+    #[Computed]
+    public function totalActiveThemes(): int
+    {
+        return array_sum($this->typeThemeCounts);
+    }
+
+    #[Computed]
+    public function demoUrlForCurrentFilter(): string
+    {
+        if ($this->themeTypeFilter !== 'all' && InvitationType::tryFrom($this->themeTypeFilter)?->isAvailable()) {
+            return route('invitation.demo', ['type' => $this->themeTypeFilter]);
+        }
+
+        return route('invitation.demo');
+    }
+
+    #[Computed]
+    public function demoCtaLabelForCurrentFilter(): string
+    {
+        if ($this->themeTypeFilter !== 'all') {
+            $type = InvitationType::tryFrom($this->themeTypeFilter);
+            if ($type?->isAvailable()) {
+                return $type->demoCtaLabel();
+            }
+        }
+
+        return 'Jelajahi Live Demo Tema';
+    }
+
+    #[Computed]
+    public function themes(): Collection
+    {
+        if (! class_exists(Theme::class)) {
+            return collect([]);
+        }
+
+        if ($this->themeTypeFilter !== 'all') {
+            return Theme::where('is_active', true)
+                ->forType($this->themeTypeFilter)
+                ->orderBy('name')
+                ->limit(8)
+                ->get();
+        }
+
+        // For "all", ensure every available invitation type is represented in the first 8 cards
+        $allActive = Theme::where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
+        $selected = collect();
+        $selectedIds = [];
+
+        foreach (InvitationType::available() as $type) {
+            $matches = $allActive->filter(fn (Theme $t) => $t->invitationType() === $type)->take(2);
+            foreach ($matches as $theme) {
+                if ($selected->count() < 8 && ! in_array($theme->id, $selectedIds, true)) {
+                    $selected->push($theme);
+                    $selectedIds[] = $theme->id;
+                }
+            }
+        }
+
+        if ($selected->count() < 8) {
+            foreach ($allActive as $theme) {
+                if ($selected->count() >= 8) {
+                    break;
+                }
+                if (! in_array($theme->id, $selectedIds, true)) {
+                    $selected->push($theme);
+                    $selectedIds[] = $theme->id;
+                }
+            }
+        }
+
+        return $selected;
     }
 
     public function render()
