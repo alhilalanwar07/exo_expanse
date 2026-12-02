@@ -4,89 +4,117 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Verifikasi Email - ExoInvite</title>
+    <title>Verifikasi Email — ExoInvite</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="apple-touch-icon" href="{{ asset('favicon.svg') }}">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=catchy-mager:400|cormorant-garamond:400,500,600,700|great-vibes:400|outfit:300,400,500,600,700,800|playfair-display:400,500,600,700,800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=outfit:300,400,500,600,700&family=playfair-display:500,600,700&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="font-outfit antialiased">
-    <div class="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#fdf8ef] via-[#fffdf8] to-[#f3e8d3] py-12 px-4 sm:px-6 lg:px-8">
-        <img src="{{ asset('assets/themes/bunga_biru_putih_pinggir_atas.png') }}" alt="Ornamen" class="pointer-events-none absolute top-0 right-0 w-52 sm:w-80 opacity-80" />
-        <img src="{{ asset('assets/themes/bunga_ungu_putih_pinggir_bawah.png') }}" alt="Ornamen" class="pointer-events-none absolute bottom-0 left-0 w-52 sm:w-80 opacity-75" />
-        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,rgba(197,150,79,0.2),transparent_42%),radial-gradient(circle_at_80%_82%,rgba(149,105,59,0.15),transparent_38%)]"></div>
+<body class="font-outfit antialiased bg-[#FAF8F5] text-stone-900">
+    <div class="min-h-screen flex flex-col justify-between px-4 sm:px-6 py-8 sm:py-12">
+        {{-- Top Bar --}}
+        <header class="w-full max-w-xl mx-auto flex items-center justify-between gap-4">
+            <x-logo variant="full" />
+            <a href="{{ route('home') }}" class="text-xs sm:text-sm font-medium text-stone-500 hover:text-stone-900 transition-colors">
+                ← Beranda
+            </a>
+        </header>
 
-        <div class="relative w-full max-w-xl mx-auto">
-            <div class="text-center mb-8">
-                <x-logo variant="full" class="justify-center" />
-                <p class="mt-2 text-sm font-medium tracking-[0.2em] uppercase text-[#9a6f3f]">Email Activation</p>
-                <h1 class="mt-4 text-3xl sm:text-4xl font-semibold text-[#4b2f18] font-playfair-display">Cek Inbox Anda</h1>
-            </div>
-
-            <div class="rounded-[28px] border border-[#e8d9be] bg-white/90 backdrop-blur-xl p-8 shadow-[0_24px_60px_-24px_rgba(119,77,31,0.45)]">
-                <p class="text-[#6b5338] leading-relaxed">
-                    @php $displayEmail = $email ?? session('verification.email') ?? null; @endphp
-                    Kami sudah mengirim link aktivasi ke
-                    <span class="font-semibold text-[#9a6f3f]">{{ $displayEmail ?? 'email Anda' }}</span>.
-                    Setelah aktivasi, Anda bisa login dan mulai mengelola undangan digital.
-                </p>
-
-                <div class="mt-5 rounded-2xl border border-[#ecdab7] bg-[#fffaf2] p-4">
-                    <p class="text-sm text-[#7f6749] font-medium">Tips cepat:</p>
-                    <ul class="mt-2 text-sm text-[#8e7455] space-y-1 list-disc list-inside">
-                        <li>Cek folder inbox utama lalu folder spam/promosi.</li>
-                        <li>Gunakan email yang sama saat login di mobile.</li>
-                        <li>Link aktivasi bersifat sementara.</li>
-                    </ul>
-                </div>
-
-                @if(session('status') === 'verification-link-sent')
-                    <div class="mt-5 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-                        Link aktivasi baru sudah kami kirim. Silakan cek email Anda kembali.
-                    </div>
-                @endif
-
-                <div class="mt-7 flex flex-col sm:flex-row gap-3">
-                    @auth
-                        {{-- User masih login: bisa kirim ulang & logout --}}
-                        <form method="POST" action="{{ route('verification.send') }}" class="flex-1">
-                            @csrf
-                            <button
-                                type="submit"
-                                class="w-full py-3.5 rounded-xl text-white font-semibold bg-gradient-to-r from-[#b17a3d] via-[#c9964f] to-[#8e5d2a] hover:opacity-95 transition-all"
-                            >
-                                Kirim Ulang Email Aktivasi
-                            </button>
-                        </form>
-
-                        <form method="POST" action="{{ route('logout') }}" class="sm:w-40">
-                            @csrf
-                            <button
-                                type="submit"
-                                class="w-full py-3.5 rounded-xl border border-[#d8c4a2] text-[#7a5a36] font-medium hover:bg-[#faf3e7] transition-all"
-                            >
-                                Logout
-                            </button>
-                        </form>
-                    @else
-                        {{-- User sudah logout: tampilkan tombol kembali ke login --}}
-                        <a
-                            href="{{ route('login') }}"
-                            class="flex-1 flex items-center justify-center py-3.5 rounded-xl text-white font-semibold bg-gradient-to-r from-[#b17a3d] via-[#c9964f] to-[#8e5d2a] hover:opacity-95 transition-all text-center"
+        {{-- Main Card --}}
+        <main class="w-full max-w-xl mx-auto my-auto py-8">
+            <div class="rounded-3xl bg-white border border-stone-200/90 shadow-xl shadow-stone-900/[0.04] overflow-hidden">
+                {{-- Editorial Charcoal Top Band --}}
+                <div class="relative bg-[#121114] text-white px-7 sm:px-9 py-8 text-center overflow-hidden">
+                    <div
+                        aria-hidden="true"
+                        class="pointer-events-none absolute inset-0"
+                        style="background: radial-gradient(ellipse 70% 60% at 85% 15%, rgba(244, 63, 94, 0.18), transparent 65%), radial-gradient(ellipse 60% 55% at 15% 90%, rgba(217, 119, 6, 0.16), transparent 65%);"
+                    ></div>
+                    <div class="relative z-10">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center mb-4">
+                            <svg class="w-7 h-7 text-amber-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-200/85">
+                            Aktivasi Email
+                        </p>
+                        <h1
+                            class="mt-2 text-2xl sm:text-3xl font-semibold text-white tracking-tight"
+                            style="font-family: 'Playfair Display', Georgia, serif;"
                         >
-                            Kembali ke Halaman Login
-                        </a>
-                    @endauth
+                            Cek Inbox Email Anda
+                        </h1>
+                    </div>
+                </div>
+
+                {{-- Body --}}
+                <div class="p-7 sm:p-9">
+                    @php $displayEmail = $email ?? session('verification.email') ?? null; @endphp
+                    <p class="text-sm sm:text-base text-stone-600 leading-relaxed">
+                        Kami sudah mengirim tautan aktivasi ke
+                        <span class="font-semibold text-stone-900">{{ $displayEmail ?? 'email Anda' }}</span>.
+                        Klik tautan tersebut agar akun Anda aktif dan siap digunakan untuk membuat undangan digital.
+                    </p>
+
+                    <div class="mt-5 rounded-2xl bg-[#FAF8F5] border border-stone-200/80 p-4 sm:p-5">
+                        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">Tips Cepat</p>
+                        <ul class="mt-2.5 text-sm text-stone-600 space-y-1.5 list-disc list-inside">
+                            <li>Periksa folder kotak masuk utama lalu folder spam atau promosi.</li>
+                            <li>Gunakan email yang sama saat login di web maupun aplikasi mobile.</li>
+                            <li>Tautan aktivasi berlaku sementara demi keamanan akun Anda.</li>
+                        </ul>
+                    </div>
+
+                    @if(session('status') === 'verification-link-sent')
+                        <div role="status" class="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>Link aktivasi baru sudah kami kirim. Silakan cek email Anda kembali.</span>
+                        </div>
+                    @endif
+
+                    <div class="mt-7 flex flex-col sm:flex-row gap-3">
+                        @auth
+                            <form method="POST" action="{{ route('verification.send') }}" class="flex-1">
+                                @csrf
+                                <button
+                                    type="submit"
+                                    class="w-full py-3.5 px-5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-rose-500 to-amber-500 hover:brightness-105 transition-all shadow-lg shadow-rose-500/20 cursor-pointer"
+                                >
+                                    Kirim Ulang Email Aktivasi
+                                </button>
+                            </form>
+
+                            <form method="POST" action="{{ route('logout') }}" class="sm:w-36">
+                                @csrf
+                                <button
+                                    type="submit"
+                                    class="w-full py-3.5 px-4 rounded-xl border border-stone-200 text-sm font-semibold text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
+                                >
+                                    Keluar
+                                </button>
+                            </form>
+                        @else
+                            <a
+                                href="{{ route('login') }}"
+                                class="flex-1 inline-flex items-center justify-center py-3.5 px-5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-rose-500 to-amber-500 hover:brightness-105 transition-all shadow-lg shadow-rose-500/20 text-center"
+                            >
+                                Kembali ke Halaman Login
+                            </a>
+                        @endauth
+                    </div>
                 </div>
             </div>
+        </main>
 
-            <p class="mt-8 text-center text-xs text-[#9f8462]">
-                &copy; {{ date('Y') }} ExoInvite. Crafted with elegance.
-            </p>
-        </div>
+        <footer class="w-full max-w-xl mx-auto text-center text-xs text-stone-400">
+            &copy; {{ date('Y') }} ExoInvite · Undangan Digital Multi-Acara
+        </footer>
     </div>
 </body>
 </html>
