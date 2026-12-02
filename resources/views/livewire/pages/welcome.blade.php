@@ -18,6 +18,7 @@
                 <a href="#themes" class="text-sm font-medium text-white/75 hover:text-white transition-colors">Tema</a>
                 <a href="{{ route('invitation.demo') }}" class="text-sm font-medium text-white/75 hover:text-white transition-colors">Live Demo</a>
                 <a href="#features" class="text-sm font-medium text-white/75 hover:text-white transition-colors">Fitur</a>
+                <a href="#faq" class="text-sm font-medium text-white/75 hover:text-white transition-colors">FAQ</a>
                 <a href="{{ route('articles.index') }}" class="text-sm font-medium text-white/75 hover:text-white transition-colors">Blog</a>
             </nav>
 
@@ -86,6 +87,7 @@
             <a href="#themes" @click="mobileMenu = false" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/10">Koleksi Tema</a>
             <a href="{{ route('invitation.demo') }}" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/10">Live Demo</a>
             <a href="#features" @click="mobileMenu = false" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/10">Fitur</a>
+            <a href="#faq" @click="mobileMenu = false" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/10">FAQ</a>
             <a href="{{ route('articles.index') }}" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/10">Blog</a>
 
             <div class="pt-3 mt-2 border-t border-white/10 flex gap-2.5">
@@ -101,105 +103,214 @@
     </header>
 
     <main>
-        {{-- Editorial Charcoal Hero Section --}}
+        {{-- Editorial Charcoal Hero Section with Interactive 5-Event Preview Stage --}}
         <section
             id="welcome-hero"
-            class="relative overflow-hidden bg-[#121114] text-white pt-32 pb-20 sm:pt-36 sm:pb-28 lg:pt-44 lg:pb-32"
+            class="relative overflow-hidden bg-[#121114] text-white pt-28 pb-16 sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-24"
         >
-            {{-- Subtle Warm Ambient Lighting (No purple, no grid overlay) --}}
+            {{-- Subtle Warm Ambient Lighting --}}
             <div
                 aria-hidden="true"
                 class="pointer-events-none absolute inset-0"
                 style="background: radial-gradient(ellipse 65% 50% at 85% 12%, rgba(244, 63, 94, 0.14), transparent 65%), radial-gradient(ellipse 55% 45% at 15% 88%, rgba(217, 119, 6, 0.13), transparent 65%);"
             ></div>
 
-            <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                {{-- Editorial Eyebrow --}}
-                <p class="text-xs sm:text-sm font-semibold uppercase tracking-[0.24em] text-amber-200/85 mb-6">
-                    Undangan Digital Multi-Acara · Pernikahan, Ulang Tahun, Aqiqah, Khitanan &amp; Wisuda
-                </p>
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                    {{-- Left Editorial Copy & Actions --}}
+                    <div class="lg:col-span-7 text-center lg:text-left">
+                        <p class="text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-amber-200/85 mb-5">
+                            Undangan Digital Multi-Acara · 5 Jenis Acara Aktif
+                        </p>
 
-                {{-- Single Main Headline --}}
-                <h1
-                    class="text-4xl sm:text-6xl lg:text-7xl font-semibold text-white leading-[1.1] tracking-tight max-w-4xl mx-auto mb-6"
-                    style="font-family: 'Playfair Display', Georgia, serif;"
-                >
-                    Undangan Digital Berkelas untuk Setiap
-                    <span class="italic font-normal text-amber-200">Momen Keluarga</span>
-                </h1>
+                        <h1
+                            class="text-4xl sm:text-5xl xl:text-6xl font-semibold text-white leading-[1.1] tracking-tight mb-5"
+                            style="font-family: 'Playfair Display', Georgia, serif;"
+                        >
+                            Undangan Digital Berkelas untuk Setiap
+                            <span class="italic font-normal text-amber-200">Momen Keluarga</span>
+                        </h1>
 
-                {{-- Clear Value Proposition --}}
-                <p class="text-base sm:text-lg text-stone-300/85 max-w-2xl mx-auto mb-10 leading-relaxed">
-                    Rancang undangan online untuk <strong class="text-white font-medium">Pernikahan</strong>, <strong class="text-white font-medium">Ulang Tahun</strong>, <strong class="text-white font-medium">Aqiqah</strong>, <strong class="text-white font-medium">Khitanan</strong>, hingga <strong class="text-white font-medium">Wisuda</strong> dalam hitungan menit — tampil rapi di semua layar HP, lengkap dengan RSVP, peta lokasi, dan amplop digital.
-                </p>
+                        <p class="text-base sm:text-lg text-stone-300/85 max-w-2xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+                            Rancang undangan online untuk <strong class="text-white font-medium">Pernikahan</strong>, <strong class="text-white font-medium">Ulang Tahun</strong>, <strong class="text-white font-medium">Aqiqah</strong>, <strong class="text-white font-medium">Khitanan</strong>, hingga <strong class="text-white font-medium">Wisuda</strong> dalam hitungan menit — tampil rapi di semua layar HP, lengkap dengan RSVP, peta lokasi, dan amplop digital.
+                        </p>
 
-                {{-- Primary & Secondary CTAs --}}
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-12">
-                    @auth
-                        <a
-                            href="{{ route('invitations.new') }}"
-                            id="hero-primary-cta"
-                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-semibold text-white bg-gradient-to-r from-rose-500 to-amber-500 rounded-2xl hover:brightness-110 transition-all shadow-xl shadow-rose-500/20"
-                        >
-                            Buat Undangan Baru
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                            </svg>
-                        </a>
-                        <a
-                            href="{{ route('dashboard') }}"
-                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 text-base font-medium text-white bg-white/[0.07] hover:bg-white/[0.12] border border-white/15 rounded-2xl transition-colors"
-                        >
-                            Buka Dashboard
-                        </a>
-                    @else
-                        <a
-                            href="{{ route('register') }}"
-                            id="hero-primary-cta"
-                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-semibold text-white bg-gradient-to-r from-rose-500 to-amber-500 rounded-2xl hover:brightness-110 transition-all shadow-xl shadow-rose-500/20"
-                        >
-                            Buat Undangan Gratis
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                            </svg>
-                        </a>
-                        <a
-                            href="#themes"
-                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 text-base font-medium text-white bg-white/[0.07] hover:bg-white/[0.12] border border-white/15 rounded-2xl transition-colors"
-                        >
-                            Jelajahi Koleksi Tema
-                        </a>
-                    @endauth
-                </div>
-
-                {{-- Direct Type-Aware Public Demo Selector Bar --}}
-                <div class="max-w-3xl mx-auto rounded-2xl bg-white/[0.04] border border-white/10 p-3 sm:p-4 backdrop-blur-sm mb-14">
-                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
-                        <span class="text-xs font-medium uppercase tracking-[0.16em] text-stone-400 shrink-0 px-1">
-                            Coba Live Demo:
-                        </span>
-                        <div class="flex flex-wrap items-center justify-center gap-2">
-                            @foreach($this->availableTypeTabs as $demoType)
+                        {{-- Primary & Secondary CTAs --}}
+                        <div class="flex flex-col sm:flex-row items-center lg:items-start justify-center lg:justify-start gap-3.5 mb-8">
+                            @auth
                                 <a
-                                    href="{{ route('invitation.demo', ['type' => $demoType->value]) }}"
-                                    id="hero-demo-{{ $demoType->value }}"
-                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/[0.08] hover:bg-white text-white hover:text-stone-950 border border-white/10 transition-all"
+                                    href="{{ route('invitations.new') }}"
+                                    id="hero-primary-cta"
+                                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm sm:text-base font-semibold text-white bg-gradient-to-r from-rose-500 to-amber-500 rounded-2xl hover:brightness-110 transition-all shadow-xl shadow-rose-500/20"
                                 >
-                                    <span aria-hidden="true">{{ $demoType->emoji() }}</span>
-                                    <span>{{ $demoType->label() }}</span>
-                                    @if($demoType->isNewFeature())
-                                        <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-200">
-                                            Baru
-                                        </span>
-                                    @endif
+                                    Buat Undangan Baru
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                                    </svg>
                                 </a>
+                                <a
+                                    href="{{ route('dashboard') }}"
+                                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-medium text-white bg-white/[0.07] hover:bg-white/[0.12] border border-white/15 rounded-2xl transition-colors"
+                                >
+                                    Buka Dashboard
+                                </a>
+                            @else
+                                <a
+                                    href="{{ route('register') }}"
+                                    id="hero-primary-cta"
+                                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm sm:text-base font-semibold text-white bg-gradient-to-r from-rose-500 to-amber-500 rounded-2xl hover:brightness-110 transition-all shadow-xl shadow-rose-500/20"
+                                >
+                                    Buat Undangan Gratis
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                                    </svg>
+                                </a>
+                                <a
+                                    href="#themes"
+                                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-medium text-white bg-white/[0.07] hover:bg-white/[0.12] border border-white/15 rounded-2xl transition-colors"
+                                >
+                                    Jelajahi Koleksi Tema
+                                </a>
+                            @endauth
+                        </div>
+
+                        {{-- Direct Type-Aware Public Demo Selector Bar --}}
+                        <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-3.5 backdrop-blur-sm">
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                                <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-400 shrink-0 px-1">
+                                    Live Demo:
+                                </span>
+                                <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2">
+                                    @foreach($this->availableTypeTabs as $demoType)
+                                        <a
+                                            href="{{ route('invitation.demo', ['type' => $demoType->value]) }}"
+                                            id="hero-demo-{{ $demoType->value }}"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.08] hover:bg-white text-white hover:text-stone-950 border border-white/10 transition-all"
+                                        >
+                                            <span aria-hidden="true">{{ $demoType->emoji() }}</span>
+                                            <span>{{ $demoType->label() }}</span>
+                                            @if($demoType->isNewFeature())
+                                                <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-200">
+                                                    Baru
+                                                </span>
+                                            @endif
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Right Interactive 5-Event Editorial Preview Stage --}}
+                    @php
+                        $previewCards = $this->heroPreviewCards;
+                        $initialPreview = $previewCards[0]['value'] ?? 'wedding';
+                    @endphp
+                    <div
+                        id="hero-interactive-preview"
+                        x-data="{ activePreview: @js($initialPreview) }"
+                        class="lg:col-span-5"
+                    >
+                        <div class="max-w-md mx-auto rounded-3xl bg-white/[0.04] border border-white/12 p-4 sm:p-5 shadow-2xl shadow-black/40">
+                            {{-- Interactive Preview Type Pills --}}
+                            <div class="flex items-center justify-between gap-1.5 p-1 rounded-2xl bg-black/35 border border-white/10 mb-4 overflow-x-auto scrollbar-hide">
+                                @foreach($previewCards as $card)
+                                    <button
+                                        type="button"
+                                        id="hero-preview-tab-{{ $card['value'] }}"
+                                        @click="activePreview = @js($card['value'])"
+                                        :class="activePreview === @js($card['value'])
+                                            ? 'bg-white text-stone-950 shadow-sm'
+                                            : 'text-stone-300 hover:text-white hover:bg-white/10'"
+                                        class="flex-1 min-w-fit inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap"
+                                    >
+                                        <span aria-hidden="true">{{ $card['emoji'] }}</span>
+                                        <span class="hidden sm:inline">{{ $card['label'] }}</span>
+                                    </button>
+                                @endforeach
+                            </div>
+
+                            {{-- Active Editorial Invitation Preview Card --}}
+                            @foreach($previewCards as $card)
+                                <div
+                                    x-show="activePreview === @js($card['value'])"
+                                    @if(! $loop->first) x-cloak @endif
+                                    x-transition:enter="transition ease-out duration-250"
+                                    x-transition:enter-start="opacity-0 translate-y-1.5"
+                                    x-transition:enter-end="opacity-100 translate-y-0"
+                                    class="rounded-2xl overflow-hidden bg-[#1A181D] border border-white/10"
+                                >
+                                    <div class="relative aspect-[4/3] bg-stone-900 overflow-hidden">
+                                        @if($card['thumbnail_url'])
+                                            <img
+                                                src="{{ $card['thumbnail_url'] }}"
+                                                alt="Pratinjau Undangan {{ $card['label'] }}"
+                                                class="w-full h-full object-cover object-top"
+                                            >
+                                            <div class="absolute inset-0 bg-gradient-to-t from-[#121114] via-[#121114]/30 to-transparent"></div>
+                                        @else
+                                            <div
+                                                class="w-full h-full flex items-center justify-center"
+                                                style="background: radial-gradient(circle at 50% 30%, {{ $card['accent'] }}45, #121114 75%);"
+                                            >
+                                                <span class="text-5xl" aria-hidden="true">{{ $card['emoji'] }}</span>
+                                            </div>
+                                        @endif
+
+                                        <div class="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#121114]/80 text-white backdrop-blur-sm border border-white/15">
+                                                <span aria-hidden="true">{{ $card['emoji'] }}</span>
+                                                <span>{{ $card['label'] }}</span>
+                                            </span>
+                                            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/65 text-amber-200 backdrop-blur-sm border border-white/10">
+                                                {{ $card['badge'] }}
+                                            </span>
+                                        </div>
+
+                                        <div class="absolute bottom-3 inset-x-4 text-left">
+                                            <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-200/90">
+                                                {{ $card['eyebrow'] }}
+                                            </p>
+                                            <p
+                                                class="mt-0.5 text-xl sm:text-2xl font-semibold text-white leading-tight truncate"
+                                                style="font-family: 'Playfair Display', Georgia, serif;"
+                                            >
+                                                {{ $card['headline'] }}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-4 text-left">
+                                        <p class="text-xs text-stone-300 leading-relaxed mb-4">
+                                            {{ $card['meta'] }}
+                                        </p>
+
+                                        <div class="flex items-center gap-2">
+                                            <a
+                                                href="{{ $card['demo_url'] }}"
+                                                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white text-stone-950 hover:bg-stone-100 transition-colors"
+                                            >
+                                                <span>Lihat Demo</span>
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                                                </svg>
+                                            </a>
+                                            <a
+                                                href="{{ $card['create_url'] }}"
+                                                class="flex-1 inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-rose-500 to-amber-500 hover:brightness-110 transition-all"
+                                            >
+                                                Pakai Tema Ini
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
                             @endforeach
                         </div>
                     </div>
                 </div>
 
                 {{-- Factual Capabilities Strip --}}
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-8 border-t border-white/10 text-left">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-14 pt-8 border-t border-white/10 text-left">
                     <div class="px-4 py-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                         <div class="text-2xl font-bold text-white">{{ count($this->availableTypeTabs) }} Jenis Acara</div>
                         <p class="text-xs text-stone-400 mt-1">Pernikahan, Ulang Tahun, Aqiqah, Khitanan &amp; Wisuda</p>
@@ -510,17 +621,24 @@
                     </p>
                 </div>
 
-                <div class="grid md:grid-cols-3 gap-6 lg:gap-8">
-                    @php
-                        $testimonials = [
-                            ['Rina & Andi', 'Jakarta', 'Pernikahan', 'Tema-temanya sangat rapi dan elegan saat dibuka dari WhatsApp. Fitur RSVP digitalnya bikin kami gampang menghitung porsi katering.'],
-                            ['Keluarga Bpk. Fauzi', 'Bandung', 'Aqiqah', 'Senang sekali ada undangan khusus Aqiqah lengkap dengan data kelahiran bayi dan doa aqiqah. Keluarga besar langsung muji tampilannya!'],
-                            ['Ibu Nadia & Bpk. Hendra', 'Makassar', 'Khitanan', 'Bikin undangan walimatul khitan anak jadi praktis banget. Tinggal isi jadwal syukuran, generate link nama tamu, langsung sebar ke grup keluarga.'],
-                        ];
-                    @endphp
+                @php
+                    $testimonials = [
+                        ['Rina & Andi', 'Jakarta', 'Pernikahan', 'Tema-temanya sangat rapi dan elegan saat dibuka dari WhatsApp. Fitur RSVP digitalnya bikin kami gampang menghitung porsi katering.'],
+                        ['Aurelia & Keluarga', 'Surabaya', 'Ulang Tahun', 'Suka banget sama desain ulang tahunnya! Bisa pilih gaya elegan untuk Sweet 17, info dress code jelas, dan teman-teman gampang konfirmasi hadir.'],
+                        ['Keluarga Bpk. Fauzi', 'Bandung', 'Aqiqah', 'Senang sekali ada undangan khusus Aqiqah lengkap dengan data kelahiran bayi dan doa aqiqah. Keluarga besar langsung muji tampilannya!'],
+                        ['Ibu Nadia & Bpk. Hendra', 'Makassar', 'Khitanan', 'Bikin undangan walimatul khitan anak jadi praktis banget. Tinggal isi jadwal syukuran, generate link nama tamu, langsung sebar ke grup keluarga.'],
+                        ['Nadia Azzahra, S.Kom', 'Depok', 'Wisuda / Ujian', 'Nuansa akademik navy & gold-nya classy banget! Bisa cantumkan gelar, fakultas, predikat Cum Laude, plus jadwal prosesi & syukuran.'],
+                    ];
+                @endphp
 
-                    @foreach($testimonials as $t)
-                        <figure class="flex flex-col justify-between p-7 rounded-3xl bg-white border border-stone-200/80 shadow-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6">
+                    @foreach($testimonials as $index => $t)
+                        <figure @class([
+                            'flex flex-col justify-between p-7 rounded-3xl bg-white border border-stone-200/80 shadow-sm',
+                            'lg:col-span-2' => $index < 3,
+                            'lg:col-span-3' => $index >= 3,
+                            'sm:col-span-2 lg:col-span-3' => $index === 4,
+                        ])>
                             <div>
                                 <div class="flex items-center justify-between gap-2 mb-4">
                                     <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-700 border border-stone-200">
@@ -542,6 +660,94 @@
                                 </div>
                             </figcaption>
                         </figure>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+
+        {{-- Section 6: Frequently Asked Questions (#faq) --}}
+        <section id="faq" class="py-20 sm:py-28 bg-white border-t border-stone-200/70">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-14">
+                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-600 mb-3">Pertanyaan Umum</p>
+                    <h2
+                        class="text-3xl sm:text-4xl lg:text-5xl font-semibold text-stone-900 tracking-tight mb-4"
+                        style="font-family: 'Playfair Display', Georgia, serif;"
+                    >
+                        Sering Ditanyakan
+                    </h2>
+                    <p class="text-base text-stone-600">
+                        Jawaban singkat seputar pembuatan, penyesuaian, hingga cara menyebarkan undangan digital Anda.
+                    </p>
+                </div>
+
+                @php
+                    $faqs = [
+                        [
+                            'q' => 'Jenis acara apa saja yang didukung ExoInvite saat ini?',
+                            'a' => 'Saat ini tersedia 5 jenis undangan aktif dengan formulir dan tema khusus masing-masing: Pernikahan, Ulang Tahun (gaya Elegant & Playful), Aqiqah, Khitanan, serta Wisuda / Ujian.',
+                        ],
+                        [
+                            'q' => 'Apakah saya bisa mencoba tampilan undangan sebelum mendaftar?',
+                            'a' => 'Tentu! Klik menu Live Demo di bagian atas atau pilih salah satu tombol Live Demo di halaman ini untuk mencoba langsung tampilan asli undangan di layar HP maupun desktop.',
+                        ],
+                        [
+                            'q' => 'Apakah isi undangan masih bisa diedit setelah dipublikasikan?',
+                            'a' => 'Ya, Anda bisa memperbarui detail jadwal, lokasi Google Maps, foto galeri, hingga mengganti tema kapan saja melalui Dashboard — tautan undangan yang sudah dibagikan otomatis menampilkan versi terbaru.',
+                        ],
+                        [
+                            'q' => 'Bagaimana cara mengirim undangan dengan nama tamu berbeda-beda?',
+                            'a' => 'Gunakan fitur Sebar Undangan di Dashboard. Cukup masukkan daftar nama tamu, pilih gaya template pesan, lalu klik Generate Link Personal untuk mengirim ke WhatsApp atau salin pesan untuk DM Instagram.',
+                        ],
+                        [
+                            'q' => 'Apakah tamu perlu menginstal aplikasi untuk membuka undangan?',
+                            'a' => 'Tidak perlu. Seluruh undangan terbuka langsung lewat browser HP (Chrome, Safari, maupun browser bawaan WhatsApp) dengan cepat dan tetap rapi di segala ukuran layar.',
+                        ],
+                        [
+                            'q' => 'Apakah sudah termasuk RSVP, buku doa, dan amplop/kado digital?',
+                            'a' => 'Ya! Setiap jenis undangan mendukung konfirmasi kehadiran (RSVP), ucapan doa real-time, integrasi Google Maps & Simpan Kalender, galeri foto lightbox, musik latar, serta kartu rekening/e-wallet digital opsional.',
+                        ],
+                    ];
+                @endphp
+
+                <div
+                    x-data="{ openFaq: 0 }"
+                    class="divide-y divide-stone-200 border-y border-stone-200"
+                >
+                    @foreach($faqs as $idx => $faq)
+                        <div class="py-5">
+                            <button
+                                type="button"
+                                id="faq-toggle-{{ $idx }}"
+                                @click="openFaq = openFaq === {{ $idx }} ? null : {{ $idx }}"
+                                :aria-expanded="openFaq === {{ $idx }}"
+                                aria-controls="faq-panel-{{ $idx }}"
+                                class="w-full flex items-center justify-between gap-4 text-left cursor-pointer group"
+                            >
+                                <span class="text-base sm:text-lg font-semibold text-stone-900 group-hover:text-rose-600 transition-colors">
+                                    {{ $faq['q'] }}
+                                </span>
+                                <span
+                                    class="w-8 h-8 rounded-full border border-stone-200 bg-stone-50 flex items-center justify-center text-stone-600 shrink-0 transition-transform duration-200"
+                                    :class="openFaq === {{ $idx }} ? 'rotate-45 bg-stone-900 text-white border-stone-900' : ''"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                                    </svg>
+                                </span>
+                            </button>
+                            <div
+                                id="faq-panel-{{ $idx }}"
+                                x-show="openFaq === {{ $idx }}"
+                                @if($idx !== 0) x-cloak @endif
+                                x-transition:enter="transition ease-out duration-200"
+                                x-transition:enter-start="opacity-0 -translate-y-1"
+                                x-transition:enter-end="opacity-100 translate-y-0"
+                                class="pt-3 pr-10 text-sm sm:text-base text-stone-600 leading-relaxed"
+                            >
+                                {{ $faq['a'] }}
+                            </div>
+                        </div>
                     @endforeach
                 </div>
             </div>
@@ -609,6 +815,7 @@
                         <li><a href="#event-types" class="hover:text-white transition-colors">Jenis Acara</a></li>
                         <li><a href="#how-it-works" class="hover:text-white transition-colors">Cara Kerja</a></li>
                         <li><a href="#features" class="hover:text-white transition-colors">Fitur Lengkap</a></li>
+                        <li><a href="#faq" class="hover:text-white transition-colors">Pertanyaan Umum (FAQ)</a></li>
                         <li><a href="{{ route('articles.index') }}" class="hover:text-white transition-colors">Blog &amp; Panduan</a></li>
                     </ul>
                 </div>

@@ -175,6 +175,93 @@ class Welcome extends Component
         return $selected;
     }
 
+    /**
+     * Interactive Hero showcase cards for all currently available invitation types.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    #[Computed]
+    public function heroPreviewCards(): array
+    {
+        $samples = [
+            'wedding' => [
+                'eyebrow' => 'The Wedding of',
+                'headline' => 'Andi & Rina',
+                'meta' => 'Akad Nikah & Resepsi · RSVP + Amplop Digital',
+                'accent' => '#BE5A6A',
+                'badge' => 'Akad & Resepsi',
+            ],
+            'birthday' => [
+                'eyebrow' => 'Sweet 17th Celebration',
+                'headline' => 'Aurelia Putri Nabila',
+                'meta' => 'Preset Elegant & Playful · Info Dress Code',
+                'accent' => '#C89B54',
+                'badge' => 'Elegant & Playful',
+            ],
+            'aqiqah' => [
+                'eyebrow' => 'Tasyakuran Aqiqah',
+                'headline' => 'Muhammad Rayyan',
+                'meta' => 'Profil Kelahiran · Doa Aqiqah & 1–2 Sesi',
+                'accent' => '#5C7C6B',
+                'badge' => 'Putra & Putri',
+            ],
+            'khitan' => [
+                'eyebrow' => 'Walimatul Khitan',
+                'headline' => 'Arkanza Pratama',
+                'meta' => 'Profil Jagoan Khitan · Doa Anak Sholeh',
+                'accent' => '#0F5132',
+                'badge' => '1–2 Sesi Acara',
+            ],
+            'graduation' => [
+                'eyebrow' => 'Graduation · Cum Laude',
+                'headline' => 'Nadia Azzahra, S.Kom',
+                'meta' => 'Gelar, Kampus, Fakultas & Prosesi Wisuda',
+                'accent' => '#C59B43',
+                'badge' => 'Oxford Navy & Gold',
+            ],
+        ];
+
+        $allActive = class_exists(Theme::class)
+            ? Theme::where('is_active', true)->orderBy('name')->get()
+            : collect();
+
+        $cards = [];
+        foreach ($this->availableTypeTabs as $type) {
+            $sampleTheme = $allActive->first(fn (Theme $t) => $t->invitationType() === $type);
+            $meta = $samples[$type->value] ?? [
+                'eyebrow' => $type->label(),
+                'headline' => 'Undangan '.$type->label(),
+                'meta' => $type->tagline(),
+                'accent' => '#D97706',
+                'badge' => 'Siap Pakai',
+            ];
+
+            $createParams = array_filter([
+                'type' => $type->value,
+                'theme' => $sampleTheme?->slug,
+            ]);
+
+            $cards[] = [
+                'value' => $type->value,
+                'label' => $type->label(),
+                'emoji' => $type->emoji(),
+                'is_new' => $type->isNewFeature(),
+                'eyebrow' => $meta['eyebrow'],
+                'headline' => $meta['headline'],
+                'meta' => $meta['meta'],
+                'accent' => $meta['accent'],
+                'badge' => $meta['badge'],
+                'thumbnail_url' => $sampleTheme?->protected_thumbnail,
+                'demo_url' => route('invitation.demo', ['type' => $type->value]),
+                'create_url' => auth()->check()
+                    ? route('invitations.create', $createParams)
+                    : route('register', $createParams),
+            ];
+        }
+
+        return $cards;
+    }
+
     public function render()
     {
         return view('livewire.pages.welcome');
