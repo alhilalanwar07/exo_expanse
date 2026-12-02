@@ -47,7 +47,7 @@
         <div>
             <h1 class="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Dashboard</h1>
             <p class="text-slate-600 dark:text-slate-400 mt-1">
-                Kelola seluruh undangan digital Pernikahan, Aqiqah, dan Khitanan Anda
+                Kelola seluruh undangan digital Pernikahan, Ulang Tahun, Aqiqah, Khitanan, dan Wisuda Anda
             </p>
         </div>
         <a
@@ -121,7 +121,7 @@
         </div>
     </div>
 
-    {{-- Quick-Access Strip for Available Event Types (Highlights Aqiqah & Khitanan!) --}}
+    {{-- Quick-Access Strip for Available Event Types --}}
     <section id="dashboard-quick-types" aria-label="Akses cepat jenis undangan" class="mb-8">
         <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -132,7 +132,7 @@
             </a>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             @foreach($availableTypes as $eventType)
                 @php $tCount = $themeCountsByType[$eventType->value] ?? 0; @endphp
                 <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-between gap-3 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
@@ -254,7 +254,7 @@
                 </div>
                 <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Belum ada undangan</h3>
                 <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-md mx-auto">
-                    Mulai buat undangan digital pertama Anda — tersedia untuk Pernikahan, Aqiqah, dan Khitanan.
+                    Mulai buat undangan digital pertama Anda — tersedia untuk Pernikahan, Ulang Tahun, Aqiqah, Khitanan, dan Wisuda.
                 </p>
                 <div class="flex flex-wrap items-center justify-center gap-2.5">
                     @foreach($availableTypes as $emptyType)

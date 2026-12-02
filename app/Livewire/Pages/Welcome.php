@@ -12,7 +12,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('layouts.guest')]
-#[Title('ExoInvite — Undangan Digital Pernikahan, Aqiqah & Khitanan')]
+#[Title('ExoInvite — Undangan Digital Pernikahan, Ulang Tahun, Aqiqah, Khitanan & Wisuda')]
 class Welcome extends Component
 {
     #[Url(as: 'kategori', except: 'all')]
