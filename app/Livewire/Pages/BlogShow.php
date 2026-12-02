@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages;
 
+use App\Enums\InvitationType;
 use App\Models\Article;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -13,7 +14,8 @@ class BlogShow extends Component
 
     public function mount(string $slug): void
     {
-        $this->article = Article::where('slug', $slug)
+        $this->article = Article::with('user')
+            ->where('slug', $slug)
             ->where('status', 'published')
             ->firstOrFail();
     }
@@ -21,11 +23,21 @@ class BlogShow extends Component
     public function render()
     {
         $ogImage = $this->article->image
-            ? asset('storage/'.$this->article->image)
+            ? og_img_url($this->article->image)
             : null;
 
-        return view('livewire.pages.blog-show')
-            ->title($this->article->title.' - ExoInvite Blog')
+        $relatedArticles = Article::where('status', 'published')
+            ->whereNotNull('published_at')
+            ->whereKeyNot($this->article->id)
+            ->orderByDesc('published_at')
+            ->limit(3)
+            ->get();
+
+        return view('livewire.pages.blog-show', [
+            'relatedArticles' => $relatedArticles,
+            'availableTypes' => InvitationType::available(),
+        ])
+            ->title($this->article->title.' — ExoInvite Blog')
             ->layoutData([
                 'metaDescription' => $this->article->getEffectiveMetaDescription(),
                 'metaKeywords' => $this->article->meta_keywords,
