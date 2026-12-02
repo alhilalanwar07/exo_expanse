@@ -1,187 +1,285 @@
-<div class="min-h-screen bg-gradient-to-br from-rose-50 via-white to-amber-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900"
-     x-data="{ toast: { show: false, message: '', type: 'success' } }"
-     x-on:toast.window="toast.message = $event.detail.message; toast.type = $event.detail.type; toast.show = true; setTimeout(() => toast.show = false, 3000)">
+@php
+    $tabKeys = array_keys($tabs);
+    $currentStepIndex = array_search($tab, $tabKeys, true);
+    $currentStepNumber = $currentStepIndex !== false ? $currentStepIndex + 1 : 1;
+    $totalSteps = max(1, count($tabKeys));
+    $progressPercent = (int) round(($currentStepNumber / $totalSteps) * 100);
+    $prevTabKey = ($currentStepIndex !== false && $currentStepIndex > 0) ? $tabKeys[$currentStepIndex - 1] : null;
+    $nextTabKey = ($currentStepIndex !== false && $currentStepIndex < $totalSteps - 1) ? $tabKeys[$currentStepIndex + 1] : null;
 
+    $coverPlaceholders = match ($invitationType->value) {
+        'birthday' => [
+            'title' => 'Sweet 17th Aurelia Putri',
+            'slug' => 'sweet-17-aurelia',
+            'subtitle' => 'Sweet 17th Celebration',
+            'cover_title' => 'Aurelia Putri',
+        ],
+        'graduation' => [
+            'title' => 'Syukuran Wisuda Nadia Azzahra',
+            'slug' => 'wisuda-nadia-azzahra',
+            'subtitle' => 'Graduation Celebration',
+            'cover_title' => 'Nadia Azzahra, S.Kom',
+        ],
+        'aqiqah' => [
+            'title' => 'Tasyakuran Aqiqah Muhammad Rayyan',
+            'slug' => 'aqiqah-muhammad-rayyan',
+            'subtitle' => 'Tasyakuran Aqiqah',
+            'cover_title' => 'Muhammad Rayyan',
+        ],
+        'khitan' => [
+            'title' => 'Walimatul Khitan Arkanza Pratama',
+            'slug' => 'khitanan-arkanza',
+            'subtitle' => 'Walimatul Khitan',
+            'cover_title' => 'Arkanza Pratama',
+        ],
+        default => [
+            'title' => 'Pernikahan Andi & Rina',
+            'slug' => 'pernikahan-andi-rina',
+            'subtitle' => 'The Wedding of',
+            'cover_title' => 'Andi & Rina',
+        ],
+    };
+@endphp
+
+<div
+    x-data="{ toast: { show: false, message: '', type: 'success' } }"
+    x-on:toast.window="toast.message = $event.detail.message; toast.type = $event.detail.type; toast.show = true; setTimeout(() => toast.show = false, 3000)"
+>
     <x-toast-notification />
 
-    <!-- Header -->
-    <header class="sticky top-0 z-40 bg-white/80 dark:bg-slate-800/80 backdrop-blur-lg border-b border-slate-200 dark:border-slate-700">
-        <div class="max-w-12xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-            
-            <!-- Title Section: Added min-w-0 to prevent flex blowout -->
+    {{-- Sticky Workspace Toolbar (Anchored below main app navbar) --}}
+    <header
+        id="builder-workspace-bar"
+        class="sticky top-[4.5rem] z-30 mb-6 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-800 shadow-sm px-4 sm:px-5 py-3.5"
+    >
+        <div class="flex items-center justify-between gap-3">
+            {{-- Left: Back + Title + Event Type Badge --}}
             <div class="flex items-center gap-3 flex-1 min-w-0">
-                <a href="{{ route('dashboard') }}" class="shrink-0 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition-colors">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                <a
+                    href="{{ route('dashboard') }}"
+                    title="Kembali ke Dashboard"
+                    aria-label="Kembali ke Dashboard"
+                    class="shrink-0 w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
                 </a>
+
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="font-bold text-slate-800 dark:text-white text-base sm:text-lg truncate leading-tight">
-                            {{ $invitationId ? 'Edit Undangan' : 'Buat Baru' }}
+                        <h1 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base truncate leading-tight">
+                            {{ $invitationId ? 'Edit Undangan' : 'Buat Undangan Baru' }}
                         </h1>
-                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border {{ $invitationType->badgeClasses() }}">
-                            <span>{{ $invitationType->emoji() }}</span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border {{ $invitationType->badgeClasses() }}">
+                            <span aria-hidden="true">{{ $invitationType->emoji() }}</span>
                             <span>{{ $invitationType->label() }}</span>
                         </span>
                     </div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 truncate block">
+                    <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
                         {{ $this->title ?: 'Draft Undangan' }}
                     </p>
                 </div>
             </div>
 
-            <!-- Action Buttons: Added shrink-0 to protect buttons -->
+            {{-- Right: Clean SVG Workspace Actions --}}
             <div class="flex items-center gap-2 shrink-0">
                 @if($invitationId && $slug)
                     <a
                         href="{{ route('invitation.show', $slug) }}"
                         target="_blank"
                         id="builder-preview-link"
-                        class="px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-all flex items-center gap-1.5 border border-slate-200 dark:border-slate-600 sm:border-transparent"
+                        class="px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-700 transition-colors inline-flex items-center gap-1.5"
                         title="Lihat Undangan"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                         </svg>
-                        <span class="hidden md:inline font-medium">Lihat</span>
+                        <span class="hidden md:inline">Lihat</span>
+                    </a>
+
+                    <a
+                        href="{{ route('invitations.sebar', $invitationId) }}"
+                        id="builder-sebar-link"
+                        class="px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/25 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 rounded-xl border border-emerald-200 dark:border-emerald-800 transition-colors inline-flex items-center gap-1.5"
+                        title="Sebar Undangan"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                        </svg>
+                        <span class="hidden lg:inline">Sebar</span>
                     </a>
                 @endif
 
-                <!-- Save Button -->
-                <button wire:click="save" wire:loading.attr="disabled" class="px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-all flex items-center gap-2 border border-slate-200 dark:border-slate-600 sm:border-transparent">
-                    <span wire:loading.remove wire:target="save">💾</span>
-                    <span wire:loading wire:target="save">
-                        <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/></svg>
-                    </span>
-                    <span class="hidden sm:inline font-medium">Simpan</span>
+                {{-- Save Button --}}
+                <button
+                    type="button"
+                    wire:click="save"
+                    wire:loading.attr="disabled"
+                    class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-700 transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                >
+                    <svg wire:loading.remove wire:target="save" class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+                    </svg>
+                    <svg wire:loading wire:target="save" class="animate-spin w-4 h-4 text-rose-500" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/>
+                    </svg>
+                    <span class="hidden sm:inline">Simpan</span>
                 </button>
 
-                <!-- Publish Button -->
-                <button wire:click="publish" wire:loading.attr="disabled" class="px-4 py-2 text-sm bg-gradient-to-r from-rose-500 to-amber-500 text-white font-semibold rounded-lg hover:shadow-lg hover:shadow-rose-500/30 transition-all flex items-center gap-2">
-                    <span wire:loading.remove wire:target="publish">🚀</span>
-                    <span wire:loading wire:target="publish" class="animate-spin">⌛</span>
-                    <span class="hidden sm:inline">Publish</span>
+                {{-- Publish Button --}}
+                <button
+                    type="button"
+                    wire:click="publish"
+                    wire:loading.attr="disabled"
+                    class="px-4 py-2 text-xs sm:text-sm bg-gradient-to-r from-rose-500 to-amber-500 text-white font-semibold rounded-xl hover:brightness-105 shadow-sm shadow-rose-500/20 transition-all inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                >
+                    <svg wire:loading.remove wire:target="publish" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    <svg wire:loading wire:target="publish" class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                    </svg>
+                    <span>Publish</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <div class="max-w-12xl mx-auto px-4 py-4 md:py-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    {{-- Stepper Navigation + Progress Bar --}}
+    <div class="mb-6">
+        <div
+            id="builder-tab-stepper"
+            x-data="{
+                scrollLeft: 0,
+                maxScroll: 0,
+                init() {
+                    this.updateScroll();
+                    window.addEventListener('resize', () => this.updateScroll());
+                },
+                updateScroll() {
+                    const el = this.$refs.tabContainer;
+                    if (el) {
+                        this.scrollLeft = el.scrollLeft;
+                        this.maxScroll = el.scrollWidth - el.clientWidth;
+                    }
+                },
+                scroll(direction) {
+                    const el = this.$refs.tabContainer;
+                    const amount = el.clientWidth / 2;
+                    el.scrollBy({ left: direction * amount, behavior: 'smooth' });
+                }
+            }"
+            class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex items-center p-1.5 gap-1"
+        >
+            {{-- Left Arrow --}}
+            <button
+                x-show="scrollLeft > 0"
+                x-transition
+                @click="scroll(-1)"
+                type="button"
+                aria-label="Geser tab ke kiri"
+                class="shrink-0 w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-rose-500 transition-colors cursor-pointer"
+            >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </button>
 
-            <!-- Form Panel -->
-            <div class="lg:col-span-12">
-                
-                <!-- TAB NAVIGATION FIX -->
-                <div 
-                    x-data="{
-                        scrollLeft: 0,
-                        maxScroll: 0,
-                        init() {
-                            this.updateScroll();
-                            window.addEventListener('resize', () => this.updateScroll());
-                        },
-                        updateScroll() {
-                            const el = this.$refs.tabContainer;
-                            if (el) {
-                                this.scrollLeft = el.scrollLeft;
-                                this.maxScroll = el.scrollWidth - el.clientWidth;
-                            }
-                        },
-                        scroll(direction) {
-                            const el = this.$refs.tabContainer;
-                            const amount = el.clientWidth / 2;
-                            el.scrollBy({ left: direction * amount, behavior: 'smooth' });
-                        }
-                    }"
-                    class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 mb-6 flex items-center p-1 gap-1"
-                >
-                    <!-- Left Arrow -->
-                    <button 
-                        x-show="scrollLeft > 0" 
-                        x-transition
-                        @click="scroll(-1)" 
+            {{-- Scroll Container --}}
+            <div
+                x-ref="tabContainer"
+                @scroll.debounce.10ms="updateScroll()"
+                class="flex-1 overflow-x-auto scrollbar-hide snap-x scroll-smooth flex items-center gap-1.5 px-1"
+            >
+                @foreach($tabs as $key => $tabInfo)
+                    @php $stepNum = $loop->iteration; @endphp
+                    <button
+                        wire:click="setTab('{{ $key }}')"
                         type="button"
-                        class="shrink-0 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 hover:text-rose-500 transition-colors"
+                        @class([
+                            'snap-start shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 whitespace-nowrap outline-none cursor-pointer',
+                            'lg:flex-1 lg:justify-center',
+                            'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' => $tab === $key,
+                            'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100' => $tab !== $key,
+                        ])
                     >
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        <span @class([
+                            'w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0',
+                            'bg-white/20 text-white dark:bg-slate-900/15 dark:text-slate-900' => $tab === $key,
+                            'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400' => $tab !== $key,
+                        ])>{{ $stepNum }}</span>
+                        <span>{{ $tabInfo['label'] }}</span>
                     </button>
+                @endforeach
+            </div>
 
-                    <!-- Scroll Container -->
-                    <div 
-                        x-ref="tabContainer" 
-                        @scroll.debounce.10ms="updateScroll()"
-                        class="flex-1 overflow-x-auto scrollbar-hide snap-x scroll-smooth flex items-center gap-2 px-1"
-                    >
-                        @foreach($tabs as $key => $tabInfo)
-                            <button 
-                                wire:click="setTab('{{ $key }}')"
-                                type="button"
-                                @class([
-                                    'snap-start shrink-0 px-4 py-3 rounded-lg text-sm font-medium transition-all flex items-center gap-2 whitespace-nowrap outline-none focus:ring-2 focus:ring-rose-500/20',
-                                    'lg:flex-1 lg:justify-center',
-                                    'bg-rose-50 text-rose-600 dark:bg-rose-900/20 dark:text-rose-400 ring-1 ring-rose-200 dark:ring-rose-800' => $tab === $key,
-                                    'text-slate-500 hover:bg-slate-50 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-700/50 dark:hover:text-slate-200' => $tab !== $key,
-                                ])
-                            >
-                                <span class="text-lg leading-none">{{ $tabInfo['icon'] }}</span>
-                                <span>{{ $tabInfo['label'] }}</span>
-                            </button>
-                        @endforeach
-                    </div>
+            {{-- Right Arrow --}}
+            <button
+                x-show="maxScroll > 0 && scrollLeft < maxScroll - 5"
+                x-transition
+                @click="scroll(1)"
+                type="button"
+                aria-label="Geser tab ke kanan"
+                class="shrink-0 w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-rose-500 transition-colors cursor-pointer"
+            >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </div>
 
-                    <!-- Right Arrow -->
-                    <button 
-                        x-show="maxScroll > 0 && scrollLeft < maxScroll - 5" 
-                        x-transition
-                        @click="scroll(1)" 
-                        type="button"
-                        class="shrink-0 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 hover:text-rose-500 transition-colors"
-                    >
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                    </button>
+        {{-- Step Progress Hairline --}}
+        <div id="builder-step-progress" class="mt-2.5 px-1 flex items-center justify-between gap-4">
+            <div class="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div
+                    class="h-full rounded-full bg-gradient-to-r from-rose-500 to-amber-500 transition-all duration-300"
+                    style="width: {{ $progressPercent }}%;"
+                ></div>
+            </div>
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0">
+                Langkah {{ $currentStepNumber }} dari {{ $totalSteps }}
+            </span>
+        </div>
+    </div>
+
+    {{-- Tab Form Container --}}
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-7">
+        {{-- TAB: COVER --}}
+        @if($tab === 'cover')
+            <div class="space-y-6">
+                <div class="border-b border-slate-200 dark:border-slate-800 pb-4 mb-6">
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        🎨 Data Cover
+                    </h2>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Atur judul, tautan unik, dan foto sampul undangan Anda.</p>
                 </div>
 
-                <!-- Tab Content -->
-                <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-4 md:p-6">
-                    
-                    {{-- TAB: COVER --}}
-                    @if($tab === 'cover')
-                        <div class="space-y-6">
-                            <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-6">
-                                <h2 class="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                                    🎨 Data Cover
-                                </h2>
-                                <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Atur tampilan cover undangan</p>
-                            </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Judul Undangan *</label>
+                    <input wire:model.blur="title" type="text" class="w-full px-4 py-3 border-2 border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all" placeholder="{{ $coverPlaceholders['title'] }}">
+                    @error('title') <span class="text-rose-500 text-sm mt-1">{{ $message }}</span> @enderror
+                </div>
 
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Judul Undangan *</label>
-                                <input wire:model.blur="title" type="text" class="w-full px-4 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all" placeholder="Pernikahan Andi & Rina">
-                                @error('title') <span class="text-rose-500 text-sm mt-1">{{ $message }}</span> @enderror
-                            </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">URL / Slug Undangan *</label>
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-3 rounded-xl border border-slate-200 dark:border-slate-700 hidden sm:inline-block">{{ url('/i') }}/</span>
+                        <input wire:model.blur="slug" type="text" class="flex-1 px-4 py-3 border-2 border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all" placeholder="{{ $coverPlaceholders['slug'] }}">
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">Link undangan: {{ url('/i') }}/<span class="font-medium text-slate-700 dark:text-slate-300">{{ $slug }}</span></p>
+                    @error('slug') <span class="text-rose-500 text-sm mt-1">{{ $message }}</span> @enderror
+                </div>
 
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">URL / Slug Undangan *</label>
-                                <div class="flex items-center gap-2">
-                                    <span class="text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-3 rounded-xl border border-slate-200 dark:border-slate-700 hidden sm:inline-block">{{ url('/i') }}/</span>
-                                    <input wire:model.blur="slug" type="text" class="flex-1 px-4 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all" placeholder="pernikahan-andi-rina">
-                                </div>
-                                <p class="text-xs text-slate-500 mt-1">Link undangan: {{ url('/i') }}/<span class="font-medium text-slate-700 dark:text-slate-300">{{ $slug }}</span></p>
-                                @error('slug') <span class="text-rose-500 text-sm mt-1">{{ $message }}</span> @enderror
-                            </div>
-
-                            <div class="grid md:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Teks Kecil Atas</label>
-                                    <input wire:model.blur="cover_subtitle" type="text" class="w-full px-4 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all" placeholder="The Wedding of">
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Teks Judul Cover</label>
-                                    <input wire:model.blur="cover_title" type="text" class="w-full px-4 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all" placeholder="Andi & Rina">
-                                </div>
-                            </div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Teks Kecil Atas</label>
+                        <input wire:model.blur="cover_subtitle" type="text" class="w-full px-4 py-3 border-2 border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all" placeholder="{{ $coverPlaceholders['subtitle'] }}">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Teks Judul Cover</label>
+                        <input wire:model.blur="cover_title" type="text" class="w-full px-4 py-3 border-2 border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all" placeholder="{{ $coverPlaceholders['cover_title'] }}">
+                    </div>
+                </div>
 
                             <div>
                                 <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Foto Cover</label>
@@ -1127,7 +1225,61 @@
                             </div>
                         </div>
                     @endif
-                </div>
+
+        {{-- Bottom Step Navigation Bar --}}
+        <div
+            id="builder-step-footer"
+            class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3"
+        >
+            <div>
+                @if($prevTabKey)
+                    <button
+                        type="button"
+                        wire:click="setTab('{{ $prevTabKey }}')"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                        <span>{{ $tabs[$prevTabKey]['label'] ?? 'Sebelumnya' }}</span>
+                    </button>
+                @endif
+            </div>
+
+            <div class="flex items-center gap-2.5 ml-auto">
+                <button
+                    type="button"
+                    wire:click="save"
+                    wire:loading.attr="disabled"
+                    class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer disabled:opacity-60"
+                >
+                    Simpan Draft
+                </button>
+
+                @if($nextTabKey)
+                    <button
+                        type="button"
+                        wire:click="setTab('{{ $nextTabKey }}')"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition-opacity cursor-pointer"
+                    >
+                        <span>Lanjut: {{ $tabs[$nextTabKey]['label'] ?? 'Berikutnya' }}</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                @else
+                    <button
+                        type="button"
+                        wire:click="publish"
+                        wire:loading.attr="disabled"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-rose-500 to-amber-500 text-white hover:brightness-105 shadow-sm shadow-rose-500/20 transition-all cursor-pointer disabled:opacity-60"
+                    >
+                        <span>Publish Undangan</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </button>
+                @endif
             </div>
         </div>
     </div>

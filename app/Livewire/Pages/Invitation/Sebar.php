@@ -193,6 +193,27 @@ class Sebar extends Component
     }
 
     /**
+     * Get the complete personalized invitation message ready for clipboard copy (DM / Telegram / SMS).
+     */
+    public function getPersonalMessage(string $name): string
+    {
+        $template = $this->selectedTemplate;
+        if (! $template) {
+            return $this->getPersonalUrl($name);
+        }
+
+        $service = app(GuestImportService::class);
+        $invitationTitle = $service->getInvitationTitle($this->invitation);
+        $eventDetails = $service->formatEventDetails($this->invitation);
+
+        return str_replace(
+            ['{nama}', '{judul}', '{detail_acara}', '{link}'],
+            [$name, $invitationTitle, $eventDetails, $this->getPersonalUrl($name)],
+            $template->content
+        );
+    }
+
+    /**
      * Get preview of message for display.
      */
     public function getMessagePreview(): string
