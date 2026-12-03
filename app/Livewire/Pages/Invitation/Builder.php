@@ -212,6 +212,8 @@ class Builder extends Component
 
     public $celebrantPhotoUpload = null;
 
+    public $organizerLogoUpload = null;
+
     public $musicUpload = null;
 
     public string $guestInput = '';
@@ -747,6 +749,64 @@ class Builder extends Component
             Storage::disk('public')->delete($oldPhoto);
             Arr::set($this->event_data, 'celebrant.photo', null);
         }
+    }
+
+    public function updatedOrganizerLogoUpload(): void
+    {
+        $this->validate([
+            'organizerLogoUpload' => 'image|max:5120', // 5MB
+        ]);
+
+        if ($this->organizerLogoUpload) {
+            $oldLogo = Arr::get($this->event_data, 'organizer.logo');
+            if (! empty($oldLogo)) {
+                Storage::disk('public')->delete($oldLogo);
+            }
+
+            $imageService = app(ImageService::class);
+            $path = $imageService->storeAsWebp($this->organizerLogoUpload, 'invitations/organizers');
+            Arr::set($this->event_data, 'organizer.logo', $path);
+            $this->organizerLogoUpload = null;
+        }
+    }
+
+    public function removeOrganizerLogo(): void
+    {
+        $oldLogo = Arr::get($this->event_data, 'organizer.logo');
+        if (! empty($oldLogo)) {
+            Storage::disk('public')->delete($oldLogo);
+            Arr::set($this->event_data, 'organizer.logo', null);
+        }
+    }
+
+    public function addRundownItem(): void
+    {
+        $rundown = Arr::get($this->event_data, 'rundown', []);
+        if (! is_array($rundown)) {
+            $rundown = [];
+        }
+
+        if (count($rundown) >= 12) {
+            return;
+        }
+
+        $rundown[] = [
+            'time' => '',
+            'title' => '',
+        ];
+
+        Arr::set($this->event_data, 'rundown', array_values($rundown));
+    }
+
+    public function removeRundownItem(int $index): void
+    {
+        $rundown = Arr::get($this->event_data, 'rundown', []);
+        if (! is_array($rundown) || ! array_key_exists($index, $rundown)) {
+            return;
+        }
+
+        unset($rundown[$index]);
+        Arr::set($this->event_data, 'rundown', array_values($rundown));
     }
 
     public function resetQuoteDefaults(): void
