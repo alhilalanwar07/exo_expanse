@@ -127,6 +127,7 @@ enum InvitationType: string
             self::AQIQAH => 'Kabarkan kehadiran buah hati dan doa tasyakuran aqiqah dengan hangat.',
             self::KHITAN => 'Undang keluarga & kerabat merayakan walimatul khitan jagoan tercinta.',
             self::GRADUATION => 'Bagikan kebahagiaan kelulusan, sidang & syukuran wisuda bersama keluarga dan sahabat.',
+            self::HALAL_BIHALAL => 'Himpun keluarga besar, alumni, maupun rekan kantor dalam kehangatan Halal Bihalal & Bukber.',
             default => $this->description(),
         };
     }
@@ -164,6 +165,11 @@ enum InvitationType: string
                 'Jadwal prosesi wisuda, syukuran & dress code',
                 'Galeri toga, RSVP & ucapan selamat digital',
             ],
+            self::HALAL_BIHALAL => [
+                'Gaya adaptif Halal Bihalal Syawal & Bukber Ramadhan',
+                'Susunan acara (rundown), penceramah & info dress code',
+                'Kontak panitia WA, peta lokasi & RSVP jumlah hadir',
+            ],
             default => [],
         };
     }
@@ -187,6 +193,7 @@ enum InvitationType: string
             self::KHITAN => 'bg-indigo-100 text-indigo-700 border-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-300 dark:border-indigo-800',
             self::BIRTHDAY => 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800',
             self::GRADUATION => 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-800',
+            self::HALAL_BIHALAL => 'bg-teal-100 text-teal-800 border-teal-200 dark:bg-teal-900/30 dark:text-teal-300 dark:border-teal-800',
             default => 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
         };
     }
