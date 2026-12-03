@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Domain\Invitations\Definitions\AqiqahTypeDefinition;
 use App\Domain\Invitations\Definitions\BirthdayTypeDefinition;
+use App\Domain\Invitations\Definitions\CorporateTypeDefinition;
 use App\Domain\Invitations\Definitions\GraduationTypeDefinition;
 use App\Domain\Invitations\Definitions\HalalBihalalTypeDefinition;
 use App\Domain\Invitations\Definitions\KhitanTypeDefinition;
@@ -43,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
                 new BirthdayTypeDefinition,
                 new GraduationTypeDefinition,
                 new HalalBihalalTypeDefinition,
+                new CorporateTypeDefinition,
             ]);
         });
     }
