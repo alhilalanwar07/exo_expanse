@@ -1168,6 +1168,78 @@
                                         <button wire:click="addGiftAccount" type="button" class="text-rose-500 text-sm font-medium hover:text-rose-600">+ Tambah Rekening</button>
                                     </div>
                                 @endif
+
+                                @if($this->type === 'wedding')
+                                    <!-- Hashtag Pernikahan (Opsional) -->
+                                    <label id="builder-hashtag-toggle" class="flex items-center justify-between gap-3 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl cursor-pointer">
+                                        <div class="flex items-center gap-3">
+                                            <span class="text-2xl">🏷️</span>
+                                            <div>
+                                                <p class="font-medium text-slate-700 dark:text-slate-200">Hashtag Pernikahan</p>
+                                                <p class="text-xs text-slate-500 dark:text-slate-400">Pilih Ada atau Tiada untuk menampilkan hashtag khusus (aktif di tema percontohan 3D Silent Haven)</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2.5 shrink-0">
+                                            <span @class([
+                                                'px-2.5 py-0.5 rounded-full text-[11px] font-semibold',
+                                                'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' => $this->hashtag_enabled,
+                                                'bg-slate-200 text-slate-600 dark:bg-slate-600 dark:text-slate-300' => ! $this->hashtag_enabled,
+                                            ])>
+                                                {{ $this->hashtag_enabled ? 'Ada' : 'Tiada' }}
+                                            </span>
+                                            <input type="checkbox" wire:model.live="hashtag_enabled" class="w-5 h-5 rounded text-rose-500 focus:ring-rose-500">
+                                        </div>
+                                    </label>
+
+                                    @if($this->hashtag_enabled)
+                                        <div class="ml-0 sm:ml-12 border border-slate-200 dark:border-slate-700 p-4 rounded-xl bg-white dark:bg-slate-800/60 space-y-2.5">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <label for="builder-hashtag-input" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Teks Hashtag</label>
+                                                <button wire:click="resetHashtagDefault" type="button" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+                                                    Reset Default
+                                                </button>
+                                            </div>
+                                            <input id="builder-hashtag-input" wire:model.blur="hashtag" type="text" maxlength="80" class="w-full px-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-sm focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500" placeholder="#AndiRina">
+                                            <p class="text-xs text-slate-500 dark:text-slate-400">Default otomatis diambil dari nama panggilan mempelai dan bebas Anda ubah (contoh: <span class="font-mono">#AndiRina2026</span>).</p>
+                                            @error('hashtag') <span class="text-rose-500 text-xs block">{{ $message }}</span> @enderror
+                                        </div>
+                                    @endif
+
+                                    <!-- Turut Mengundang (Opsional) -->
+                                    <label id="builder-turut-mengundang-toggle" class="flex items-center justify-between gap-3 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl cursor-pointer">
+                                        <div class="flex items-center gap-3">
+                                            <span class="text-2xl">🤝</span>
+                                            <div>
+                                                <p class="font-medium text-slate-700 dark:text-slate-200">Bagian Turut Mengundang</p>
+                                                <p class="text-xs text-slate-500 dark:text-slate-400">Pilih Ada atau Tiada untuk menampilkan daftar keluarga/pihak turut mengundang (aktif di tema percontohan 3D Silent Haven)</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2.5 shrink-0">
+                                            <span @class([
+                                                'px-2.5 py-0.5 rounded-full text-[11px] font-semibold',
+                                                'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' => $this->turut_mengundang_enabled,
+                                                'bg-slate-200 text-slate-600 dark:bg-slate-600 dark:text-slate-300' => ! $this->turut_mengundang_enabled,
+                                            ])>
+                                                {{ $this->turut_mengundang_enabled ? 'Ada' : 'Tiada' }}
+                                            </span>
+                                            <input type="checkbox" wire:model.live="turut_mengundang_enabled" class="w-5 h-5 rounded text-rose-500 focus:ring-rose-500">
+                                        </div>
+                                    </label>
+
+                                    @if($this->turut_mengundang_enabled)
+                                        <div class="ml-0 sm:ml-12 border border-slate-200 dark:border-slate-700 p-4 rounded-xl bg-white dark:bg-slate-800/60 space-y-2.5">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <label for="builder-turut-mengundang-input" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Daftar Turut Mengundang</label>
+                                                <button wire:click="resetTurutMengundangDefault" type="button" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+                                                    Reset Default
+                                                </button>
+                                            </div>
+                                            <textarea id="builder-turut-mengundang-input" wire:model.blur="turut_mengundang" rows="5" class="w-full px-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-sm resize-y focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500" placeholder="Keluarga Besar Mempelai Pria&#10;Bpk. Budiman &amp; Ibu Siti&#10;&#10;Keluarga Besar Mempelai Wanita&#10;Bpk. Ahmad &amp; Ibu Dewi"></textarea>
+                                            <p class="text-xs text-slate-500 dark:text-slate-400">Default otomatis diambil dari data orang tua mempelai. Gunakan baris baru untuk memisahkan setiap nama atau keluarga besar.</p>
+                                            @error('turut_mengundang') <span class="text-rose-500 text-xs block">{{ $message }}</span> @enderror
+                                        </div>
+                                    @endif
+                                @endif
                             </div>
 
                             <!-- Bagian Kutipan / Ayat -->
