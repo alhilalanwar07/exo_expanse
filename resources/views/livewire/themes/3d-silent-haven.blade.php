@@ -1571,7 +1571,12 @@
     $coverPhotoUrl = $invitation->cover_image
         ? img_url($invitation->cover_image)
         : ($isDemoMode ? asset($assetBase . 'img/IMG_9903-1.jpg') : null);
-    $hashtag = $styles['hashtag'] ?? $invitation->hashtag ?? ('#' . preg_replace('/\s+/', '', $firstNick . $secondNick));
+    $showHashtag = array_key_exists('hashtag_enabled', $styles) ? (bool) $styles['hashtag_enabled'] : true;
+    $defaultHashtag = '#' . (preg_replace('/[^A-Za-z0-9]/', '', $firstNick . $secondNick) ?: 'WeddingDay');
+    $rawHashtag = trim((string) ($styles['hashtag'] ?? $invitation->hashtag ?? ''));
+    $hashtag = $rawHashtag !== '' ? (str_starts_with($rawHashtag, '#') ? $rawHashtag : '#' . $rawHashtag) : $defaultHashtag;
+    $showTurutMengundang = array_key_exists('turut_mengundang_enabled', $styles) ? (bool) $styles['turut_mengundang_enabled'] : true;
+    $turutMengundangText = trim((string) ($styles['turut_mengundang'] ?? ''));
 
     // Dates, countdown & calendar
     $mainDateObj = $invitation->event_date;
@@ -1926,10 +1931,12 @@
                             data-settings='{"_animation":"zoomIn"}' data-widget_type="heading.default">
                             <h1 class="elementor-heading-title elementor-size-default">{{ $displayDate }}</h1>
                         </div>
-                        <div class="elementor-element elementor-element-3682fdda animated-slow elementor-invisible elementor-widget elementor-widget-heading"
-                            data-settings='{"_animation":"zoomIn"}' data-widget_type="heading.default">
-                            <h1 class="elementor-heading-title elementor-size-default">{{ $hashtag }}</h1>
-                        </div>
+                        @if($showHashtag && $hashtag !== '')
+                            <div class="elementor-element elementor-element-3682fdda animated-slow elementor-invisible elementor-widget elementor-widget-heading"
+                                data-settings='{"_animation":"zoomIn"}' data-widget_type="heading.default">
+                                <h1 class="elementor-heading-title elementor-size-default">{{ $hashtag }}</h1>
+                            </div>
+                        @endif
                         <div class="elementor-element elementor-element-1c18e215 elementor-align-center elementor-mobile-align-center animated-slow elementor-invisible elementor-widget elementor-widget-button"
                             data-settings='{"_animation_mobile":"fadeInDown","_animation":"zoomIn"}'
                             data-widget_type="button.default">
@@ -2792,37 +2799,44 @@
                     </div>
                 @endif
 
-                <!-- 12. Turut Mengundang Section (45bee847 -> 1327ef11) -->
-                <div class="has_eae_slider elementor-element elementor-element-45bee847 e-con-full e-flex e-con e-child"
-                    data-e-type="container" data-element_type="container" data-id="45bee847">
-                    <div class="has_eae_slider elementor-element elementor-element-1327ef11 e-con-full e-flex e-con e-child"
-                        data-e-type="container" data-element_type="container" data-id="1327ef11">
-                        <div class="elementor-element elementor-element-45b76c85 elementor-invisible elementor-widget elementor-widget-heading"
-                            data-settings='{"_animation":"zoomIn","_animation_delay":200}'
-                            data-widget_type="heading.default">
-                            <p class="elementor-heading-title elementor-size-default">Turut Mengundang</p>
-                        </div>
-                        <div class="elementor-element elementor-element-6105e3e7 elementor-invisible elementor-widget elementor-widget-heading"
-                            data-settings='{"_animation":"fadeInUp","_animation_delay":300}'
-                            data-widget_type="heading.default">
-                            <p class="elementor-heading-title elementor-size-default">Dengan segala hormat, kami sekeluarga
-                                turut mengundang Bapak/Ibu/Saudara(i) untuk berkenan hadir dan memberikan doa restu pada
-                                acara tersebut:</p>
-                        </div>
-                        <div class="elementor-element elementor-element-561d488e elementor-widget elementor-widget-text-editor"
-                            data-widget_type="text-editor.default"
-                            style="text-align: center; font-family: 'Caudex', serif; font-size: 14px; line-height: 1.8; color: #1F1813;">
-                            @if(!empty($styles['turut_mengundang']))
-                                {!! nl2br(e($styles['turut_mengundang'])) !!}
-                            @else
-                                <strong>Keluarga Besar Mempelai Wanita</strong><br />
-                                {{ $brideParents }}<br /><br />
-                                <strong>Keluarga Besar Mempelai Pria</strong><br />
-                                {{ $groomParents }}
-                            @endif
+                @if($showTurutMengundang)
+                    <!-- 12. Turut Mengundang Section (45bee847 -> 1327ef11) -->
+                    <div class="has_eae_slider elementor-element elementor-element-45bee847 e-con-full e-flex e-con e-child"
+                        data-e-type="container" data-element_type="container" data-id="45bee847">
+                        <div class="has_eae_slider elementor-element elementor-element-1327ef11 e-con-full e-flex e-con e-child"
+                            data-e-type="container" data-element_type="container" data-id="1327ef11">
+                            <div class="elementor-element elementor-element-45b76c85 elementor-invisible elementor-widget elementor-widget-heading"
+                                data-settings='{"_animation":"zoomIn","_animation_delay":200}'
+                                data-widget_type="heading.default">
+                                <p class="elementor-heading-title elementor-size-default">Turut Mengundang</p>
+                            </div>
+                            <div class="elementor-element elementor-element-6105e3e7 elementor-invisible elementor-widget elementor-widget-heading"
+                                data-settings='{"_animation":"fadeInUp","_animation_delay":300}'
+                                data-widget_type="heading.default">
+                                <p class="elementor-heading-title elementor-size-default">Dengan segala hormat, kami sekeluarga
+                                    turut mengundang Bapak/Ibu/Saudara(i) untuk berkenan hadir dan memberikan doa restu pada
+                                    acara tersebut:</p>
+                            </div>
+                            <div class="elementor-element elementor-element-561d488e elementor-widget elementor-widget-text-editor"
+                                data-widget_type="text-editor.default"
+                                style="text-align: center; font-family: 'Caudex', serif; font-size: 14px; line-height: 1.8; color: #1F1813;">
+                                @if($turutMengundangText !== '')
+                                    {!! nl2br(e($turutMengundangText)) !!}
+                                @elseif($nameOrder === 'bride_first')
+                                    <strong>Keluarga Besar Mempelai Wanita</strong><br />
+                                    {{ $brideParents }}<br /><br />
+                                    <strong>Keluarga Besar Mempelai Pria</strong><br />
+                                    {{ $groomParents }}
+                                @else
+                                    <strong>Keluarga Besar Mempelai Pria</strong><br />
+                                    {{ $groomParents }}<br /><br />
+                                    <strong>Keluarga Besar Mempelai Wanita</strong><br />
+                                    {{ $brideParents }}
+                                @endif
+                            </div>
                         </div>
                     </div>
-                </div>
+                @endif
 
                 <!-- 13. Closing Section (6e39e63b) -->
                 <div class="has_eae_slider elementor-element elementor-element-6e39e63b e-con-full e-flex e-con e-child"

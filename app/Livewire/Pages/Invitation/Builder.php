@@ -3,6 +3,7 @@
 namespace App\Livewire\Pages\Invitation;
 
 use App\Domain\Invitations\Contracts\InvitationTypeDefinition;
+use App\Domain\Invitations\Definitions\WeddingTypeDefinition;
 use App\Domain\Invitations\InvitationTypeRegistry;
 use App\Enums\InvitationType;
 use App\Models\BackgroundMusic;
@@ -169,6 +170,49 @@ class Builder extends Component
     {
         $this->rsvp_enabled = $value;
         $this->wishes_enabled = $value;
+    }
+
+    // Optional Wedding Sections: Hashtag & Turut Mengundang
+    public bool $hashtag_enabled = true;
+
+    public string $hashtag = '#AndiRina';
+
+    public bool $turut_mengundang_enabled = true;
+
+    public string $turut_mengundang = '';
+
+    public function updatedHashtagEnabled(bool $value): void
+    {
+        if ($value && trim($this->hashtag) === '') {
+            $this->resetHashtagDefault();
+        }
+    }
+
+    public function resetHashtagDefault(): void
+    {
+        $this->hashtag = WeddingTypeDefinition::defaultHashtag(
+            $this->groom_nickname,
+            $this->bride_nickname,
+            $this->name_order
+        );
+    }
+
+    public function updatedTurutMengundangEnabled(bool $value): void
+    {
+        if ($value && trim($this->turut_mengundang) === '') {
+            $this->resetTurutMengundangDefault();
+        }
+    }
+
+    public function resetTurutMengundangDefault(): void
+    {
+        $this->turut_mengundang = WeddingTypeDefinition::defaultTurutMengundang(
+            $this->groom_father,
+            $this->groom_mother,
+            $this->bride_father,
+            $this->bride_mother,
+            $this->name_order
+        );
     }
 
     // JSON Settings (New Flexible Config)
@@ -437,6 +481,10 @@ class Builder extends Component
             'gift_enabled' => $this->gift_enabled,
             'bank_accounts' => $this->bank_accounts,
             'countdown_enabled' => $this->countdown_enabled,
+            'hashtag_enabled' => $this->hashtag_enabled,
+            'hashtag' => $this->hashtag,
+            'turut_mengundang_enabled' => $this->turut_mengundang_enabled,
+            'turut_mengundang' => $this->turut_mengundang,
             'rsvp_enabled' => $this->rsvp_enabled,
             'wishes_enabled' => $this->wishes_enabled,
             'gallery_enabled' => $this->gallery_enabled,

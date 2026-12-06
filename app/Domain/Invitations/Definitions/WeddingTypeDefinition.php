@@ -39,6 +39,10 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
             'akad_date' => $defaultDate,
             'resepsi_date' => $defaultDate,
             'welcome_message' => 'Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami.',
+            'hashtag_enabled' => true,
+            'hashtag' => self::defaultHashtag('Andi', 'Rina', 'groom_first'),
+            'turut_mengundang_enabled' => true,
+            'turut_mengundang' => self::defaultTurutMengundang('Bpk. Budiman', 'Ibu Siti', 'Bpk. Ahmad', 'Ibu Dewi', 'groom_first'),
             'settings' => [
                 'primary_color' => '#d97706',
                 'font_heading' => 'Great Vibes',
@@ -57,12 +61,72 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
         ];
     }
 
+    public static function defaultHashtag(?string $groomNickname, ?string $brideNickname, string $nameOrder = 'groom_first'): string
+    {
+        $groom = trim((string) $groomNickname);
+        $bride = trim((string) $brideNickname);
+
+        $first = $nameOrder === 'bride_first' ? ($bride !== '' ? $bride : 'Mempelai') : ($groom !== '' ? $groom : 'Mempelai');
+        $second = $nameOrder === 'bride_first' ? ($groom !== '' ? $groom : 'Pasangan') : ($bride !== '' ? $bride : 'Pasangan');
+
+        $slug = preg_replace('/[^A-Za-z0-9]/', '', $first.$second) ?: 'WeddingDay';
+
+        return '#'.$slug;
+    }
+
+    public static function normalizeHashtag(?string $value, string $fallback): string
+    {
+        $trimmed = trim((string) $value);
+        if ($trimmed === '') {
+            return $fallback;
+        }
+
+        return str_starts_with($trimmed, '#') ? $trimmed : '#'.$trimmed;
+    }
+
+    public static function defaultTurutMengundang(
+        ?string $groomFather,
+        ?string $groomMother,
+        ?string $brideFather,
+        ?string $brideMother,
+        string $nameOrder = 'groom_first'
+    ): string {
+        $groomParents = self::formatParentNames($groomFather, $groomMother, 'Bpk. Budiman & Ibu Siti');
+        $brideParents = self::formatParentNames($brideFather, $brideMother, 'Bpk. Ahmad & Ibu Dewi');
+
+        $groomBlock = "Keluarga Besar Mempelai Pria\n".$groomParents;
+        $brideBlock = "Keluarga Besar Mempelai Wanita\n".$brideParents;
+
+        return $nameOrder === 'bride_first'
+            ? $brideBlock."\n\n".$groomBlock
+            : $groomBlock."\n\n".$brideBlock;
+    }
+
+    protected static function formatParentNames(?string $father, ?string $mother, string $fallback): string
+    {
+        $f = trim((string) $father);
+        $m = trim((string) $mother);
+
+        if ($f === '' && $m === '') {
+            return $fallback;
+        }
+
+        $fFormatted = $f !== '' ? (preg_match('/^(bpk|bapak|h\.|hj\.|prof\.|dr\.)/i', $f) ? $f : 'Bpk. '.$f) : '';
+        $mFormatted = $m !== '' ? (preg_match('/^(ibu|ny\.|hj\.|prof\.|dr\.)/i', $m) ? $m : 'Ibu '.$m) : '';
+
+        return collect([$fFormatted, $mFormatted])->filter()->implode(' & ');
+    }
+
     public function validationRules(?int $invitationId = null): array
     {
         return [
             'title' => 'required|string|max:255',
             'slug' => 'required|string|max:255|unique:invitations,slug'.($invitationId ? ','.$invitationId : ''),
             'timezone' => 'required|in:WIB,WITA,WIT',
+            'hashtag_enabled' => 'boolean',
+            'hashtag' => 'nullable|string|max:80',
+            'turut_mengundang_enabled' => 'boolean',
+            'turut_mengundang' => 'nullable|string|max:2000',
         ];
     }
 
@@ -72,13 +136,34 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
             'title' => 'Judul undangan',
             'slug' => 'URL / Slug',
             'timezone' => 'Zona waktu',
+            'hashtag' => 'Hashtag pernikahan',
+            'turut_mengundang' => 'Daftar turut mengundang',
         ];
     }
 
     public function hydrateBuilderState(Invitation $invitation): array
     {
+        $styles = is_array($invitation->custom_styles) ? $invitation->custom_styles : [];
+        $nameOrder = (string) ($styles['name_order'] ?? 'groom_first');
+
+        $defaultHashtag = self::defaultHashtag($invitation->groom_nickname, $invitation->bride_nickname, $nameOrder);
+        $storedHashtag = trim((string) ($styles['hashtag'] ?? ''));
+
+        $defaultTurutMengundang = self::defaultTurutMengundang(
+            $invitation->groom_father,
+            $invitation->groom_mother,
+            $invitation->bride_father,
+            $invitation->bride_mother,
+            $nameOrder
+        );
+        $storedTurutMengundang = trim((string) ($styles['turut_mengundang'] ?? ''));
+
         return [
             'event_data' => is_array($invitation->event_data) ? $invitation->event_data : [],
+            'hashtag_enabled' => array_key_exists('hashtag_enabled', $styles) ? (bool) $styles['hashtag_enabled'] : true,
+            'hashtag' => $storedHashtag !== '' ? $storedHashtag : $defaultHashtag,
+            'turut_mengundang_enabled' => array_key_exists('turut_mengundang_enabled', $styles) ? (bool) $styles['turut_mengundang_enabled'] : true,
+            'turut_mengundang' => $storedTurutMengundang !== '' ? $storedTurutMengundang : $defaultTurutMengundang,
         ];
     }
 
@@ -90,6 +175,26 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
         $resepsiDate = $state['resepsi_date'] ?? '';
         $resepsiTime = $state['resepsi_time'] ?? '';
         $timezone = in_array($state['timezone'] ?? 'WIB', ['WIB', 'WITA', 'WIT'], true) ? $state['timezone'] : 'WIB';
+        $nameOrder = (string) ($state['name_order'] ?? 'groom_first');
+
+        $hashtagEnabled = (bool) ($state['hashtag_enabled'] ?? true);
+        $defaultHashtag = self::defaultHashtag($state['groom_nickname'] ?? null, $state['bride_nickname'] ?? null, $nameOrder);
+        $hashtagValue = $hashtagEnabled
+            ? self::normalizeHashtag($state['hashtag'] ?? '', $defaultHashtag)
+            : trim((string) ($state['hashtag'] ?? ''));
+
+        $turutMengundangEnabled = (bool) ($state['turut_mengundang_enabled'] ?? true);
+        $defaultTurutMengundang = self::defaultTurutMengundang(
+            $state['groom_father'] ?? null,
+            $state['groom_mother'] ?? null,
+            $state['bride_father'] ?? null,
+            $state['bride_mother'] ?? null,
+            $nameOrder
+        );
+        $turutMengundangTrimmed = trim((string) ($state['turut_mengundang'] ?? ''));
+        $turutMengundangValue = $turutMengundangEnabled
+            ? ($turutMengundangTrimmed !== '' ? $turutMengundangTrimmed : $defaultTurutMengundang)
+            : $turutMengundangTrimmed;
 
         return [
             'invitation_type' => InvitationType::WEDDING->value,
@@ -148,7 +253,7 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
                 'primary' => $state['settings']['primary_color'] ?? '#d97706',
             ],
             'custom_styles' => array_merge($existing?->custom_styles ?? [], [
-                'name_order' => $state['name_order'] ?? 'groom_first',
+                'name_order' => $nameOrder,
                 'groom_child_order' => trim((string) ($state['groom_child_order'] ?? '')) !== '' ? trim((string) $state['groom_child_order']) : 'Putra Pertama Dari',
                 'bride_child_order' => trim((string) ($state['bride_child_order'] ?? '')) !== '' ? trim((string) $state['bride_child_order']) : 'Putri Pertama Dari',
                 'event_type' => $eventType,
@@ -163,6 +268,10 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
                 'quran_ref' => $state['quran_ref'] ?? '',
                 'quote_image' => $state['quote_photo'] ?? null,
                 'countdown_enabled' => (bool) ($state['countdown_enabled'] ?? true),
+                'hashtag_enabled' => $hashtagEnabled,
+                'hashtag' => $hashtagValue,
+                'turut_mengundang_enabled' => $turutMengundangEnabled,
+                'turut_mengundang' => $turutMengundangValue,
             ]),
             'custom_fonts' => [
                 'heading' => $state['settings']['font_heading'] ?? null,
