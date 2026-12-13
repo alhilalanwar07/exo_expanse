@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Services\MobileAccessService;
 use Closure;
 use Illuminate\Http\Request;
@@ -29,6 +30,15 @@ class AuthenticateMobileSession
             return response()->json([
                 'message' => 'Unauthorized.',
             ], 401);
+        }
+
+        if (! $session->user->isActive()) {
+            $this->mobileAccessService->revokeSession($session);
+
+            return response()->json([
+                'message' => EnsureUserIsActive::INACTIVE_MESSAGE,
+                'account_inactive' => true,
+            ], 403);
         }
 
         $this->mobileAccessService->touchSession($session, $request->ip(), $request->userAgent());

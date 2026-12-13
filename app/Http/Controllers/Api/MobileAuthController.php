@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Models\User;
 use App\Services\MobileAccessService;
 use Illuminate\Auth\Events\Registered;
@@ -69,6 +70,13 @@ class MobileAuthController extends Controller
             return response()->json([
                 'message' => 'Email atau password yang Anda masukkan salah.',
             ], 422);
+        }
+
+        if (! $user->isActive()) {
+            return response()->json([
+                'message' => EnsureUserIsActive::INACTIVE_MESSAGE,
+                'account_inactive' => true,
+            ], 403);
         }
 
         if (! $user->hasVerifiedEmail()) {

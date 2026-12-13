@@ -50,6 +50,36 @@
     <!-- Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    <!-- Dark Mode Init (Shared with Dashboard & Admin via localStorage.theme) -->
+    <script>
+        (function () {
+            const applyTheme = () => {
+                const isDark = localStorage.theme === 'dark'
+                    || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.classList.toggle('dark', isDark);
+                return isDark;
+            };
+
+            window.__exoSyncTheme = applyTheme;
+            window.__exoToggleTheme = () => {
+                const nextDark = !document.documentElement.classList.contains('dark');
+                localStorage.theme = nextDark ? 'dark' : 'light';
+                document.documentElement.classList.toggle('dark', nextDark);
+                window.dispatchEvent(new CustomEvent('exo-theme-changed', { detail: { dark: nextDark } }));
+                return nextDark;
+            };
+
+            applyTheme();
+            document.addEventListener('livewire:navigated', applyTheme);
+            window.addEventListener('storage', (event) => {
+                if (event.key === 'theme') {
+                    const dark = applyTheme();
+                    window.dispatchEvent(new CustomEvent('exo-theme-changed', { detail: { dark } }));
+                }
+            });
+        })();
+    </script>
+
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-28Z85B43HF"></script>
     <script>
@@ -60,7 +90,7 @@
     gtag('config', 'G-28Z85B43HF');
     </script>
 </head>
-<body class="font-outfit antialiased">
+<body class="font-outfit antialiased bg-[#FAF8F5] dark:bg-[#0E0D10] text-stone-900 dark:text-stone-100 transition-colors duration-300">
     {{ $slot }}
 </body>
 </html>

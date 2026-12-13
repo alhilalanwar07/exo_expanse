@@ -9,9 +9,9 @@
     'availableEventTypes' => [],
 ])
 
-<div class="min-h-screen bg-[#FAF8F5] text-stone-900 grid lg:grid-cols-12 selection:bg-rose-500/20 selection:text-rose-900">
+<div class="min-h-screen bg-[#FAF8F5] dark:bg-[#0E0D10] text-stone-900 dark:text-stone-100 grid lg:grid-cols-12 selection:bg-rose-500/20 selection:text-rose-900 dark:selection:text-rose-200 transition-colors duration-300">
     {{-- Left Editorial Charcoal Showcase (Desktop) --}}
-    <aside class="hidden lg:flex lg:col-span-5 xl:col-span-5 relative overflow-hidden bg-[#121114] text-white flex-col justify-between p-10 xl:p-14">
+    <aside class="hidden lg:flex lg:col-span-5 xl:col-span-5 relative overflow-hidden bg-[#121114] dark:bg-[#121116] dark:border-r dark:border-white/10 text-white flex-col justify-between p-10 xl:p-14">
         {{-- Subtle Warm Ambient Lighting (Matches Welcome Hero) --}}
         <div
             aria-hidden="true"
@@ -103,35 +103,36 @@
     {{-- Right Clean Editorial Form Column --}}
     <main class="lg:col-span-7 xl:col-span-7 flex flex-col justify-between min-h-screen px-4 sm:px-8 py-6 sm:py-10">
         {{-- Top Utility Header --}}
-        <div class="w-full max-w-md mx-auto flex items-center justify-between gap-4">
+        <div class="w-full max-w-md mx-auto flex items-center justify-between gap-3">
             <div class="lg:hidden">
                 <x-logo variant="full" />
             </div>
             <a
                 href="{{ route('home') }}"
-                class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-stone-500 hover:text-stone-900 transition-colors lg:ml-0 ml-auto"
+                class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors lg:ml-0 ml-auto"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
                 <span>Kembali ke Beranda</span>
             </a>
+            <x-public.theme-toggle variant="adaptive" id="auth-theme-toggle" />
         </div>
 
         {{-- Main Form Card --}}
         <div class="w-full max-w-md mx-auto my-auto py-8">
             <div class="mb-7">
-                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-600 mb-2">
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-600 dark:text-rose-400 mb-2">
                     {{ $eyebrow }}
                 </p>
                 <h1
-                    class="text-3xl sm:text-4xl font-semibold text-stone-900 tracking-tight leading-tight"
+                    class="text-3xl sm:text-4xl font-semibold text-stone-900 dark:text-white tracking-tight leading-tight"
                     style="font-family: 'Playfair Display', Georgia, serif;"
                 >
                     {{ $heading }}
                 </h1>
                 @if($subtitle !== '')
-                    <p class="mt-2 text-sm sm:text-base text-stone-600 leading-relaxed">
+                    <p class="mt-2 text-sm sm:text-base text-stone-600 dark:text-stone-400 leading-relaxed">
                         {{ $subtitle }}
                     </p>
                 @endif
@@ -141,35 +142,35 @@
             @if($intendedTypeEnum)
                 <div
                     id="auth-intended-context"
-                    class="mb-6 rounded-2xl border border-amber-200/90 bg-amber-50/80 px-4 py-3.5 flex items-start gap-3"
+                    class="mb-6 rounded-2xl border border-amber-200/90 dark:border-amber-500/25 bg-amber-50/80 dark:bg-amber-500/10 px-4 py-3.5 flex items-start gap-3"
                 >
-                    <div class="w-10 h-10 rounded-xl bg-white border border-amber-200/80 flex items-center justify-center text-xl shrink-0 shadow-xs">
+                    <div class="w-10 h-10 rounded-xl bg-white dark:bg-[#1B1820] border border-amber-200/80 dark:border-amber-500/30 flex items-center justify-center text-xl shrink-0 shadow-xs">
                         <span aria-hidden="true">{{ $intendedTypeEnum->emoji() }}</span>
                     </div>
                     <div class="min-w-0">
-                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-800">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-800 dark:text-amber-300">
                             Pilihan Anda Tersimpan
                         </p>
-                        <p class="text-sm font-semibold text-stone-900 mt-0.5">
+                        <p class="text-sm font-semibold text-stone-900 dark:text-white mt-0.5">
                             Undangan {{ $intendedTypeEnum->label() }}
                             @if($intendedThemeName)
-                                <span class="font-normal text-stone-600">· Tema {{ $intendedThemeName }}</span>
+                                <span class="font-normal text-stone-600 dark:text-stone-300">· Tema {{ $intendedThemeName }}</span>
                             @endif
                         </p>
-                        <p class="text-xs text-stone-600 mt-0.5">
+                        <p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">
                             Anda akan langsung diarahkan ke Builder setelah selesai.
                         </p>
                     </div>
                 </div>
             @endif
 
-            <div class="rounded-3xl bg-white border border-stone-200/90 p-6 sm:p-8 shadow-xl shadow-stone-900/[0.04]">
+            <div class="rounded-3xl bg-white dark:bg-[#17151B] border border-stone-200/90 dark:border-white/10 p-6 sm:p-8 shadow-xl shadow-stone-900/[0.04] dark:shadow-black/40 transition-colors">
                 {{ $slot }}
             </div>
         </div>
 
         {{-- Mobile Footer Note --}}
-        <div class="w-full max-w-md mx-auto text-center lg:text-left text-xs text-stone-400">
+        <div class="w-full max-w-md mx-auto text-center lg:text-left text-xs text-stone-400 dark:text-stone-500">
             <span class="lg:hidden">&copy; {{ date('Y') }} ExoInvite · </span>
             <span>Keamanan akun dilindungi enkripsi standar modern.</span>
         </div>

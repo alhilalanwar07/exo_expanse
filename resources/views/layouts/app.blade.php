@@ -21,11 +21,16 @@
 
     <!-- Dark Mode Init -->
     <script>
-        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark')
-        } else {
-            document.documentElement.classList.remove('dark')
-        }
+        (function () {
+            const applyTheme = () => {
+                const isDark = localStorage.theme === 'dark'
+                    || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.classList.toggle('dark', isDark);
+                return isDark;
+            };
+            applyTheme();
+            document.addEventListener('livewire:navigated', applyTheme);
+        })();
     </script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-28Z85B43HF"></script>

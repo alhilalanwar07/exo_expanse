@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Models\MobileAccessCode;
 use App\Models\MobileDeviceSession;
 use App\Models\User;
@@ -58,6 +59,10 @@ class MobileAccessService
 
         if (! $code || ! $code->user) {
             throw new InvalidArgumentException('Kode akses tidak valid atau sudah kedaluwarsa.');
+        }
+
+        if (! $code->user->isActive()) {
+            throw new InvalidArgumentException(EnsureUserIsActive::INACTIVE_MESSAGE);
         }
 
         $code->forceFill([
@@ -124,6 +129,12 @@ class MobileAccessService
 
         if (! $session || ! $session->user || $session->refresh_expires_at->isPast()) {
             throw new InvalidArgumentException('Refresh token tidak valid atau sudah kedaluwarsa.');
+        }
+
+        if (! $session->user->isActive()) {
+            $this->revokeSession($session);
+
+            throw new InvalidArgumentException(EnsureUserIsActive::INACTIVE_MESSAGE);
         }
 
         $tokenBundle = $this->generateTokenBundle();

@@ -12,20 +12,40 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=outfit:300,400,500,600,700&family=playfair-display:500,600,700&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script>
+        (function () {
+            const applyTheme = () => {
+                const isDark = localStorage.theme === 'dark'
+                    || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.classList.toggle('dark', isDark);
+                return isDark;
+            };
+            window.__exoToggleTheme = () => {
+                const nextDark = !document.documentElement.classList.contains('dark');
+                localStorage.theme = nextDark ? 'dark' : 'light';
+                document.documentElement.classList.toggle('dark', nextDark);
+                return nextDark;
+            };
+            applyTheme();
+        })();
+    </script>
 </head>
-<body class="font-outfit antialiased bg-[#FAF8F5] text-stone-900">
+<body class="font-outfit antialiased bg-[#FAF8F5] dark:bg-[#0E0D10] text-stone-900 dark:text-stone-100 transition-colors duration-300">
     <div class="min-h-screen flex flex-col justify-between px-4 sm:px-6 py-8 sm:py-12">
         {{-- Top Bar --}}
         <header class="w-full max-w-xl mx-auto flex items-center justify-between gap-4">
             <x-logo variant="full" />
-            <a href="{{ route('home') }}" class="text-xs sm:text-sm font-medium text-stone-500 hover:text-stone-900 transition-colors">
-                ← Beranda
-            </a>
+            <div class="flex items-center gap-3">
+                <a href="{{ route('home') }}" class="text-xs sm:text-sm font-medium text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors">
+                    ← Beranda
+                </a>
+                <x-public.theme-toggle variant="adaptive" />
+            </div>
         </header>
 
         {{-- Main Card --}}
         <main class="w-full max-w-xl mx-auto my-auto py-8">
-            <div class="rounded-3xl bg-white border border-stone-200/90 shadow-xl shadow-stone-900/[0.04] overflow-hidden">
+            <div class="rounded-3xl bg-white dark:bg-[#17151B] border border-stone-200/90 dark:border-white/10 shadow-xl shadow-stone-900/[0.04] dark:shadow-black/40 overflow-hidden">
                 {{-- Editorial Charcoal Top Band --}}
                 <div class="relative bg-[#121114] text-white px-7 sm:px-9 py-8 text-center overflow-hidden">
                     <div
@@ -54,15 +74,15 @@
                 {{-- Body --}}
                 <div class="p-7 sm:p-9">
                     @php $displayEmail = $email ?? session('verification.email') ?? null; @endphp
-                    <p class="text-sm sm:text-base text-stone-600 leading-relaxed">
+                    <p class="text-sm sm:text-base text-stone-600 dark:text-stone-300 leading-relaxed">
                         Kami sudah mengirim tautan aktivasi ke
-                        <span class="font-semibold text-stone-900">{{ $displayEmail ?? 'email Anda' }}</span>.
+                        <span class="font-semibold text-stone-900 dark:text-white">{{ $displayEmail ?? 'email Anda' }}</span>.
                         Klik tautan tersebut agar akun Anda aktif dan siap digunakan untuk membuat undangan digital.
                     </p>
 
-                    <div class="mt-5 rounded-2xl bg-[#FAF8F5] border border-stone-200/80 p-4 sm:p-5">
-                        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">Tips Cepat</p>
-                        <ul class="mt-2.5 text-sm text-stone-600 space-y-1.5 list-disc list-inside">
+                    <div class="mt-5 rounded-2xl bg-[#FAF8F5] dark:bg-white/[0.04] border border-stone-200/80 dark:border-white/10 p-4 sm:p-5">
+                        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">Tips Cepat</p>
+                        <ul class="mt-2.5 text-sm text-stone-600 dark:text-stone-300 space-y-1.5 list-disc list-inside">
                             <li>Periksa folder kotak masuk utama lalu folder spam atau promosi.</li>
                             <li>Gunakan email yang sama saat login di web maupun aplikasi mobile.</li>
                             <li>Tautan aktivasi berlaku sementara demi keamanan akun Anda.</li>
@@ -70,8 +90,8 @@
                     </div>
 
                     @if(session('status') === 'verification-link-sent')
-                        <div role="status" class="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 flex items-center gap-2.5">
-                            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div role="status" class="mt-5 rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/50 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200 flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/>
                             </svg>
                             <span>Link aktivasi baru sudah kami kirim. Silakan cek email Anda kembali.</span>
@@ -94,7 +114,7 @@
                                 @csrf
                                 <button
                                     type="submit"
-                                    class="w-full py-3.5 px-4 rounded-xl border border-stone-200 text-sm font-semibold text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
+                                    class="w-full py-3.5 px-4 rounded-xl border border-stone-200 dark:border-white/15 text-sm font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
                                 >
                                     Keluar
                                 </button>
@@ -112,7 +132,7 @@
             </div>
         </main>
 
-        <footer class="w-full max-w-xl mx-auto text-center text-xs text-stone-400">
+        <footer class="w-full max-w-xl mx-auto text-center text-xs text-stone-400 dark:text-stone-500">
             &copy; {{ date('Y') }} ExoInvite · Undangan Digital Multi-Acara
         </footer>
     </div>

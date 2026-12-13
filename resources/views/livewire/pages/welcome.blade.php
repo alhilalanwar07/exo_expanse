@@ -1,7 +1,7 @@
 <div
     x-data="{ scrolled: false, mobileMenu: false }"
     x-init="window.addEventListener('scroll', () => scrolled = window.scrollY > 40)"
-    class="min-h-screen bg-[#FAF8F5] text-stone-900 selection:bg-rose-500/20 selection:text-rose-900"
+    class="min-h-screen bg-[#FAF8F5] dark:bg-[#0E0D10] text-stone-900 dark:text-stone-100 selection:bg-rose-500/20 selection:text-rose-900 dark:selection:text-rose-200 transition-colors duration-300"
 >
     {{-- Sticky Editorial Navigation --}}
     <header
@@ -24,6 +24,7 @@
 
             {{-- Desktop Auth Actions --}}
             <div class="hidden md:flex items-center gap-3 shrink-0">
+                <x-public.theme-toggle variant="dark-nav" id="welcome-theme-toggle" />
                 @auth
                     <a
                         href="{{ route('dashboard') }}"
@@ -57,18 +58,21 @@
                 @endauth
             </div>
 
-            {{-- Mobile Hamburger --}}
-            <button
-                type="button"
-                @click="mobileMenu = !mobileMenu"
-                aria-label="Buka menu navigasi"
-                class="md:hidden p-2 rounded-xl text-white/85 hover:text-white hover:bg-white/10 transition-colors"
-            >
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path x-show="!mobileMenu" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                    <path x-show="mobileMenu" x-cloak stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                </svg>
-            </button>
+            {{-- Mobile Theme Toggle & Hamburger --}}
+            <div class="md:hidden flex items-center gap-2">
+                <x-public.theme-toggle variant="dark-nav" id="welcome-theme-toggle-mobile" />
+                <button
+                    type="button"
+                    @click="mobileMenu = !mobileMenu"
+                    aria-label="Buka menu navigasi"
+                    class="p-2 rounded-xl text-white/85 hover:text-white hover:bg-white/10 transition-colors"
+                >
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path x-show="!mobileMenu" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        <path x-show="mobileMenu" x-cloak stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
         </div>
 
         {{-- Mobile Menu --}}
@@ -106,7 +110,7 @@
         {{-- Editorial Charcoal Hero Section with Interactive 5-Event Preview Stage --}}
         <section
             id="welcome-hero"
-            class="relative overflow-hidden bg-[#121114] text-white pt-28 pb-16 sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-24"
+            class="relative overflow-hidden bg-[#121114] text-white pt-28 pb-16 sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-24 dark:border-b dark:border-white/10"
         >
             {{-- Subtle Warm Ambient Lighting --}}
             <div
@@ -332,17 +336,17 @@
         </section>
 
         {{-- Section 1: Event Types Showcase (#event-types) --}}
-        <section id="event-types" class="py-20 sm:py-28 bg-[#FAF8F5] border-b border-stone-200/70">
+        <section id="event-types" class="py-20 sm:py-28 bg-[#FAF8F5] dark:bg-[#0E0D10] border-b border-stone-200/70 dark:border-white/10 transition-colors">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="max-w-2xl mx-auto text-center mb-14">
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-600 mb-3">Pilihan Acara</p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-600 dark:text-rose-400 mb-3">Pilihan Acara</p>
                     <h2
-                        class="text-3xl sm:text-4xl lg:text-5xl font-semibold text-stone-900 tracking-tight mb-4"
+                        class="text-3xl sm:text-4xl lg:text-5xl font-semibold text-stone-900 dark:text-white tracking-tight mb-4"
                         style="font-family: 'Playfair Display', Georgia, serif;"
                     >
                         Satu Platform untuk Setiap Perayaan
                     </h2>
-                    <p class="text-base text-stone-600 leading-relaxed">
+                    <p class="text-base text-stone-600 dark:text-stone-400 leading-relaxed">
                         Setiap jenis undangan dirancang khusus — mulai dari susunan profil, doa, sesi acara, hingga pesan sebar WhatsApp yang sesuai konteks acaranya.
                     </p>
                 </div>
@@ -358,34 +362,34 @@
                         @endphp
                         <article
                             id="event-card-{{ $eventType->value }}"
-                            class="flex flex-col justify-between rounded-3xl bg-white border border-stone-200/90 p-7 shadow-sm hover:shadow-xl hover:shadow-stone-900/5 hover:-translate-y-1 transition-all duration-300"
+                            class="flex flex-col justify-between rounded-3xl bg-white dark:bg-[#17151B] border border-stone-200/90 dark:border-white/10 p-7 shadow-sm hover:shadow-xl hover:shadow-stone-900/5 dark:hover:shadow-black/40 hover:-translate-y-1 transition-all duration-300"
                         >
                             <div>
                                 <div class="flex items-start justify-between gap-3 mb-5">
-                                    <div class="w-13 h-13 rounded-2xl bg-stone-100 border border-stone-200/80 flex items-center justify-center text-2xl">
+                                    <div class="w-13 h-13 rounded-2xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200/80 dark:border-white/10 flex items-center justify-center text-2xl">
                                         <span aria-hidden="true">{{ $eventType->emoji() }}</span>
                                     </div>
                                     <div class="flex items-center gap-1.5">
                                         @if($eventType->isNewFeature())
-                                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200">
+                                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
                                                 Baru
                                             </span>
                                         @endif
-                                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 border border-stone-200">
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 dark:bg-white/[0.07] text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-white/10">
                                             {{ $themeCount }} Tema
                                         </span>
                                     </div>
                                 </div>
 
-                                <h3 class="text-2xl font-bold text-stone-900 mb-2">Undangan {{ $eventType->label() }}</h3>
-                                <p class="text-sm text-stone-600 leading-relaxed mb-6">
+                                <h3 class="text-2xl font-bold text-stone-900 dark:text-white mb-2">Undangan {{ $eventType->label() }}</h3>
+                                <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed mb-6">
                                     {{ $eventType->tagline() }}
                                 </p>
 
                                 <ul class="space-y-2.5 mb-8">
                                     @foreach($eventType->highlights() as $highlight)
-                                        <li class="flex items-start gap-2.5 text-sm text-stone-700">
-                                            <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <li class="flex items-start gap-2.5 text-sm text-stone-700 dark:text-stone-300">
+                                            <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/>
                                             </svg>
                                             <span>{{ $highlight }}</span>
@@ -394,11 +398,11 @@
                                 </ul>
                             </div>
 
-                            <div class="flex items-center gap-2.5 pt-4 border-t border-stone-100">
+                            <div class="flex items-center gap-2.5 pt-4 border-t border-stone-100 dark:border-white/10">
                                 <a
                                     href="{{ $demoUrl }}"
                                     id="event-card-demo-{{ $eventType->value }}"
-                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-800 bg-stone-100 hover:bg-stone-200 transition-colors"
+                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-800 dark:text-stone-200 bg-stone-100 dark:bg-white/[0.07] hover:bg-stone-200 dark:hover:bg-white/[0.14] transition-colors"
                                 >
                                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -409,7 +413,7 @@
                                 <a
                                     href="{{ $createUrl }}"
                                     id="event-card-create-{{ $eventType->value }}"
-                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-stone-900 hover:bg-rose-600 transition-colors"
+                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-stone-900 dark:bg-gradient-to-r dark:from-rose-500 dark:to-amber-500 hover:bg-rose-600 dark:hover:brightness-110 transition-all"
                                 >
                                     Buat Undangan
                                 </a>
@@ -420,11 +424,11 @@
 
                 {{-- Coming Soon Roadmap Strip --}}
                 @if(count($this->comingSoonTypes) > 0)
-                    <div class="mt-10 pt-8 border-t border-stone-200/80 flex flex-col sm:flex-row items-center justify-center gap-3 text-center">
-                        <span class="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 shrink-0">Segera Hadir:</span>
+                    <div class="mt-10 pt-8 border-t border-stone-200/80 dark:border-white/10 flex flex-col sm:flex-row items-center justify-center gap-3 text-center">
+                        <span class="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400 shrink-0">Segera Hadir:</span>
                         <div class="flex flex-wrap items-center justify-center gap-2">
                             @foreach(array_slice($this->comingSoonTypes, 0, 6) as $upcoming)
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-stone-500 bg-white border border-stone-200/80">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-stone-500 dark:text-stone-400 bg-white dark:bg-[#17151B] border border-stone-200/80 dark:border-white/10">
                                     <span aria-hidden="true">{{ $upcoming->emoji() }}</span>
                                     <span>{{ $upcoming->label() }}</span>
                                 </span>
@@ -436,17 +440,17 @@
         </section>
 
         {{-- Section 2: Filterable Theme Catalog (#themes) --}}
-        <section id="themes" class="py-20 sm:py-28 bg-white">
+        <section id="themes" class="py-20 sm:py-28 bg-white dark:bg-[#121116] transition-colors">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center max-w-2xl mx-auto mb-10">
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 mb-3">Koleksi Tema</p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 dark:text-amber-300 mb-3">Koleksi Tema</p>
                     <h2
-                        class="text-3xl sm:text-4xl lg:text-5xl font-semibold text-stone-900 tracking-tight mb-4"
+                        class="text-3xl sm:text-4xl lg:text-5xl font-semibold text-stone-900 dark:text-white tracking-tight mb-4"
                         style="font-family: 'Playfair Display', Georgia, serif;"
                     >
                         Tema Pilihan Terbaik
                     </h2>
-                    <p class="text-base text-stone-600">
+                    <p class="text-base text-stone-600 dark:text-stone-400">
                         Filter berdasarkan jenis acara, buka Live Demo langsung dari kartu tema, atau klik Pakai untuk mulai mengisi data undangan Anda.
                     </p>
                 </div>
@@ -459,15 +463,15 @@
                         wire:click="setThemeTypeFilter('all')"
                         @class([
                             'inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold transition-all border cursor-pointer',
-                            'bg-stone-900 text-white border-stone-900 shadow-sm' => $themeTypeFilter === 'all',
-                            'bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-300 hover:bg-stone-100' => $themeTypeFilter !== 'all',
+                            'bg-stone-900 dark:bg-white text-white dark:text-stone-950 border-stone-900 dark:border-white shadow-sm' => $themeTypeFilter === 'all',
+                            'bg-stone-50 dark:bg-white/[0.05] text-stone-700 dark:text-stone-300 border-stone-200 dark:border-white/10 hover:border-stone-300 dark:hover:border-white/20 hover:bg-stone-100 dark:hover:bg-white/[0.1]' => $themeTypeFilter !== 'all',
                         ])
                     >
                         <span>Semua Acara</span>
                         <span @class([
                             'text-xs px-1.5 py-0.5 rounded-full',
-                            'bg-white/20 text-white' => $themeTypeFilter === 'all',
-                            'bg-stone-200/80 text-stone-600' => $themeTypeFilter !== 'all',
+                            'bg-white/20 dark:bg-stone-900/15 text-white dark:text-stone-900' => $themeTypeFilter === 'all',
+                            'bg-stone-200/80 dark:bg-white/10 text-stone-600 dark:text-stone-300' => $themeTypeFilter !== 'all',
                         ])>{{ $this->totalActiveThemes }}</span>
                     </button>
 
@@ -479,8 +483,8 @@
                             wire:click="setThemeTypeFilter('{{ $typeTab->value }}')"
                             @class([
                                 'inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold transition-all border cursor-pointer',
-                                'bg-rose-600 text-white border-rose-600 shadow-sm' => $themeTypeFilter === $typeTab->value,
-                                'bg-stone-50 text-stone-700 border-stone-200 hover:border-rose-300 hover:bg-rose-50/40' => $themeTypeFilter !== $typeTab->value,
+                                'bg-rose-600 dark:bg-rose-500 text-white border-rose-600 dark:border-rose-500 shadow-sm' => $themeTypeFilter === $typeTab->value,
+                                'bg-stone-50 dark:bg-white/[0.05] text-stone-700 dark:text-stone-300 border-stone-200 dark:border-white/10 hover:border-rose-300 dark:hover:border-rose-500/40 hover:bg-rose-50/40 dark:hover:bg-rose-500/10' => $themeTypeFilter !== $typeTab->value,
                             ])
                         >
                             <span aria-hidden="true">{{ $typeTab->emoji() }}</span>
@@ -488,7 +492,7 @@
                             <span @class([
                                 'text-xs px-1.5 py-0.5 rounded-full',
                                 'bg-white/20 text-white' => $themeTypeFilter === $typeTab->value,
-                                'bg-stone-200/80 text-stone-600' => $themeTypeFilter !== $typeTab->value,
+                                'bg-stone-200/80 dark:bg-white/10 text-stone-600 dark:text-stone-300' => $themeTypeFilter !== $typeTab->value,
                             ])>{{ $tabCount }}</span>
                         </button>
                     @endforeach
@@ -503,9 +507,9 @@
                     @forelse($this->themes as $theme)
                         <x-public.theme-preview-card :theme="$theme" wire:key="welcome-theme-{{ $theme->id }}" />
                     @empty
-                        <div class="sm:col-span-2 lg:col-span-4 text-center py-16 px-4 rounded-3xl bg-stone-50 border border-stone-200/80">
-                            <p class="text-base font-semibold text-stone-700 mb-1">Belum ada tema aktif untuk kategori ini</p>
-                            <p class="text-sm text-stone-500">Pilih kategori lain atau coba halaman demo untuk melihat tema yang tersedia.</p>
+                        <div class="sm:col-span-2 lg:col-span-4 text-center py-16 px-4 rounded-3xl bg-stone-50 dark:bg-[#17151B] border border-stone-200/80 dark:border-white/10">
+                            <p class="text-base font-semibold text-stone-700 dark:text-stone-200 mb-1">Belum ada tema aktif untuk kategori ini</p>
+                            <p class="text-sm text-stone-500 dark:text-stone-400">Pilih kategori lain atau coba halaman demo untuk melihat tema yang tersedia.</p>
                         </div>
                     @endforelse
                 </div>
@@ -515,7 +519,7 @@
                     <a
                         href="{{ $this->demoUrlForCurrentFilter }}"
                         id="welcome-demo-cta"
-                        class="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl text-sm font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200/70 transition-all"
+                        class="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl text-sm font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 border border-rose-200/70 dark:border-rose-500/25 transition-all"
                     >
                         <span>{{ $this->demoCtaLabelForCurrentFilter }}</span>
                         <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -527,17 +531,17 @@
         </section>
 
         {{-- Section 3: How It Works (#how-it-works) --}}
-        <section id="how-it-works" class="py-20 sm:py-28 bg-[#FAF8F5] border-y border-stone-200/70">
+        <section id="how-it-works" class="py-20 sm:py-28 bg-[#FAF8F5] dark:bg-[#0E0D10] border-y border-stone-200/70 dark:border-white/10 transition-colors">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center max-w-2xl mx-auto mb-16">
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-600 mb-3">Alur Cepat</p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-600 dark:text-rose-400 mb-3">Alur Cepat</p>
                     <h2
-                        class="text-3xl sm:text-4xl lg:text-5xl font-semibold text-stone-900 tracking-tight mb-4"
+                        class="text-3xl sm:text-4xl lg:text-5xl font-semibold text-stone-900 dark:text-white tracking-tight mb-4"
                         style="font-family: 'Playfair Display', Georgia, serif;"
                     >
                         3 Langkah Siap Sebar
                     </h2>
-                    <p class="text-base text-stone-600">
+                    <p class="text-base text-stone-600 dark:text-stone-400">
                         Tanpa perlu keahlian desain — seluruh form menyesuaikan jenis acara yang Anda pilih.
                     </p>
                 </div>
@@ -552,10 +556,10 @@
                     @endphp
 
                     @foreach($steps as $step)
-                        <div class="rounded-3xl bg-white border border-stone-200/80 p-7 shadow-sm">
-                            <div class="text-xs font-bold tracking-[0.2em] text-rose-600 mb-4">LANGKAH {{ $step[0] }}</div>
-                            <h3 class="text-xl font-bold text-stone-900 mb-2.5">{{ $step[1] }}</h3>
-                            <p class="text-sm text-stone-600 leading-relaxed">{{ $step[2] }}</p>
+                        <div class="rounded-3xl bg-white dark:bg-[#17151B] border border-stone-200/80 dark:border-white/10 p-7 shadow-sm dark:shadow-black/25">
+                            <div class="text-xs font-bold tracking-[0.2em] text-rose-600 dark:text-rose-400 mb-4">LANGKAH {{ $step[0] }}</div>
+                            <h3 class="text-xl font-bold text-stone-900 dark:text-white mb-2.5">{{ $step[1] }}</h3>
+                            <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">{{ $step[2] }}</p>
                         </div>
                     @endforeach
                 </div>
@@ -563,17 +567,17 @@
         </section>
 
         {{-- Section 4: Features (#features) --}}
-        <section id="features" class="py-20 sm:py-28 bg-white">
+        <section id="features" class="py-20 sm:py-28 bg-white dark:bg-[#121116] transition-colors">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center max-w-2xl mx-auto mb-16">
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 mb-3">Fitur Utama</p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 dark:text-amber-300 mb-3">Fitur Utama</p>
                     <h2
-                        class="text-3xl sm:text-4xl lg:text-5xl font-semibold text-stone-900 tracking-tight mb-4"
+                        class="text-3xl sm:text-4xl lg:text-5xl font-semibold text-stone-900 dark:text-white tracking-tight mb-4"
                         style="font-family: 'Playfair Display', Georgia, serif;"
                     >
                         Lengkap &amp; Siap Pakai
                     </h2>
-                    <p class="text-base text-stone-600">
+                    <p class="text-base text-stone-600 dark:text-stone-400">
                         Dirancang untuk kebutuhan nyata tamu undangan di Indonesia — cepat dibuka, ringan di jaringan seluler, dan mudah dibagikan.
                     </p>
                 </div>
@@ -591,14 +595,14 @@
                     @endphp
 
                     @foreach($features as $feature)
-                        <div class="p-7 rounded-2xl bg-[#FAF8F5] border border-stone-200/80 hover:border-stone-300 transition-colors">
-                            <div class="w-11 h-11 rounded-xl bg-white border border-stone-200 flex items-center justify-center text-rose-600 mb-5 shadow-xs">
+                        <div class="p-7 rounded-2xl bg-[#FAF8F5] dark:bg-[#17151B] border border-stone-200/80 dark:border-white/10 hover:border-stone-300 dark:hover:border-white/20 transition-colors">
+                            <div class="w-11 h-11 rounded-xl bg-white dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 flex items-center justify-center text-rose-600 dark:text-rose-400 mb-5 shadow-xs">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="{{ $feature[2] }}"/>
                                 </svg>
                             </div>
-                            <h3 class="text-lg font-bold text-stone-900 mb-2">{{ $feature[0] }}</h3>
-                            <p class="text-sm text-stone-600 leading-relaxed">{{ $feature[1] }}</p>
+                            <h3 class="text-lg font-bold text-stone-900 dark:text-white mb-2">{{ $feature[0] }}</h3>
+                            <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">{{ $feature[1] }}</p>
                         </div>
                     @endforeach
                 </div>
@@ -606,17 +610,17 @@
         </section>
 
         {{-- Section 5: Multi-Event Testimonials (#testimonials) --}}
-        <section id="testimonials" class="py-20 sm:py-28 bg-[#FAF8F5] border-t border-stone-200/70">
+        <section id="testimonials" class="py-20 sm:py-28 bg-[#FAF8F5] dark:bg-[#0E0D10] border-t border-stone-200/70 dark:border-white/10 transition-colors">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center max-w-2xl mx-auto mb-14">
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700 mb-3">Testimoni</p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-400 mb-3">Testimoni</p>
                     <h2
-                        class="text-3xl sm:text-4xl lg:text-5xl font-semibold text-stone-900 tracking-tight mb-4"
+                        class="text-3xl sm:text-4xl lg:text-5xl font-semibold text-stone-900 dark:text-white tracking-tight mb-4"
                         style="font-family: 'Playfair Display', Georgia, serif;"
                     >
                         Dipercaya Keluarga Indonesia
                     </h2>
-                    <p class="text-base text-stone-600">
+                    <p class="text-base text-stone-600 dark:text-stone-400">
                         Pengalaman nyata dari pengguna undangan Pernikahan, Ulang Tahun, Aqiqah, Khitanan, dan Wisuda di ExoInvite.
                     </p>
                 </div>
@@ -634,29 +638,29 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6">
                     @foreach($testimonials as $index => $t)
                         <figure @class([
-                            'flex flex-col justify-between p-7 rounded-3xl bg-white border border-stone-200/80 shadow-sm',
+                            'flex flex-col justify-between p-7 rounded-3xl bg-white dark:bg-[#17151B] border border-stone-200/80 dark:border-white/10 shadow-sm dark:shadow-black/25',
                             'lg:col-span-2' => $index < 3,
                             'lg:col-span-3' => $index >= 3,
                             'sm:col-span-2 lg:col-span-3' => $index === 4,
                         ])>
                             <div>
                                 <div class="flex items-center justify-between gap-2 mb-4">
-                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-700 border border-stone-200">
+                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 dark:bg-white/[0.07] text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-white/10">
                                         {{ $t[2] }}
                                     </span>
-                                    <span class="text-xs tracking-widest text-amber-500" aria-label="Rating 5 dari 5">★★★★★</span>
+                                    <span class="text-xs tracking-widest text-amber-500 dark:text-amber-400" aria-label="Rating 5 dari 5">★★★★★</span>
                                 </div>
-                                <blockquote class="text-sm text-stone-700 leading-relaxed mb-6">
+                                <blockquote class="text-sm text-stone-700 dark:text-stone-300 leading-relaxed mb-6">
                                     "{{ $t[3] }}"
                                 </blockquote>
                             </div>
-                            <figcaption class="flex items-center gap-3 pt-4 border-t border-stone-100">
-                                <div class="w-10 h-10 rounded-full bg-stone-900 text-amber-200 flex items-center justify-center font-semibold text-sm shrink-0">
+                            <figcaption class="flex items-center gap-3 pt-4 border-t border-stone-100 dark:border-white/10">
+                                <div class="w-10 h-10 rounded-full bg-stone-900 dark:bg-white/10 text-amber-200 flex items-center justify-center font-semibold text-sm shrink-0">
                                     {{ strtoupper(substr($t[0], 0, 1)) }}
                                 </div>
                                 <div>
-                                    <div class="text-sm font-semibold text-stone-900">{{ $t[0] }}</div>
-                                    <div class="text-xs text-stone-500">{{ $t[1] }}</div>
+                                    <div class="text-sm font-semibold text-stone-900 dark:text-white">{{ $t[0] }}</div>
+                                    <div class="text-xs text-stone-500 dark:text-stone-400">{{ $t[1] }}</div>
                                 </div>
                             </figcaption>
                         </figure>
@@ -666,17 +670,17 @@
         </section>
 
         {{-- Section 6: Frequently Asked Questions (#faq) --}}
-        <section id="faq" class="py-20 sm:py-28 bg-white border-t border-stone-200/70">
+        <section id="faq" class="py-20 sm:py-28 bg-white dark:bg-[#121116] border-t border-stone-200/70 dark:border-white/10 transition-colors">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center max-w-2xl mx-auto mb-14">
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-600 mb-3">Pertanyaan Umum</p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-600 dark:text-rose-400 mb-3">Pertanyaan Umum</p>
                     <h2
-                        class="text-3xl sm:text-4xl lg:text-5xl font-semibold text-stone-900 tracking-tight mb-4"
+                        class="text-3xl sm:text-4xl lg:text-5xl font-semibold text-stone-900 dark:text-white tracking-tight mb-4"
                         style="font-family: 'Playfair Display', Georgia, serif;"
                     >
                         Sering Ditanyakan
                     </h2>
-                    <p class="text-base text-stone-600">
+                    <p class="text-base text-stone-600 dark:text-stone-400">
                         Jawaban singkat seputar pembuatan, penyesuaian, hingga cara menyebarkan undangan digital Anda.
                     </p>
                 </div>
@@ -712,7 +716,7 @@
 
                 <div
                     x-data="{ openFaq: 0 }"
-                    class="divide-y divide-stone-200 border-y border-stone-200"
+                    class="divide-y divide-stone-200 dark:divide-white/10 border-y border-stone-200 dark:border-white/10"
                 >
                     @foreach($faqs as $idx => $faq)
                         <div class="py-5">
@@ -724,12 +728,12 @@
                                 aria-controls="faq-panel-{{ $idx }}"
                                 class="w-full flex items-center justify-between gap-4 text-left cursor-pointer group"
                             >
-                                <span class="text-base sm:text-lg font-semibold text-stone-900 group-hover:text-rose-600 transition-colors">
+                                <span class="text-base sm:text-lg font-semibold text-stone-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
                                     {{ $faq['q'] }}
                                 </span>
                                 <span
-                                    class="w-8 h-8 rounded-full border border-stone-200 bg-stone-50 flex items-center justify-center text-stone-600 shrink-0 transition-transform duration-200"
-                                    :class="openFaq === {{ $idx }} ? 'rotate-45 bg-stone-900 text-white border-stone-900' : ''"
+                                    class="w-8 h-8 rounded-full border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-white/[0.06] flex items-center justify-center text-stone-600 dark:text-stone-300 shrink-0 transition-transform duration-200"
+                                    :class="openFaq === {{ $idx }} ? 'rotate-45 bg-stone-900 dark:bg-white text-white dark:text-stone-950 border-stone-900 dark:border-white' : ''"
                                 >
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
@@ -743,7 +747,7 @@
                                 x-transition:enter="transition ease-out duration-200"
                                 x-transition:enter-start="opacity-0 -translate-y-1"
                                 x-transition:enter-end="opacity-100 translate-y-0"
-                                class="pt-3 pr-10 text-sm sm:text-base text-stone-600 leading-relaxed"
+                                class="pt-3 pr-10 text-sm sm:text-base text-stone-600 dark:text-stone-400 leading-relaxed"
                             >
                                 {{ $faq['a'] }}
                             </div>
@@ -754,7 +758,7 @@
         </section>
 
         {{-- Final Editorial CTA --}}
-        <section class="py-20 sm:py-24 bg-[#161417] text-white">
+        <section class="py-20 sm:py-24 bg-[#161417] dark:bg-[#16141B] dark:border-t dark:border-white/10 text-white">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
                 <p class="text-xs font-semibold uppercase tracking-[0.22em] text-amber-200/80 mb-4">Mulai Gratis Hari Ini</p>
                 <h2

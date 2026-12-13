@@ -10,6 +10,7 @@ use App\Domain\Invitations\Definitions\HalalBihalalTypeDefinition;
 use App\Domain\Invitations\Definitions\KhitanTypeDefinition;
 use App\Domain\Invitations\Definitions\WeddingTypeDefinition;
 use App\Domain\Invitations\InvitationTypeRegistry;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Livewire\Themes\AdatBugis02;
 use App\Livewire\Themes\AqiqahSerenity;
 use App\Livewire\Themes\BirthdayLumiere;
@@ -107,6 +108,10 @@ class AppServiceProvider extends ServiceProvider
         Livewire::component('themes.khitan-royal-emerald', KhitanRoyalEmerald::class);
         Livewire::component('themes.birthday-lumiere', BirthdayLumiere::class);
         Livewire::component('themes.graduation-prestige', GraduationPrestige::class);
+        Livewire::addPersistentMiddleware([
+            EnsureUserIsActive::class,
+        ]);
+
         Paginator::useTailwind();
     }
 }

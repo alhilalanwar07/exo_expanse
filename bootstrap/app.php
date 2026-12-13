@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AddStrictTransportSecurityHeader;
 use App\Http\Middleware\AuthenticateMobileSession;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\ForceHttpsInProduction;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->alias([
+            'active'         => EnsureUserIsActive::class,
             'mobile.session' => AuthenticateMobileSession::class,
             'allow.iframe'   => \App\Http\Middleware\AllowIframeEmbedding::class,
         ]);

@@ -10,6 +10,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable implements MustVerifyEmail
@@ -27,6 +30,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'email',
         'password',
         'role',
+        'is_active',
     ];
 
     /**
@@ -49,6 +53,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -73,6 +78,43 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    /**
+     * Determine if the user account is active.
+     */
+    public function isActive(): bool
+    {
+        return (bool) ($this->is_active ?? true);
+    }
+
+    /**
+     * Revoke all active web and mobile sessions for this user.
+     */
+    public function revokeAllSessions(): void
+    {
+        $this->forceFill([
+            'remember_token' => Str::random(60),
+        ])->saveQuietly();
+
+        $sessionTable = (string) config('session.table', 'sessions');
+        if ($sessionTable !== '' && Schema::hasTable($sessionTable)) {
+            DB::table($sessionTable)
+                ->where('user_id', $this->getKey())
+                ->delete();
+        }
+
+        if (Schema::hasTable('mobile_device_sessions')) {
+            $this->mobileDeviceSessions()
+                ->whereNull('revoked_at')
+                ->update(['revoked_at' => now()]);
+        }
+
+        if (Schema::hasTable('mobile_access_codes')) {
+            $this->mobileAccessCodes()
+                ->whereNull('consumed_at')
+                ->update(['consumed_at' => now()]);
+        }
     }
 
     public function sendEmailVerificationNotification(): void

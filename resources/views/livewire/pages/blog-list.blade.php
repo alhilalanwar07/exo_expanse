@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-[#FAF8F5] text-stone-900 selection:bg-rose-500/20 selection:text-rose-900">
+<div class="min-h-screen bg-[#FAF8F5] dark:bg-[#0E0D10] text-stone-900 dark:text-stone-100 selection:bg-rose-500/20 selection:text-rose-900 dark:selection:text-rose-200 transition-colors duration-300">
     {{-- CollectionPage Structured Data --}}
     @push('seo')
     <script type="application/ld+json">
@@ -81,27 +81,27 @@
     {{-- Articles Content --}}
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         @if($articles->isEmpty())
-            <div class="max-w-lg mx-auto rounded-3xl bg-white border border-stone-200/90 p-10 text-center shadow-sm">
-                <div class="w-14 h-14 mx-auto rounded-2xl bg-stone-100 flex items-center justify-center text-stone-400 mb-4">
+            <div class="max-w-lg mx-auto rounded-3xl bg-white dark:bg-[#17151B] border border-stone-200/90 dark:border-white/10 p-10 text-center shadow-sm">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-stone-100 dark:bg-white/[0.06] flex items-center justify-center text-stone-400 mb-4">
                     <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
                     </svg>
                 </div>
                 @if(trim($search) !== '')
-                    <h2 class="text-lg font-bold text-stone-900">Artikel tidak ditemukan</h2>
-                    <p class="mt-1.5 text-sm text-stone-600">
-                        Belum ada artikel yang cocok dengan kata kunci <span class="font-semibold text-stone-900">“{{ $search }}”</span>.
+                    <h2 class="text-lg font-bold text-stone-900 dark:text-white">Artikel tidak ditemukan</h2>
+                    <p class="mt-1.5 text-sm text-stone-600 dark:text-stone-400">
+                        Belum ada artikel yang cocok dengan kata kunci <span class="font-semibold text-stone-900 dark:text-white">“{{ $search }}”</span>.
                     </p>
                     <button
                         type="button"
                         wire:click="clearSearch"
-                        class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-stone-900 hover:bg-stone-800 transition-colors cursor-pointer"
+                        class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-stone-900 dark:bg-gradient-to-r dark:from-rose-500 dark:to-amber-500 hover:bg-stone-800 transition-colors cursor-pointer"
                     >
                         Tampilkan Semua Artikel
                     </button>
                 @else
-                    <h2 class="text-lg font-bold text-stone-900">Belum ada artikel</h2>
-                    <p class="mt-1.5 text-sm text-stone-600">Artikel &amp; panduan terbaru akan segera hadir di sini.</p>
+                    <h2 class="text-lg font-bold text-stone-900 dark:text-white">Belum ada artikel</h2>
+                    <p class="mt-1.5 text-sm text-stone-600 dark:text-stone-400">Artikel &amp; panduan terbaru akan segera hadir di sini.</p>
                 @endif
             </div>
         @else
@@ -115,10 +115,10 @@
             @if($featuredArticle)
                 <article
                     id="blog-featured-article"
-                    class="mb-12 rounded-3xl bg-white border border-stone-200/90 overflow-hidden shadow-sm hover:shadow-xl hover:shadow-stone-900/[0.05] transition-all duration-300"
+                    class="mb-12 rounded-3xl bg-white dark:bg-[#17151B] border border-stone-200/90 dark:border-white/10 overflow-hidden shadow-sm hover:shadow-xl hover:shadow-stone-900/[0.05] dark:hover:shadow-black/40 transition-all duration-300"
                 >
                     <a href="{{ route('articles.show', $featuredArticle->slug) }}" class="group grid lg:grid-cols-12 items-stretch">
-                        <div class="lg:col-span-7 aspect-[16/10] lg:aspect-auto lg:min-h-[340px] bg-stone-100 overflow-hidden">
+                        <div class="lg:col-span-7 aspect-[16/10] lg:aspect-auto lg:min-h-[340px] bg-stone-100 dark:bg-stone-900 overflow-hidden">
                             @if($featuredArticle->image)
                                 <img
                                     src="{{ img_url($featuredArticle->image) }}"
@@ -138,33 +138,33 @@
                         <div class="lg:col-span-5 p-7 sm:p-9 flex flex-col justify-between">
                             <div>
                                 <div class="flex flex-wrap items-center gap-2 mb-4">
-                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
+                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30">
                                         Terbaru
                                     </span>
                                     @if($featuredArticle->focus_keyword)
-                                        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-700">
+                                        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 dark:bg-white/[0.07] text-stone-700 dark:text-stone-300">
                                             {{ $featuredArticle->focus_keyword }}
                                         </span>
                                     @endif
                                 </div>
 
                                 <h2
-                                    class="text-2xl sm:text-3xl font-semibold text-stone-900 group-hover:text-rose-600 transition-colors leading-snug"
+                                    class="text-2xl sm:text-3xl font-semibold text-stone-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors leading-snug"
                                     style="font-family: 'Playfair Display', Georgia, serif;"
                                 >
                                     {{ $featuredArticle->title }}
                                 </h2>
 
                                 @if($featuredArticle->excerpt)
-                                    <p class="mt-3 text-sm sm:text-base text-stone-600 leading-relaxed line-clamp-3">
+                                    <p class="mt-3 text-sm sm:text-base text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-3">
                                         {{ $featuredArticle->excerpt }}
                                     </p>
                                 @endif
                             </div>
 
-                            <div class="mt-6 pt-5 border-t border-stone-100 flex items-center justify-between gap-3 text-xs text-stone-500">
+                            <div class="mt-6 pt-5 border-t border-stone-100 dark:border-white/10 flex items-center justify-between gap-3 text-xs text-stone-500 dark:text-stone-400">
                                 <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="font-semibold text-stone-800">{{ $featuredArticle->user->name ?? 'Tim ExoInvite' }}</span>
+                                    <span class="font-semibold text-stone-800 dark:text-stone-200">{{ $featuredArticle->user->name ?? 'Tim ExoInvite' }}</span>
                                     <span>&bull;</span>
                                     <time datetime="{{ $featuredArticle->published_at->toIso8601String() }}">
                                         {{ $featuredArticle->published_at->translatedFormat('d F Y') }}
@@ -174,7 +174,7 @@
                                         <span>{{ $featuredArticle->reading_time }} mnt baca</span>
                                     @endif
                                 </div>
-                                <span class="font-semibold text-rose-600 group-hover:translate-x-0.5 transition-transform shrink-0">
+                                <span class="font-semibold text-rose-600 dark:text-rose-400 group-hover:translate-x-0.5 transition-transform shrink-0">
                                     Baca →
                                 </span>
                             </div>
@@ -187,9 +187,9 @@
             @if($gridArticles->isNotEmpty())
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
                     @foreach($gridArticles as $article)
-                        <article class="group flex flex-col bg-white rounded-3xl overflow-hidden border border-stone-200/90 shadow-sm hover:shadow-xl hover:shadow-stone-900/[0.05] hover:-translate-y-1 transition-all duration-300">
+                        <article class="group flex flex-col bg-white dark:bg-[#17151B] rounded-3xl overflow-hidden border border-stone-200/90 dark:border-white/10 shadow-sm hover:shadow-xl hover:shadow-stone-900/[0.05] dark:hover:shadow-black/40 hover:-translate-y-1 transition-all duration-300">
                             <a href="{{ route('articles.show', $article->slug) }}" class="flex flex-col flex-1">
-                                <div class="aspect-video overflow-hidden bg-stone-100">
+                                <div class="aspect-video overflow-hidden bg-stone-100 dark:bg-stone-900">
                                     @if($article->image)
                                         <img
                                             src="{{ img_url($article->image) }}"
@@ -208,7 +208,7 @@
 
                                 <div class="p-6 flex flex-col flex-1 justify-between">
                                     <div>
-                                        <div class="flex items-center gap-2 text-xs text-stone-500 mb-2.5">
+                                        <div class="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400 mb-2.5">
                                             <time datetime="{{ $article->published_at->toIso8601String() }}">
                                                 {{ $article->published_at->translatedFormat('d F Y') }}
                                             </time>
@@ -218,20 +218,20 @@
                                             @endif
                                         </div>
 
-                                        <h2 class="text-lg font-bold text-stone-900 group-hover:text-rose-600 transition-colors leading-snug line-clamp-2">
+                                        <h2 class="text-lg font-bold text-stone-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors leading-snug line-clamp-2">
                                             {{ $article->title }}
                                         </h2>
 
                                         @if($article->excerpt)
-                                            <p class="mt-2.5 text-sm text-stone-600 leading-relaxed line-clamp-3">
+                                            <p class="mt-2.5 text-sm text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-3">
                                                 {{ $article->excerpt }}
                                             </p>
                                         @endif
                                     </div>
 
-                                    <div class="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between text-xs">
-                                        <span class="font-medium text-stone-600 truncate">{{ $article->user->name ?? 'Tim ExoInvite' }}</span>
-                                        <span class="font-semibold text-rose-600 shrink-0">Baca →</span>
+                                    <div class="mt-5 pt-4 border-t border-stone-100 dark:border-white/10 flex items-center justify-between text-xs">
+                                        <span class="font-medium text-stone-600 dark:text-stone-400 truncate">{{ $article->user->name ?? 'Tim ExoInvite' }}</span>
+                                        <span class="font-semibold text-rose-600 dark:text-rose-400 shrink-0">Baca →</span>
                                     </div>
                                 </div>
                             </a>

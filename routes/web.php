@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\DatabaseMigrationController as AdminDatabaseMigrationController;
 use App\Http\Controllers\Api\MobileAccessController;
 use App\Http\Controllers\ImageController;
 use App\Http\Controllers\SiswakkriController;
@@ -101,8 +102,8 @@ Route::get('/email/verify/{id}/{hash}', function (Request $request, string $id, 
 Route::get('/email/verified/success', fn () => view('auth.activation-success'))
     ->name('verification.success');
 
-// Authenticated Routes
-Route::middleware('auth')->group(function () {
+// Authenticated & Active Routes
+Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/email/verification-notification', function (Request $request) {
         $user = $request->user();
 
@@ -127,6 +128,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/themes/preview', ThemePreview::class)->name('themes.preview')->middleware('allow.iframe');
         Route::get('/music', MusicManager::class)->name('music');
         Route::get('/settings', AdminSettings::class)->name('settings');
+        Route::get('/settings/database', [AdminDatabaseMigrationController::class, 'index'])->name('settings.database');
+        Route::post('/settings/database/pretend', [AdminDatabaseMigrationController::class, 'pretend'])->name('settings.database.pretend');
+        Route::post('/settings/database/migrate', [AdminDatabaseMigrationController::class, 'migrate'])->name('settings.database.migrate');
         Route::get('/articles', AdminArticleManagement::class)->name('articles');
         Route::get('/articles/create', AdminArticleForm::class)->name('articles.create');
         Route::get('/articles/{id}/edit', AdminArticleForm::class)->name('articles.edit');
@@ -143,16 +147,16 @@ Route::middleware('auth')->group(function () {
     // To be migrated
     Route::get('/invitations/{id}/sebar', Sebar::class)->name('invitations.sebar');
     // Route::get('/invitations/{invitation}/customize', \App\Livewire\ThemeCustomizer::class)->name('invitations.customize');
-
-    // Logout
-    Route::post('/logout', function () {
-        Auth::logout();
-        request()->session()->invalidate();
-        request()->session()->regenerateToken();
-
-        return redirect('/');
-    })->name('logout');
 });
+
+// Logout (remains accessible even if user was just deactivated)
+Route::middleware('auth')->post('/logout', function () {
+    Auth::logout();
+    request()->session()->invalidate();
+    request()->session()->regenerateToken();
+
+    return redirect('/');
+})->name('logout');
 
 // Public Invitation View
 // allow.iframe removes X-Frame-Options so the demo can be embedded in the mobile app's in-app browser.

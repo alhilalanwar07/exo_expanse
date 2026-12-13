@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Models\MobileDeviceSession;
 use App\Models\User;
 use App\Services\MobileAccessService;
@@ -71,6 +72,13 @@ class MobileAccessController extends Controller
             return response()->json([
                 'message' => 'Unauthorized.',
             ], 401);
+        }
+
+        if (! $user->isActive()) {
+            return response()->json([
+                'message' => EnsureUserIsActive::INACTIVE_MESSAGE,
+                'account_inactive' => true,
+            ], 403);
         }
 
         $payload = $mobileAccessService->issueAccessCode(

@@ -34,6 +34,7 @@
 
         {{-- Desktop Auth Actions --}}
         <div class="hidden md:flex items-center gap-3 shrink-0">
+            <x-public.theme-toggle variant="dark-nav" />
             @auth
                 <a
                     href="{{ route('dashboard') }}"
@@ -63,18 +64,21 @@
             @endauth
         </div>
 
-        {{-- Mobile Menu Toggle --}}
-        <button
-            type="button"
-            @click="mobileMenu = !mobileMenu"
-            aria-label="Buka menu navigasi"
-            class="md:hidden p-2 rounded-xl text-white/85 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-        >
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path x-show="!mobileMenu" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                <path x-show="mobileMenu" x-cloak stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-        </button>
+        {{-- Mobile Theme Toggle & Menu Toggle --}}
+        <div class="md:hidden flex items-center gap-2">
+            <x-public.theme-toggle variant="dark-nav" />
+            <button
+                type="button"
+                @click="mobileMenu = !mobileMenu"
+                aria-label="Buka menu navigasi"
+                class="p-2 rounded-xl text-white/85 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            >
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path x-show="!mobileMenu" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    <path x-show="mobileMenu" x-cloak stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
     </div>
 
     {{-- Mobile Drawer --}}

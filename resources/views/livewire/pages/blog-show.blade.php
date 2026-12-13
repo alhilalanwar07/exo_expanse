@@ -16,7 +16,7 @@
         }
     }"
     x-init="updateProgress(); window.addEventListener('scroll', () => updateProgress(), { passive: true })"
-    class="min-h-screen bg-[#FAF8F5] text-stone-900 selection:bg-rose-500/20 selection:text-rose-900"
+    class="min-h-screen bg-[#FAF8F5] dark:bg-[#0E0D10] text-stone-900 dark:text-stone-100 selection:bg-rose-500/20 selection:text-rose-900 dark:selection:text-rose-200 transition-colors duration-300"
 >
     {{-- Reading Progress Hairline --}}
     <div id="blog-reading-progress" aria-hidden="true" class="fixed top-0 left-0 right-0 z-50 h-0.5 bg-transparent pointer-events-none">
@@ -126,7 +126,7 @@
     {{-- Reading Surface --}}
     <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         @if($article->image)
-            <figure class="rounded-3xl overflow-hidden mb-10 border border-stone-200/80 shadow-xl shadow-stone-900/[0.06] bg-white">
+            <figure class="rounded-3xl overflow-hidden mb-10 border border-stone-200/80 dark:border-white/10 shadow-xl shadow-stone-900/[0.06] dark:shadow-black/40 bg-white dark:bg-[#17151B]">
                 <img
                     src="{{ img_url($article->image) }}"
                     alt="{{ $article->title }}"
@@ -136,12 +136,12 @@
             </figure>
         @endif
 
-        <div class="rounded-3xl bg-white border border-stone-200/90 p-6 sm:p-10 shadow-sm">
-            <article class="prose prose-lg prose-stone max-w-none
-                prose-headings:font-semibold prose-headings:text-stone-900 prose-headings:tracking-tight
-                prose-p:text-stone-700 prose-p:leading-relaxed
-                prose-a:text-rose-600 prose-a:no-underline hover:prose-a:underline
-                prose-blockquote:border-rose-400 prose-blockquote:bg-stone-50 prose-blockquote:py-1 prose-blockquote:px-4 prose-blockquote:rounded-r-xl
+        <div class="rounded-3xl bg-white dark:bg-[#17151B] border border-stone-200/90 dark:border-white/10 p-6 sm:p-10 shadow-sm">
+            <article class="prose prose-lg prose-stone dark:prose-invert max-w-none
+                prose-headings:font-semibold prose-headings:text-stone-900 dark:prose-headings:text-white prose-headings:tracking-tight
+                prose-p:text-stone-700 dark:prose-p:text-stone-300 prose-p:leading-relaxed
+                prose-a:text-rose-600 dark:prose-a:text-rose-400 prose-a:no-underline hover:prose-a:underline
+                prose-blockquote:border-rose-400 prose-blockquote:bg-stone-50 dark:prose-blockquote:bg-white/[0.04] prose-blockquote:py-1 prose-blockquote:px-4 prose-blockquote:rounded-r-xl
                 prose-img:rounded-2xl prose-img:shadow-md">
                 @php
                     $rawContent = $article->content ?? '';
@@ -156,9 +156,9 @@
             </article>
 
             {{-- Share & Back Bar --}}
-            <div class="mt-10 pt-7 border-t border-stone-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="mt-10 pt-7 border-t border-stone-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 mb-2.5">
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400 mb-2.5">
                         Bagikan Artikel
                     </p>
                     <div class="flex flex-wrap items-center gap-2">
@@ -193,17 +193,17 @@
                             type="button"
                             id="blog-copy-link-btn"
                             @click="copyUrl()"
-                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-700 text-xs font-semibold transition-colors cursor-pointer"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-white/[0.06] hover:bg-stone-100 dark:hover:bg-white/[0.12] text-stone-700 dark:text-stone-200 text-xs font-semibold transition-colors cursor-pointer"
                         >
                             <span x-show="!copied">Salin Link</span>
-                            <span x-show="copied" x-cloak class="text-emerald-700">Tersalin ✓</span>
+                            <span x-show="copied" x-cloak class="text-emerald-700 dark:text-emerald-400">Tersalin ✓</span>
                         </button>
                     </div>
                 </div>
 
                 <a
                     href="{{ route('articles.index') }}"
-                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-stone-600 hover:text-rose-600 transition-colors shrink-0"
+                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-stone-600 dark:text-stone-300 hover:text-rose-600 dark:hover:text-rose-400 transition-colors shrink-0"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
@@ -218,12 +218,12 @@
             <section id="blog-related-articles" class="mt-14">
                 <div class="flex items-center justify-between mb-6">
                     <h2
-                        class="text-2xl font-semibold text-stone-900"
+                        class="text-2xl font-semibold text-stone-900 dark:text-white"
                         style="font-family: 'Playfair Display', Georgia, serif;"
                     >
                         Artikel Lainnya
                     </h2>
-                    <a href="{{ route('articles.index') }}" class="text-xs font-semibold text-rose-600 hover:underline">
+                    <a href="{{ route('articles.index') }}" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">
                         Semua artikel →
                     </a>
                 </div>
@@ -232,17 +232,17 @@
                     @foreach($relatedArticles as $related)
                         <a
                             href="{{ route('articles.show', $related->slug) }}"
-                            class="group rounded-2xl bg-white border border-stone-200/90 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col justify-between"
+                            class="group rounded-2xl bg-white dark:bg-[#17151B] border border-stone-200/90 dark:border-white/10 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col justify-between"
                         >
                             <div>
-                                <time class="text-[11px] text-stone-400 font-medium" datetime="{{ $related->published_at?->toIso8601String() }}">
+                                <time class="text-[11px] text-stone-400 dark:text-stone-500 font-medium" datetime="{{ $related->published_at?->toIso8601String() }}">
                                     {{ $related->published_at?->translatedFormat('d M Y') }}
                                 </time>
-                                <h3 class="mt-2 text-sm font-bold text-stone-900 group-hover:text-rose-600 transition-colors line-clamp-2 leading-snug">
+                                <h3 class="mt-2 text-sm font-bold text-stone-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors line-clamp-2 leading-snug">
                                     {{ $related->title }}
                                 </h3>
                             </div>
-                            <span class="mt-4 text-xs font-semibold text-rose-600">Baca →</span>
+                            <span class="mt-4 text-xs font-semibold text-rose-600 dark:text-rose-400">Baca →</span>
                         </a>
                     @endforeach
                 </div>

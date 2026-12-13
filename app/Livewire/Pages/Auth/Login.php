@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages\Auth;
 
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Livewire\Pages\Auth\Concerns\ResolvesIntendedInvitation;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -25,6 +26,10 @@ class Login extends Component
     public function mount(): void
     {
         $this->captureIntendedInvitation();
+
+        if ($inactiveMessage = session()->pull('account_inactive')) {
+            $this->addError('email', $inactiveMessage);
+        }
     }
 
     public function registerLinkUrl(): string
@@ -65,6 +70,16 @@ class Login extends Component
         if (! Auth::attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
             RateLimiter::hit($throttleKey);
             $this->addError('email', 'Email atau password yang Anda masukkan salah.');
+
+            return;
+        }
+
+        if (! Auth::user()?->isActive()) {
+            Auth::logout();
+            session()->invalidate();
+            session()->regenerateToken();
+            RateLimiter::clear($throttleKey);
+            $this->addError('email', EnsureUserIsActive::INACTIVE_MESSAGE);
 
             return;
         }

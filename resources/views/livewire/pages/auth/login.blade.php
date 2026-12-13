@@ -9,14 +9,14 @@
     :available-event-types="$this->availableEventTypes"
 >
     @if($errors->any())
-        <div role="alert" class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm text-rose-800">
+        <div role="alert" class="mb-6 rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/50 px-4 py-3.5 text-sm text-rose-800 dark:text-rose-200">
             <div class="flex items-start gap-3">
-                <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0"/>
                 </svg>
                 <div>
-                    <p class="font-semibold text-rose-900">Login belum berhasil</p>
-                    <ul class="mt-1 space-y-0.5 text-rose-700 list-disc list-inside">
+                    <p class="font-semibold text-rose-900 dark:text-rose-100">Login belum berhasil</p>
+                    <ul class="mt-1 space-y-0.5 text-rose-700 dark:text-rose-300 list-disc list-inside">
                         @foreach($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
@@ -28,19 +28,19 @@
 
     <form wire:submit="login" class="space-y-5" x-data="{ showPassword: false }">
         <div>
-            <label for="email" class="block text-sm font-semibold text-stone-800 mb-1.5">Email</label>
+            <label for="email" class="block text-sm font-semibold text-stone-800 dark:text-stone-200 mb-1.5">Email</label>
             <input
                 wire:model="email"
                 type="email"
                 id="email"
                 autocomplete="email"
                 placeholder="nama@email.com"
-                class="w-full px-4 py-3 rounded-xl bg-stone-50/70 border {{ $errors->has('email') ? 'border-rose-400 focus:ring-rose-500/20 focus:border-rose-500' : 'border-stone-200 focus:ring-stone-900/10 focus:border-stone-900' }} text-stone-900 placeholder-stone-400 text-sm focus:bg-white focus:outline-none focus:ring-4 transition-all"
+                class="w-full px-4 py-3 rounded-xl bg-stone-50/70 dark:bg-white/[0.04] border {{ $errors->has('email') ? 'border-rose-400 dark:border-rose-500/70 focus:ring-rose-500/20 focus:border-rose-500' : 'border-stone-200 dark:border-white/15 focus:ring-stone-900/10 dark:focus:ring-amber-400/15 focus:border-stone-900 dark:focus:border-amber-400/70' }} text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-stone-500 text-sm focus:bg-white dark:focus:bg-white/[0.07] focus:outline-none focus:ring-4 transition-all"
             >
         </div>
 
         <div>
-            <label for="password" class="block text-sm font-semibold text-stone-800 mb-1.5">Password</label>
+            <label for="password" class="block text-sm font-semibold text-stone-800 dark:text-stone-200 mb-1.5">Password</label>
             <div class="relative">
                 <input
                     wire:model="password"
@@ -48,14 +48,14 @@
                     id="password"
                     autocomplete="current-password"
                     placeholder="Masukkan password Anda"
-                    class="w-full pl-4 pr-11 py-3 rounded-xl bg-stone-50/70 border {{ $errors->has('password') ? 'border-rose-400 focus:ring-rose-500/20 focus:border-rose-500' : 'border-stone-200 focus:ring-stone-900/10 focus:border-stone-900' }} text-stone-900 placeholder-stone-400 text-sm focus:bg-white focus:outline-none focus:ring-4 transition-all"
+                    class="w-full pl-4 pr-11 py-3 rounded-xl bg-stone-50/70 dark:bg-white/[0.04] border {{ $errors->has('password') ? 'border-rose-400 dark:border-rose-500/70 focus:ring-rose-500/20 focus:border-rose-500' : 'border-stone-200 dark:border-white/15 focus:ring-stone-900/10 dark:focus:ring-amber-400/15 focus:border-stone-900 dark:focus:border-amber-400/70' }} text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-stone-500 text-sm focus:bg-white dark:focus:bg-white/[0.07] focus:outline-none focus:ring-4 transition-all"
                 >
                 <button
                     type="button"
                     id="login-toggle-password"
                     @click="showPassword = !showPassword"
                     :aria-label="showPassword ? 'Sembunyikan password' : 'Lihat password'"
-                    class="absolute inset-y-0 right-0 px-3.5 flex items-center text-stone-400 hover:text-stone-700 transition-colors cursor-pointer"
+                    class="absolute inset-y-0 right-0 px-3.5 flex items-center text-stone-400 dark:text-stone-500 hover:text-stone-700 dark:hover:text-stone-200 transition-colors cursor-pointer"
                 >
                     <svg x-show="!showPassword" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -69,15 +69,15 @@
         </div>
 
         <div class="flex items-center justify-between pt-0.5">
-            <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-stone-600 hover:text-stone-900 transition-colors">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white transition-colors">
                 <input
                     wire:model="remember"
                     type="checkbox"
-                    class="w-4 h-4 rounded border-stone-300 text-rose-600 focus:ring-rose-500/40 transition-colors"
+                    class="w-4 h-4 rounded border-stone-300 dark:border-white/20 dark:bg-white/[0.05] text-rose-600 dark:text-rose-500 focus:ring-rose-500/40 transition-colors"
                 >
                 <span>Ingat saya</span>
             </label>
-            <span class="text-xs text-stone-400">Aman &amp; terenkripsi</span>
+            <span class="text-xs text-stone-400 dark:text-stone-500">Aman &amp; terenkripsi</span>
         </div>
 
         <button
@@ -103,9 +103,9 @@
         </button>
     </form>
 
-    <div class="mt-6 pt-6 border-t border-stone-100 text-center text-sm text-stone-600">
+    <div class="mt-6 pt-6 border-t border-stone-100 dark:border-white/10 text-center text-sm text-stone-600 dark:text-stone-400">
         Belum punya akun?
-        <a href="{{ $this->registerLinkUrl() }}" id="login-to-register-link" class="font-semibold text-rose-600 hover:text-rose-700 transition-colors">
+        <a href="{{ $this->registerLinkUrl() }}" id="login-to-register-link" class="font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 transition-colors">
             Daftar gratis
         </a>
     </div>

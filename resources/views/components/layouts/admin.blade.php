@@ -21,11 +21,16 @@
 
     <!-- Dark Mode Init -->
     <script>
-        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark')
-        } else {
-            document.documentElement.classList.remove('dark')
-        }
+        (function () {
+            const applyTheme = () => {
+                const isDark = localStorage.theme === 'dark'
+                    || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.classList.toggle('dark', isDark);
+                return isDark;
+            };
+            applyTheme();
+            document.addEventListener('livewire:navigated', applyTheme);
+        })();
     </script>
 </head>
 <body class="font-outfit antialiased bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200">
