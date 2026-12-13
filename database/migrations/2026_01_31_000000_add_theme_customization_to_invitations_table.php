@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('invitations', function (Blueprint $table) {
-            $table->json('theme_customization')->nullable()->after('theme_id')->comment('Stores custom colors, fonts, and CSS');
-        });
+        if (Schema::hasTable('invitations') && ! Schema::hasColumn('invitations', 'theme_customization')) {
+            Schema::table('invitations', function (Blueprint $table) {
+                $table->json('theme_customization')->nullable()->after('theme_id')->comment('Stores custom colors, fonts, and CSS');
+            });
+        }
     }
 
     /**
@@ -21,8 +23,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('invitations', function (Blueprint $table) {
-            $table->dropColumn('theme_customization');
-        });
+        if (Schema::hasTable('invitations') && Schema::hasColumn('invitations', 'theme_customization')) {
+            Schema::table('invitations', function (Blueprint $table) {
+                $table->dropColumn('theme_customization');
+            });
+        }
     }
 };

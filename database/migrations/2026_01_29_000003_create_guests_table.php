@@ -8,16 +8,18 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('guests', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('invitation_id')->constrained()->cascadeOnDelete();
-            $table->string('name');
-            $table->string('slug')->index();
-            $table->string('phone_number')->nullable();
-            $table->string('status')->default('pending')->comment('pending, confirmed, declined');
-            $table->integer('pax')->default(1);
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('guests')) {
+            Schema::create('guests', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('invitation_id')->constrained()->cascadeOnDelete();
+                $table->string('name');
+                $table->string('slug')->index();
+                $table->string('phone_number')->nullable();
+                $table->string('status')->default('pending')->comment('pending, confirmed, declined');
+                $table->integer('pax')->default(1);
+                $table->timestamps();
+            });
+        }
     }
 
     public function down(): void

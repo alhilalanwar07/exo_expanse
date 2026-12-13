@@ -8,14 +8,16 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('invitation_photos', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('invitation_id')->constrained()->cascadeOnDelete();
-            $table->string('path');
-            $table->string('caption')->nullable();
-            $table->integer('order')->default(0);
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('invitation_photos')) {
+            Schema::create('invitation_photos', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('invitation_id')->constrained()->cascadeOnDelete();
+                $table->string('path');
+                $table->string('caption')->nullable();
+                $table->integer('order')->default(0);
+                $table->timestamps();
+            });
+        }
     }
 
     public function down(): void

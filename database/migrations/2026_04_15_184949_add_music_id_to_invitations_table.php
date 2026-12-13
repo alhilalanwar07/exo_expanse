@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('invitations', function (Blueprint $table) {
-            $table->foreignId('music_id')->nullable()->constrained('background_music')->nullOnDelete();
-        });
+        if (Schema::hasTable('invitations') && ! Schema::hasColumn('invitations', 'music_id')) {
+            Schema::table('invitations', function (Blueprint $table) {
+                $table->foreignId('music_id')->nullable()->constrained('background_music')->nullOnDelete();
+            });
+        }
     }
 
     /**
@@ -21,9 +23,11 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('invitations', function (Blueprint $table) {
-            $table->dropForeign(['music_id']);
-            $table->dropColumn('music_id');
-        });
+        if (Schema::hasTable('invitations') && Schema::hasColumn('invitations', 'music_id')) {
+            Schema::table('invitations', function (Blueprint $table) {
+                $table->dropForeign(['music_id']);
+                $table->dropColumn('music_id');
+            });
+        }
     }
 };

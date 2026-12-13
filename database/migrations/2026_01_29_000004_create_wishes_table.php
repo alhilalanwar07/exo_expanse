@@ -8,13 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('wishes', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('invitation_id')->constrained()->cascadeOnDelete();
-            $table->string('name');
-            $table->text('message');
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('wishes')) {
+            Schema::create('wishes', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('invitation_id')->constrained()->cascadeOnDelete();
+                $table->string('name');
+                $table->text('message');
+                $table->timestamps();
+            });
+        }
     }
 
     public function down(): void
