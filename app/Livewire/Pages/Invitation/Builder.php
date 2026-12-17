@@ -188,6 +188,38 @@ class Builder extends Component
 
     public $backgroundPhotoUpload = null;
 
+    // Physical gift card (wedding): recipient & address, prefilled with defaults
+    public bool $gift_address_enabled = true;
+
+    public string $gift_recipient = '';
+
+    public string $gift_address = '';
+
+    // Uncropped original behind a cropped mempelai photo (gallery photo or original upload)
+    public ?string $groom_photo_source = null;
+
+    public ?string $bride_photo_source = null;
+
+    public function resetGiftRecipientDefault(): void
+    {
+        $this->gift_recipient = WeddingTypeDefinition::defaultGiftRecipient(
+            $this->groom_nickname,
+            $this->bride_nickname,
+            $this->name_order
+        );
+    }
+
+    public function resetGiftAddressDefault(): void
+    {
+        $this->gift_address = WeddingTypeDefinition::defaultGiftAddress(
+            $this->event_type,
+            $this->akad_address,
+            $this->akad_venue,
+            $this->resepsi_address,
+            $this->resepsi_venue
+        );
+    }
+
     public function applyTextColorPreset(string $hex): void
     {
         $this->text_color = WeddingTypeDefinition::normalizeHexColor($hex);
@@ -500,6 +532,11 @@ class Builder extends Component
             'hashtag' => $this->hashtag,
             'text_color' => $this->text_color,
             'background_photo' => $this->background_photo,
+            'gift_address_enabled' => $this->gift_address_enabled,
+            'gift_recipient' => $this->gift_recipient,
+            'gift_address' => $this->gift_address,
+            'groom_photo_source' => $this->groom_photo_source,
+            'bride_photo_source' => $this->bride_photo_source,
             'turut_mengundang_enabled' => $this->turut_mengundang_enabled,
             'turut_mengundang' => $this->turut_mengundang,
             'rsvp_enabled' => $this->rsvp_enabled,
@@ -687,23 +724,21 @@ class Builder extends Component
         ]);
 
         if ($this->groomPhotoUpload) {
-            if ($this->groom_photo) {
-                Storage::disk('public')->delete($this->groom_photo);
-            }
+            $this->discardMempelaiPhotoFiles('groom');
 
             $imageService = app(ImageService::class);
             $path = $imageService->storeAsWebp($this->groomPhotoUpload, 'invitations/mempelai');
             $this->groom_photo = $path;
+            $this->groom_photo_source = null;
             $this->groomPhotoUpload = null;
         }
     }
 
     public function removeGroomPhoto(): void
     {
-        if ($this->groom_photo) {
-            Storage::disk('public')->delete($this->groom_photo);
-            $this->groom_photo = null;
-        }
+        $this->discardMempelaiPhotoFiles('groom');
+        $this->groom_photo = null;
+        $this->groom_photo_source = null;
     }
 
     public function updatedBridePhotoUpload(): void
@@ -713,23 +748,119 @@ class Builder extends Component
         ]);
 
         if ($this->bridePhotoUpload) {
-            if ($this->bride_photo) {
-                Storage::disk('public')->delete($this->bride_photo);
-            }
+            $this->discardMempelaiPhotoFiles('bride');
 
             $imageService = app(ImageService::class);
             $path = $imageService->storeAsWebp($this->bridePhotoUpload, 'invitations/mempelai');
             $this->bride_photo = $path;
+            $this->bride_photo_source = null;
             $this->bridePhotoUpload = null;
         }
     }
 
     public function removeBridePhoto(): void
     {
-        if ($this->bride_photo) {
-            Storage::disk('public')->delete($this->bride_photo);
-            $this->bride_photo = null;
+        $this->discardMempelaiPhotoFiles('bride');
+        $this->bride_photo = null;
+        $this->bride_photo_source = null;
+    }
+
+    /**
+     * Mempelai photos that may be offered as crop sources: the saved gallery
+     * photos plus the current photo's uncropped original.
+     */
+    public function mempelaiCropSources(string $who): array
+    {
+        if (! in_array($who, ['groom', 'bride'], true)) {
+            return [];
         }
+
+        $sources = [];
+        $original = $this->{$who.'_photo_source'} ?: $this->{$who.'_photo'};
+        if ($this->isUsableMempelaiSource($original)) {
+            $sources[] = ['key' => 'current', 'label' => 'Foto saat ini', 'url' => img_url($original)];
+        }
+
+        foreach ($this->existingPhotos as $photo) {
+            $sources[] = ['key' => 'gallery:'.$photo['id'], 'label' => 'Galeri', 'url' => $photo['url']];
+        }
+
+        return $sources;
+    }
+
+    /**
+     * Crop a mempelai photo from a gallery photo or from the current photo's original.
+     * $crop holds fractions (0..1) of the source image: x, y, w, h.
+     */
+    public function applyMempelaiCrop(string $who, string $source, array $crop): void
+    {
+        if (! in_array($who, ['groom', 'bride'], true)) {
+            return;
+        }
+
+        $sourcePath = null;
+        if ($source === 'current') {
+            $sourcePath = $this->{$who.'_photo_source'} ?: $this->{$who.'_photo'};
+        } elseif (str_starts_with($source, 'gallery:') && $this->invitationId) {
+            $photo = InvitationPhoto::where('invitation_id', $this->invitationId)
+                ->find((int) substr($source, 8));
+            $sourcePath = $photo?->path;
+        }
+
+        if (! $this->isUsableMempelaiSource($sourcePath)) {
+            $this->addError($who.'_photo', 'Foto sumber tidak ditemukan.');
+
+            return;
+        }
+
+        $x = (float) ($crop['x'] ?? 0);
+        $y = (float) ($crop['y'] ?? 0);
+        $w = (float) ($crop['w'] ?? 1);
+        $h = (float) ($crop['h'] ?? 1);
+        if ($w < 0.02 || $h < 0.02 || $x < -0.01 || $y < -0.01 || $x + $w > 1.01 || $y + $h > 1.01) {
+            $this->addError($who.'_photo', 'Area crop tidak valid.');
+
+            return;
+        }
+
+        $path = app(ImageService::class)->cropToWebp($sourcePath, $x, $y, $w, $h, 'invitations/mempelai');
+        if (! $path) {
+            $this->addError($who.'_photo', 'Foto gagal di-crop. Coba foto lain.');
+
+            return;
+        }
+
+        // Old files are kept until the next upload/remove: the change is only
+        // stored when the invitation is saved, so deleting now could break it.
+        $this->{$who.'_photo'} = $path;
+        $this->{$who.'_photo_source'} = $sourcePath;
+        $this->resetErrorBag($who.'_photo');
+    }
+
+    /**
+     * Delete the mempelai photo file(s) this invitation owns (cropped result and
+     * uploaded original), but never a gallery photo used as a crop source.
+     */
+    protected function discardMempelaiPhotoFiles(string $who): void
+    {
+        foreach (array_unique(array_filter([$this->{$who.'_photo'}, $this->{$who.'_photo_source'}])) as $path) {
+            if ($this->isOwnMempelaiFile($path)) {
+                Storage::disk('public')->delete($path);
+            }
+        }
+    }
+
+    protected function isOwnMempelaiFile(?string $path): bool
+    {
+        return is_string($path) && str_starts_with($path, 'invitations/mempelai/') && ! str_contains($path, '..');
+    }
+
+    protected function isUsableMempelaiSource(?string $path): bool
+    {
+        return is_string($path)
+            && str_starts_with($path, 'invitations/')
+            && ! str_contains($path, '..')
+            && Storage::disk('public')->exists($path);
     }
 
     public function updatedQuotePhotoUpload(): void

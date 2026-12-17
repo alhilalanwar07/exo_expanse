@@ -1693,7 +1693,10 @@
     $showLoveStory = count($loveStories) > 0;
 
     // Wedding Gift Accounts
-    $giftAddress = $styles['gift_address'] ?? $invitation->gift_address ?? $mainAddress;
+    // Physical gift card: recipient & address set in the Builder, with defaults
+    $giftAddressEnabled = ! array_key_exists('gift_address_enabled', $styles) || (bool) $styles['gift_address_enabled'];
+    $giftAddress = $giftAddressEnabled ? (trim((string) ($styles['gift_address'] ?? '')) ?: trim((string) $mainAddress)) : '';
+    $giftRecipient = trim((string) ($styles['gift_recipient'] ?? '')) ?: trim($firstNick . ' & ' . $secondNick, ' &');
     $defaultBanks = [
         ['bank' => 'BCA', 'account_number' => '1234567890', 'account_name' => $groomFull],
         ['bank' => 'BNI', 'account_number' => '1234567890', 'account_name' => $brideFull],
@@ -2545,7 +2548,7 @@
                                         </div>
                                         <div class="elementor-element elementor-element-25567066 elementor-widget elementor-widget-heading"
                                             data-widget_type="heading.default">
-                                            <p class="elementor-heading-title elementor-size-default">{{ $coupleTitle }}</p>
+                                            <p class="elementor-heading-title elementor-size-default">{{ $giftRecipient }}</p>
                                         </div>
                                         <div class="elementor-element elementor-element-59feb8a elementor-widget elementor-widget-heading"
                                             data-widget_type="heading.default">

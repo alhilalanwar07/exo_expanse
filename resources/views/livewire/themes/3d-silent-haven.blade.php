@@ -1984,7 +1984,13 @@
     $showLoveStory = count($loveStories) > 0;
 
     // Wedding Gift Accounts
-    $giftAddress = $styles['gift_address'] ?? $invitation->gift_address ?? $mainAddress;
+    // Physical gift card: recipient & address set in the Builder, with defaults
+    $giftAddressEnabled = ! array_key_exists('gift_address_enabled', $styles) || (bool) $styles['gift_address_enabled'];
+    $giftAddress = trim((string) ($styles['gift_address'] ?? '')) ?: trim((string) $mainAddress);
+    $giftRecipient = trim((string) ($styles['gift_recipient'] ?? '')) ?: trim($firstNick . ' & ' . $secondNick, ' &');
+    if (! $giftAddressEnabled) {
+        $giftAddress = '';
+    }
     $defaultBanks = [
         ['bank' => 'BCA', 'account_number' => '1234567890', 'account_name' => $groomFull],
         ['bank' => 'BNI', 'account_number' => '0987654321', 'account_name' => $brideFull],
@@ -2919,7 +2925,7 @@
                                     </div>
                                     <div class="haven-bank-card__body">
                                         <p class="haven-bank-card__label">Nama Penerima</p>
-                                        <p class="haven-bank-card__name">{{ $coupleTitle }}</p>
+                                        <p class="haven-bank-card__name">{{ $giftRecipient }}</p>
                                         <p class="haven-bank-card__label">Alamat Penerima</p>
                                         <p class="haven-bank-card__name haven-bank-card__address">{{ $giftAddress }}</p>
                                     </div>

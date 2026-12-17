@@ -694,7 +694,10 @@
     $showLoveStory = count($loveStories) > 0;
 
     // 8. Wedding Gift Accounts & Physical Gift Address
-    $giftAddress = trim((string) ($styles['gift_address'] ?? $invitation->gift_address ?? $mainAddress));
+    // Physical gift card: recipient & address set in the Builder, with defaults
+    $giftAddressEnabled = ! array_key_exists('gift_address_enabled', $styles) || (bool) $styles['gift_address_enabled'];
+    $giftAddress = $giftAddressEnabled ? (trim((string) ($styles['gift_address'] ?? '')) ?: trim((string) $mainAddress)) : '';
+    $giftRecipient = trim((string) ($styles['gift_recipient'] ?? '')) ?: trim($firstNick . ' & ' . $secondNick, ' &');
     $defaultBanks = [
         ['bank' => 'BCA', 'account_number' => '1234567890', 'account_name' => $groomFull],
         ['bank' => 'BRI', 'account_number' => '0987654321', 'account_name' => $brideFull],
@@ -1311,7 +1314,7 @@
                         </div>
                         <div class="cb-eyebrow">Kirim Kado Fisik</div>
                         <div style="font-size:11px;color:var(--cb-muted);margin-top:6px;">Nama Penerima</div>
-                        <div style="font-family:var(--cb-font-heading);font-size:1.2rem;font-weight:700;color:var(--cb-primary);margin-bottom:6px;">{{ $coupleTitle }}</div>
+                        <div style="font-family:var(--cb-font-heading);font-size:1.2rem;font-weight:700;color:var(--cb-primary);margin-bottom:6px;">{{ $giftRecipient }}</div>
                         <div style="font-size:11px;color:var(--cb-muted);">Alamat Penerima</div>
                         <p style="font-size:13px;color:var(--cb-text);line-height:1.7;margin:4px 0 14px;">{{ $giftAddress }}</p>
                         <button type="button" @click="copyText(@js($giftAddress), 'Alamat pengiriman kado disalin!')" class="cb-btn-outline">

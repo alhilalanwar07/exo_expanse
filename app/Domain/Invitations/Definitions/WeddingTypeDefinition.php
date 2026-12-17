@@ -85,6 +85,55 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
     }
 
     /**
+     * Default "Nama Penerima" for the physical gift card: the couple's nicknames
+     * in the chosen name order (e.g. "Andi & Rina").
+     */
+    public static function defaultGiftRecipient(?string $groomNickname, ?string $brideNickname, string $nameOrder = 'groom_first'): string
+    {
+        $groom = trim((string) $groomNickname);
+        $bride = trim((string) $brideNickname);
+        $names = $nameOrder === 'bride_first' ? [$bride, $groom] : [$groom, $bride];
+
+        return collect($names)->filter(fn ($name) => $name !== '')->implode(' & ');
+    }
+
+    /**
+     * Default "Alamat Penerima" for the physical gift card: the main event address
+     * (resepsi when there is no akad, otherwise akad, then resepsi), same as the themes.
+     */
+    public static function defaultGiftAddress(
+        ?string $eventType,
+        ?string $akadAddress,
+        ?string $akadVenue,
+        ?string $resepsiAddress,
+        ?string $resepsiVenue
+    ): string {
+        $candidates = $eventType === 'resepsi_only'
+            ? [$resepsiAddress, $resepsiVenue]
+            : [$akadAddress, $akadVenue, $resepsiAddress, $resepsiVenue];
+
+        foreach ($candidates as $candidate) {
+            $value = trim((string) $candidate);
+            if ($value !== '') {
+                return $value;
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Store a gift field only when it differs from its default, so an untouched
+     * field keeps following the couple's names / event address.
+     */
+    protected static function giftFieldValue(mixed $value, string $default): string
+    {
+        $trimmed = trim((string) $value);
+
+        return ($trimmed === '' || $trimmed === $default) ? '' : $trimmed;
+    }
+
+    /**
      * Normalize a user supplied color to "#RRGGBB", or '' when empty/invalid
      * (empty means "keep the theme's original colors").
      */
@@ -142,6 +191,9 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
             'turut_mengundang_enabled' => 'boolean',
             'turut_mengundang' => 'nullable|string|max:2000',
             'text_color' => ['nullable', 'string', 'regex:/^#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/'],
+            'gift_address_enabled' => 'boolean',
+            'gift_recipient' => 'nullable|string|max:150',
+            'gift_address' => 'nullable|string|max:500',
         ];
     }
 
@@ -154,6 +206,8 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
             'hashtag' => 'Hashtag pernikahan',
             'turut_mengundang' => 'Daftar turut mengundang',
             'text_color' => 'Warna tulisan',
+            'gift_recipient' => 'Nama penerima kado',
+            'gift_address' => 'Alamat kirim kado',
         ];
     }
 
@@ -182,6 +236,21 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
             'turut_mengundang' => $storedTurutMengundang !== '' ? $storedTurutMengundang : $defaultTurutMengundang,
             'text_color' => self::normalizeHexColor($styles['text_color'] ?? ''),
             'background_photo' => ! empty($styles['background_image']) ? (string) $styles['background_image'] : null,
+            'gift_address_enabled' => array_key_exists('gift_address_enabled', $styles) ? (bool) $styles['gift_address_enabled'] : true,
+            'gift_recipient' => trim((string) ($styles['gift_recipient'] ?? '')) !== ''
+                ? trim((string) $styles['gift_recipient'])
+                : self::defaultGiftRecipient($invitation->groom_nickname, $invitation->bride_nickname, $nameOrder),
+            'gift_address' => trim((string) ($styles['gift_address'] ?? '')) !== ''
+                ? trim((string) $styles['gift_address'])
+                : self::defaultGiftAddress(
+                    $styles['event_type'] ?? null,
+                    $invitation->akad_address,
+                    $invitation->akad_venue,
+                    $invitation->resepsi_address,
+                    $invitation->resepsi_venue
+                ),
+            'groom_photo_source' => ! empty($styles['groom_photo_source']) ? (string) $styles['groom_photo_source'] : null,
+            'bride_photo_source' => ! empty($styles['bride_photo_source']) ? (string) $styles['bride_photo_source'] : null,
         ];
     }
 
@@ -292,6 +361,23 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
                 'turut_mengundang' => $turutMengundangValue,
                 'text_color' => self::normalizeHexColor($state['text_color'] ?? ''),
                 'background_image' => ! empty($state['background_photo']) ? (string) $state['background_photo'] : null,
+                'gift_address_enabled' => (bool) ($state['gift_address_enabled'] ?? true),
+                'gift_recipient' => self::giftFieldValue(
+                    $state['gift_recipient'] ?? '',
+                    self::defaultGiftRecipient($state['groom_nickname'] ?? null, $state['bride_nickname'] ?? null, $nameOrder)
+                ),
+                'gift_address' => self::giftFieldValue(
+                    $state['gift_address'] ?? '',
+                    self::defaultGiftAddress(
+                        $eventType,
+                        $state['akad_address'] ?? null,
+                        $state['akad_venue'] ?? null,
+                        $state['resepsi_address'] ?? null,
+                        $state['resepsi_venue'] ?? null
+                    )
+                ),
+                'groom_photo_source' => ! empty($state['groom_photo_source']) ? (string) $state['groom_photo_source'] : null,
+                'bride_photo_source' => ! empty($state['bride_photo_source']) ? (string) $state['bride_photo_source'] : null,
             ]),
             'custom_fonts' => [
                 'heading' => $state['settings']['font_heading'] ?? null,
