@@ -15,6 +15,12 @@ class ImageService
     public const SERVED_MAX_DIMENSION = 1600;
 
     /**
+     * Bump when the watermark look changes so cached copies are regenerated.
+     * v2: fainter watermark (Dec 2026).
+     */
+    public const WATERMARK_VERSION = 2;
+
+    /**
      * Encode a storage path into an opaque URL token.
      */
     public static function encodePath(string $path): string
@@ -286,6 +292,7 @@ class ImageService
         if ($size && max($size[0], $size[1]) > 1280) {
             $cacheKey .= '|'.static::SERVED_MAX_DIMENSION;
         }
+        $cacheKey .= '|wm'.static::WATERMARK_VERSION;
         $cachePath = $cacheDir.DIRECTORY_SEPARATOR.sha1($cacheKey).'.webp';
         $sourceMtime = @filemtime($absolutePath) ?: 0;
 
@@ -346,9 +353,9 @@ class ImageService
         $width = imagesx($image);
         $height = imagesy($image);
 
-        // Semi-transparent white for watermark
-        $color = imagecolorallocatealpha($image, 255, 255, 255, 80);
-        $shadow = imagecolorallocatealpha($image, 0, 0, 0, 100);
+        // Faint white watermark (GD alpha: 0 = opaque, 127 = fully transparent)
+        $color = imagecolorallocatealpha($image, 255, 255, 255, 102);
+        $shadow = imagecolorallocatealpha($image, 0, 0, 0, 116);
 
         // Use built-in GD font (size 5 = largest)
         $font = 5;
@@ -367,7 +374,7 @@ class ImageService
 
         // Also add diagonal repeated watermark for extra protection
         if ($width > 300 && $height > 300) {
-            $diagonalColor = imagecolorallocatealpha($image, 255, 255, 255, 105);
+            $diagonalColor = imagecolorallocatealpha($image, 255, 255, 255, 117);
             $spacing = 200;
 
             for ($dy = -$height; $dy < $height * 2; $dy += $spacing) {

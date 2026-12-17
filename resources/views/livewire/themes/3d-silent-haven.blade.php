@@ -196,11 +196,25 @@
             }
 
             .elementor-1556 .elementor-element.elementor-element-60d49de4 {
-                margin: 4px 0 clamp(4px, 0.9dvh, 10px) 0 !important;
+                margin: clamp(8px, 1.4dvh, 14px) 0 clamp(8px, 1.4dvh, 14px) 0 !important;
                 width: 100%;
                 display: flex;
                 justify-content: center;
                 flex-shrink: 0;
+            }
+
+            .elementor-1556 .haven-cover-date {
+                text-align: center;
+                margin: 0 !important;
+            }
+
+            .elementor-1556 .haven-cover-date .elementor-heading-title {
+                font-family: "Caudex", serif !important;
+                font-size: clamp(13px, 1.9dvh, 15px) !important;
+                letter-spacing: 0.18em;
+                line-height: 1.4 !important;
+                color: #645345;
+                text-shadow: 0 1px 6px rgba(255, 250, 244, 0.85);
             }
 
             .elementor-1556 .elementor-element.elementor-element-5ea97105 .elementor-heading-title {
@@ -229,10 +243,14 @@
 
             /* Safari-Safe Explicit Portrait Frame Wrappers */
             .haven-cover-frame {
-                width: clamp(114px, min(37vw, 20dvh), 156px);
-                height: clamp(164px, min(52vw, 29dvh), 228px);
+                width: clamp(128px, min(46vw, 24dvh), 196px);
+                height: auto;
+                aspect-ratio: 156 / 228;
                 border-radius: 255px;
-                box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.5);
+                border: 2px solid var(--haven-text-color, #645345);
+                outline: 1px solid var(--haven-text-color, #AC873C);
+                outline-offset: 5px;
+                box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
                 overflow: hidden;
                 flex-shrink: 0;
                 box-sizing: border-box;
@@ -388,8 +406,13 @@
                 }
 
                 .haven-cover-frame {
-                    width: clamp(114px, min(13.5vw, 20vh), 165px);
-                    height: clamp(164px, min(19.5vw, 29vh), 238px);
+                    width: clamp(124px, min(15.5vw, 23vh), 190px);
+                    height: auto;
+                }
+
+                /* The left sidebar already shows the date on desktop */
+                .elementor-1556 .haven-cover-date {
+                    display: none !important;
                 }
 
                 .elementor-1556 .elementor-element.elementor-element-2b7d33e9 .elementor-heading-title,
@@ -2262,6 +2285,10 @@
                         <div class="elementor-element elementor-element-4ff5eb81 animated-slow custom-font-cover elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"zoomIn"}' data-widget_type="heading.default">
                             <h2 class="elementor-heading-title elementor-size-default haven-one-line">{{ $coupleTitle }}</h2>
+                        </div>
+                        <div class="elementor-element haven-cover-date animated-slow elementor-invisible elementor-widget elementor-widget-heading"
+                            data-settings='{"_animation":"zoomIn"}' data-widget_type="heading.default">
+                            <p class="elementor-heading-title elementor-size-default">{{ $displayDate }}</p>
                         </div>
                         @if($coverPhotoUrl)
                             <div class="elementor-element elementor-element-60d49de4 animated-slow elementor-invisible elementor-widget elementor-widget-image"
