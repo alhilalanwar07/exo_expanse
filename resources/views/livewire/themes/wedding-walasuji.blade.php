@@ -288,7 +288,10 @@
     $showLoveStory = count($loveStories) > 0;
 
     // Wedding Gift Accounts
-    $giftAddress = $styles['gift_address'] ?? $invitation->gift_address ?? '';
+    // Physical gift card: recipient & address set in the Builder, with defaults
+    $giftAddressEnabled = ! array_key_exists('gift_address_enabled', $styles) || (bool) $styles['gift_address_enabled'];
+    $giftAddress = $giftAddressEnabled ? (trim((string) ($styles['gift_address'] ?? '')) ?: trim((string) $mainAddress)) : '';
+    $giftRecipient = trim((string) ($styles['gift_recipient'] ?? '')) ?: trim($firstNick . ' & ' . $secondNick, ' &');
     $defaultBanks = [
         ['bank' => 'BCA', 'account_number' => '1234567890', 'account_name' => $groomFull],
         ['bank' => 'MANDIRI', 'account_number' => '0987654321', 'account_name' => $brideFull],
@@ -1651,6 +1654,7 @@
                                 <div class="wl-card-inner" style="background-image: url('{{ $slots['card_songket_grid'] }}'); text-align: center; padding: 24px 20px;">
                                     <div class="wl-card-body">
                                         <p class="wl-eyebrow-red" style="margin-bottom: 4px;">KIRIM KADO FISIK</p>
+                                        <p style="font-size: 13px; font-weight: 600; color: var(--wl-ink); margin: 0 0 4px;">{{ $giftRecipient }}</p>
                                         <p style="font-size: 12.5px; color: var(--wl-ink); line-height: 1.6; margin: 0 0 14px;">{{ $giftAddress }}</p>
                                         <button type="button" @click="copyText(@js($giftAddress), 'Alamat pengiriman kado')" class="wl-btn wl-btn-soft">Salin Alamat</button>
                                     </div>

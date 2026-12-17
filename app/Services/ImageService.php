@@ -416,6 +416,59 @@ class ImageService
      * @param  int  $maxDimension  Max width/height in pixels before downscaling
      * @return string|false The stored path relative to the disk, or false on failure
      */
+    /**
+     * Crop a stored image to a new WebP file. x, y, w, h are fractions (0..1)
+     * of the source image. Returns the new storage path, or false on failure.
+     */
+    public function cropToWebp(string $relativePath, float $x, float $y, float $w, float $h, string $directory, int $maxDimension = 1200, int $quality = 82): string|false
+    {
+        $absolutePath = Storage::disk('public')->path($relativePath);
+        if (! is_file($absolutePath)) {
+            return false;
+        }
+
+        $image = $this->decodeGdImage($absolutePath);
+        if (! $image) {
+            return false;
+        }
+
+        $sw = imagesx($image);
+        $sh = imagesy($image);
+
+        $cx = (int) round(max(0, min(1, $x)) * $sw);
+        $cy = (int) round(max(0, min(1, $y)) * $sh);
+        $cw = (int) round(max(0, min(1, $w)) * $sw);
+        $ch = (int) round(max(0, min(1, $h)) * $sh);
+        $cw = max(1, min($cw, $sw - $cx));
+        $ch = max(1, min($ch, $sh - $cy));
+
+        $scale = min(1, $maxDimension / max($cw, $ch));
+        $ow = max(1, (int) round($cw * $scale));
+        $oh = max(1, (int) round($ch * $scale));
+
+        $output = imagecreatetruecolor($ow, $oh);
+        imagealphablending($output, false);
+        imagesavealpha($output, true);
+        imagecopyresampled($output, $image, 0, 0, $cx, $cy, $ow, $oh, $cw, $ch);
+        imagedestroy($image);
+
+        $path = rtrim($directory, '/').'/'.Str::random(40).'.webp';
+        $tempPath = tempnam(sys_get_temp_dir(), 'crop');
+        $ok = imagewebp($output, $tempPath, $quality);
+        imagedestroy($output);
+
+        if (! $ok) {
+            @unlink($tempPath);
+
+            return false;
+        }
+
+        Storage::disk('public')->put($path, file_get_contents($tempPath));
+        @unlink($tempPath);
+
+        return $path;
+    }
+
     public function storeAsWebp(UploadedFile $file, string $directory, int $quality = 78, int $maxDimension = 1280): string|false
     {
         $extension = strtolower($file->getClientOriginalExtension());
