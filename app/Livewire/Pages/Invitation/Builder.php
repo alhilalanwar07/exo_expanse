@@ -195,10 +195,25 @@ class Builder extends Component
 
     public string $gift_address = '';
 
-    // Uncropped original behind a cropped mempelai photo (gallery photo or original upload)
+    // Uncropped original behind a cropped photo (gallery photo or original upload)
     public ?string $groom_photo_source = null;
 
     public ?string $bride_photo_source = null;
+
+    public ?string $quote_photo_source = null;
+
+    public ?string $cover_photo_source = null;
+
+    /**
+     * Single-photo targets that can be picked from the gallery and cropped:
+     * photo property, original-source property, storage directory, error key.
+     */
+    protected const CROP_TARGETS = [
+        'groom' => ['photo' => 'groom_photo', 'source' => 'groom_photo_source', 'dir' => 'invitations/mempelai', 'error' => 'groom_photo'],
+        'bride' => ['photo' => 'bride_photo', 'source' => 'bride_photo_source', 'dir' => 'invitations/mempelai', 'error' => 'bride_photo'],
+        'quote' => ['photo' => 'quote_photo', 'source' => 'quote_photo_source', 'dir' => 'invitations/quotes', 'error' => 'quotePhotoUpload'],
+        'cover' => ['photo' => 'cover_photo', 'source' => 'cover_photo_source', 'dir' => 'invitations/covers', 'error' => 'coverPhotoUpload'],
+    ];
 
     public function resetGiftRecipientDefault(): void
     {
@@ -537,6 +552,8 @@ class Builder extends Component
             'gift_address' => $this->gift_address,
             'groom_photo_source' => $this->groom_photo_source,
             'bride_photo_source' => $this->bride_photo_source,
+            'quote_photo_source' => $this->quote_photo_source,
+            'cover_photo_source' => $this->cover_photo_source,
             'turut_mengundang_enabled' => $this->turut_mengundang_enabled,
             'turut_mengundang' => $this->turut_mengundang,
             'rsvp_enabled' => $this->rsvp_enabled,
@@ -694,37 +711,35 @@ class Builder extends Component
     public function updatedCoverPhotoUpload(): void
     {
         $this->validate([
-            'coverPhotoUpload' => 'image|max:5120', // 5MB
+            'coverPhotoUpload' => 'image|max:10240', // 10MB (HD originals)
         ]);
 
         if ($this->coverPhotoUpload) {
-            if ($this->cover_photo) {
-                Storage::disk('public')->delete($this->cover_photo);
-            }
+            $this->discardTargetPhotoFiles('cover');
 
             $imageService = app(ImageService::class);
             $path = $imageService->storeAsWebp($this->coverPhotoUpload, 'invitations/covers');
             $this->cover_photo = $path;
+            $this->cover_photo_source = null;
             $this->coverPhotoUpload = null;
         }
     }
 
     public function removeCoverPhoto(): void
     {
-        if ($this->cover_photo) {
-            Storage::disk('public')->delete($this->cover_photo);
-            $this->cover_photo = null;
-        }
+        $this->discardTargetPhotoFiles('cover');
+        $this->cover_photo = null;
+        $this->cover_photo_source = null;
     }
 
     public function updatedGroomPhotoUpload(): void
     {
         $this->validate([
-            'groomPhotoUpload' => 'image|max:5120', // 5MB
+            'groomPhotoUpload' => 'image|max:10240', // 10MB (HD originals)
         ]);
 
         if ($this->groomPhotoUpload) {
-            $this->discardMempelaiPhotoFiles('groom');
+            $this->discardTargetPhotoFiles('groom');
 
             $imageService = app(ImageService::class);
             $path = $imageService->storeAsWebp($this->groomPhotoUpload, 'invitations/mempelai');
@@ -736,7 +751,7 @@ class Builder extends Component
 
     public function removeGroomPhoto(): void
     {
-        $this->discardMempelaiPhotoFiles('groom');
+        $this->discardTargetPhotoFiles('groom');
         $this->groom_photo = null;
         $this->groom_photo_source = null;
     }
@@ -744,11 +759,11 @@ class Builder extends Component
     public function updatedBridePhotoUpload(): void
     {
         $this->validate([
-            'bridePhotoUpload' => 'image|max:5120', // 5MB
+            'bridePhotoUpload' => 'image|max:10240', // 10MB (HD originals)
         ]);
 
         if ($this->bridePhotoUpload) {
-            $this->discardMempelaiPhotoFiles('bride');
+            $this->discardTargetPhotoFiles('bride');
 
             $imageService = app(ImageService::class);
             $path = $imageService->storeAsWebp($this->bridePhotoUpload, 'invitations/mempelai');
@@ -760,7 +775,7 @@ class Builder extends Component
 
     public function removeBridePhoto(): void
     {
-        $this->discardMempelaiPhotoFiles('bride');
+        $this->discardTargetPhotoFiles('bride');
         $this->bride_photo = null;
         $this->bride_photo_source = null;
     }
@@ -779,14 +794,32 @@ class Builder extends Component
 
         $sources = [];
         if ($this->isUsablePhotoSource($current)) {
-            $sources[] = ['key' => 'current', 'label' => 'Foto saat ini', 'url' => img_url($current)];
+            $sources[] = ['key' => 'current', 'label' => 'Foto saat ini', 'url' => img_url($current)] + $this->storedImageSize($current);
         }
 
         foreach ($this->existingPhotos as $photo) {
-            $sources[] = ['key' => 'gallery:'.$photo['id'], 'label' => 'Galeri', 'url' => $photo['url']];
+            $sources[] = ['key' => 'gallery:'.$photo['id'], 'label' => 'Galeri', 'url' => $photo['url']] + $this->storedImageSize($photo['path']);
         }
 
         return $sources;
+    }
+
+    /**
+     * Pixel size of a stored image (['w' => .., 'h' => ..]), so the cropper can
+     * show the real output resolution. Memoized per request.
+     */
+    protected function storedImageSize(?string $path): array
+    {
+        static $sizes = [];
+        if (! $path) {
+            return ['w' => 0, 'h' => 0];
+        }
+
+        return $sizes[$path] ??= (function () use ($path) {
+            $size = @getimagesize(Storage::disk('public')->path($path));
+
+            return ['w' => (int) ($size[0] ?? 0), 'h' => (int) ($size[1] ?? 0)];
+        })();
     }
 
     /**
@@ -828,7 +861,7 @@ class Builder extends Component
         }
 
         $isStory = str_starts_with($target, 'story:');
-        $directory = $isStory ? 'invitations/love-story' : 'invitations/mempelai';
+        $directory = $isStory ? 'invitations/love-story' : self::CROP_TARGETS[$target]['dir'];
         $path = app(ImageService::class)->cropToWebp($sourcePath, $x, $y, $w, $h, $directory);
         if (! $path) {
             $this->addError($errorKey, 'Foto gagal di-crop. Coba foto lain.');
@@ -843,8 +876,8 @@ class Builder extends Component
             $this->love_story[$index]['image'] = $path;
             $this->love_story[$index]['image_source'] = $sourcePath;
         } else {
-            $this->{$target.'_photo'} = $path;
-            $this->{$target.'_photo_source'} = $sourcePath;
+            $this->{self::CROP_TARGETS[$target]['photo']} = $path;
+            $this->{self::CROP_TARGETS[$target]['source']} = $sourcePath;
         }
         $this->resetErrorBag($errorKey);
     }
@@ -855,8 +888,10 @@ class Builder extends Component
      */
     protected function cropTargetCurrentSource(string $target): string|false|null
     {
-        if (in_array($target, ['groom', 'bride'], true)) {
-            return $this->{$target.'_photo_source'} ?: $this->{$target.'_photo'};
+        if (isset(self::CROP_TARGETS[$target])) {
+            $config = self::CROP_TARGETS[$target];
+
+            return $this->{$config['source']} ?: $this->{$config['photo']};
         }
 
         if (preg_match('/^story:(\d+)$/', $target, $matches) && isset($this->love_story[(int) $matches[1]])) {
@@ -872,25 +907,22 @@ class Builder extends Component
     {
         return str_starts_with($target, 'story:')
             ? 'loveStoryPhotoUploads.'.substr($target, 6)
-            : $target.'_photo';
+            : (self::CROP_TARGETS[$target]['error'] ?? $target);
     }
 
     /**
-     * Delete the mempelai photo file(s) this invitation owns (cropped result and
-     * uploaded original), but never a gallery photo used as a crop source.
+     * Delete a single-photo target's own files (cropped result and uploaded
+     * original) inside its directory, never a gallery photo used as a source.
      */
-    protected function discardMempelaiPhotoFiles(string $who): void
+    protected function discardTargetPhotoFiles(string $target): void
     {
-        foreach (array_unique(array_filter([$this->{$who.'_photo'}, $this->{$who.'_photo_source'}])) as $path) {
-            if ($this->isOwnMempelaiFile($path)) {
+        $config = self::CROP_TARGETS[$target];
+        $prefix = $config['dir'].'/';
+        foreach (array_unique(array_filter([$this->{$config['photo']}, $this->{$config['source']}])) as $path) {
+            if (is_string($path) && str_starts_with($path, $prefix) && ! str_contains($path, '..')) {
                 Storage::disk('public')->delete($path);
             }
         }
-    }
-
-    protected function isOwnMempelaiFile(?string $path): bool
-    {
-        return is_string($path) && str_starts_with($path, 'invitations/mempelai/') && ! str_contains($path, '..');
     }
 
     protected function isOwnLoveStoryFile(?string $path): bool
@@ -923,33 +955,31 @@ class Builder extends Component
     public function updatedQuotePhotoUpload(): void
     {
         $this->validate([
-            'quotePhotoUpload' => 'image|max:5120', // 5MB
+            'quotePhotoUpload' => 'image|max:10240', // 10MB (HD originals)
         ]);
 
         if ($this->quotePhotoUpload) {
-            if ($this->quote_photo) {
-                Storage::disk('public')->delete($this->quote_photo);
-            }
+            $this->discardTargetPhotoFiles('quote');
 
             $imageService = app(ImageService::class);
             $path = $imageService->storeAsWebp($this->quotePhotoUpload, 'invitations/quotes');
             $this->quote_photo = $path;
+            $this->quote_photo_source = null;
             $this->quotePhotoUpload = null;
         }
     }
 
     public function removeQuotePhoto(): void
     {
-        if ($this->quote_photo) {
-            Storage::disk('public')->delete($this->quote_photo);
-            $this->quote_photo = null;
-        }
+        $this->discardTargetPhotoFiles('quote');
+        $this->quote_photo = null;
+        $this->quote_photo_source = null;
     }
 
     public function updatedBackgroundPhotoUpload(): void
     {
         $this->validate([
-            'backgroundPhotoUpload' => 'image|max:5120', // 5MB
+            'backgroundPhotoUpload' => 'image|max:10240', // 10MB (HD originals)
         ]);
 
         if ($this->backgroundPhotoUpload) {
@@ -975,7 +1005,7 @@ class Builder extends Component
     public function updatedChildPhotoUpload(): void
     {
         $this->validate([
-            'childPhotoUpload' => 'image|max:5120', // 5MB
+            'childPhotoUpload' => 'image|max:10240', // 10MB (HD originals)
         ]);
 
         if ($this->childPhotoUpload) {
@@ -1003,7 +1033,7 @@ class Builder extends Component
     public function updatedCelebrantPhotoUpload(): void
     {
         $this->validate([
-            'celebrantPhotoUpload' => 'image|max:5120', // 5MB
+            'celebrantPhotoUpload' => 'image|max:10240', // 10MB (HD originals)
         ]);
 
         if ($this->celebrantPhotoUpload) {
@@ -1043,7 +1073,7 @@ class Builder extends Component
     public function updatedPhotos(): void
     {
         $this->validate([
-            'photos.*' => 'image|max:5120', // 5MB per photo
+            'photos.*' => 'image|max:10240', // 10MB per photo (HD originals)
         ]);
     }
 
@@ -1194,7 +1224,7 @@ class Builder extends Component
         }
 
         $this->validate([
-            'loveStoryPhotoUploads.'.$key => 'image|max:5120', // 5MB
+            'loveStoryPhotoUploads.'.$key => 'image|max:10240', // 10MB (HD originals)
         ], [], [
             'loveStoryPhotoUploads.'.$key => 'Foto cerita',
         ]);

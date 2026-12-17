@@ -295,10 +295,25 @@
                                         <input type="file" wire:model="coverPhotoUpload" accept="image/*" class="hidden">
                                         <div class="text-4xl mb-2">📷</div>
                                         <p class="text-slate-500 dark:text-slate-400">Klik untuk upload foto cover</p>
-                                        <p class="text-xs text-slate-400 mt-1">Max 5MB (JPG, PNG)</p>
+                                        <p class="text-xs text-slate-400 mt-1">Max 10MB (JPG, PNG)</p>
                                     </label>
                                 @endif
+                                @php
+                                    $coverCropSources = $this->photoCropSources('cover');
+                                    $coverCurrentSources = array_values(array_filter($coverCropSources, fn ($item) => $item['key'] === 'current'));
+                                @endphp
+                                @if(count($existingPhotos) > 0 || count($coverCurrentSources) > 0)
+                                    <div class="mt-2 flex flex-wrap gap-2">
+                                        @if(count($existingPhotos) > 0)
+                                            <button type="button" x-on:click="$dispatch('open-mempelai-cropper', { target: 'cover', title: 'Foto Cover', sources: @js($coverCropSources), ratios: [{ label: 'Potret 2:3', value: 2 / 3 }, { label: '3:4', value: 3 / 4 }, { label: 'Kotak 1:1', value: 1 }, { label: 'Lanskap 4:3', value: 4 / 3 }] })" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">🖼️ Pilih dari Galeri</button>
+                                        @endif
+                                        @if(count($coverCurrentSources) > 0)
+                                            <button type="button" x-on:click="$dispatch('open-mempelai-cropper', { target: 'cover', title: 'Foto Cover', sources: @js($coverCurrentSources), ratios: [{ label: 'Potret 2:3', value: 2 / 3 }, { label: '3:4', value: 3 / 4 }, { label: 'Kotak 1:1', value: 1 }, { label: 'Lanskap 4:3', value: 4 / 3 }] })" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">✂️ Atur Crop</button>
+                                        @endif
+                                    </div>
+                                @endif
                                 <div wire:loading wire:target="coverPhotoUpload" class="mt-2 text-rose-500">Mengupload...</div>
+                                @error('coverPhotoUpload') <span class="block text-rose-500 text-sm mt-1">{{ $message }}</span> @enderror
                             </div>
                         </div>
                     @endif
@@ -587,7 +602,7 @@
                                                         <span>📷</span> Upload foto untuk momen ini
                                                         <input type="file" wire:model="loveStoryPhotoUploads.{{ $index }}" accept="image/*" class="hidden">
                                                     </label>
-                                                    <p class="text-[11px] text-slate-400 mt-1">Kalau kosong, tema memakai foto dari galeri. Max 5MB.</p>
+                                                    <p class="text-[11px] text-slate-400 mt-1">Kalau kosong, tema memakai foto dari galeri. Max 10MB.</p>
                                                 @endif
                                                 @php
                                                     $storyCropSources = $this->photoCropSources('story:'.$index);
@@ -792,7 +807,7 @@
                                         <input type="file" wire:model="photos" accept="image/*" multiple class="hidden">
                                         <div class="text-5xl mb-3">📷</div>
                                         <p class="text-slate-600 dark:text-slate-300 font-medium">Klik untuk upload foto galeri</p>
-                                        <p class="text-xs text-slate-400 mt-1">Bisa pilih beberapa foto sekaligus (max 5MB per foto)</p>
+                                        <p class="text-xs text-slate-400 mt-1">Bisa pilih beberapa foto sekaligus (max 10MB per foto). Untuk hasil HD, upload file foto asli, bukan foto yang sudah dikirim lewat WhatsApp.</p>
                                     </label>
                                     <div wire:loading wire:target="photos" class="mt-3 text-center text-rose-500">
                                         <svg class="animate-spin w-6 h-6 mx-auto" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
@@ -1452,7 +1467,7 @@
                                                     <input type="file" wire:model="backgroundPhotoUpload" accept="image/*" class="hidden">
                                                     <div class="text-3xl mb-1.5">🖼️</div>
                                                     <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Klik untuk upload foto background</p>
-                                                    <p class="text-xs text-slate-400 mt-1">Disarankan foto potret (vertikal). Max 5MB (JPG, PNG)</p>
+                                                    <p class="text-xs text-slate-400 mt-1">Disarankan foto potret (vertikal). Max 10MB (JPG, PNG)</p>
                                                 </label>
                                             @endif
                                             <div wire:loading wire:target="backgroundPhotoUpload" class="mt-2 text-sm text-rose-500">Mengupload foto background...</div>
@@ -1491,8 +1506,22 @@
                                             <input type="file" wire:model="quotePhotoUpload" accept="image/*" class="hidden">
                                             <div class="text-3xl mb-1.5">📷</div>
                                             <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Klik untuk upload foto kutipan (opsional)</p>
-                                            <p class="text-xs text-slate-400 mt-1">Opsional — kosongkan jika tidak ingin menampilkan foto pada bagian kutipan. Max 5MB (JPG, PNG)</p>
+                                            <p class="text-xs text-slate-400 mt-1">Opsional — kosongkan jika tidak ingin menampilkan foto pada bagian kutipan. Max 10MB (JPG, PNG)</p>
                                         </label>
+                                    @endif
+                                    @php
+                                        $quoteCropSources = $this->photoCropSources('quote');
+                                        $quoteCurrentSources = array_values(array_filter($quoteCropSources, fn ($item) => $item['key'] === 'current'));
+                                    @endphp
+                                    @if(count($existingPhotos) > 0 || count($quoteCurrentSources) > 0)
+                                        <div class="mt-2 flex flex-wrap gap-2">
+                                            @if(count($existingPhotos) > 0)
+                                                <button type="button" x-on:click="$dispatch('open-mempelai-cropper', { target: 'quote', title: 'Foto Kutipan', sources: @js($quoteCropSources), ratios: [{ label: 'Potret 2:3', value: 2 / 3 }, { label: '3:4', value: 3 / 4 }, { label: 'Kotak 1:1', value: 1 }, { label: 'Lanskap 4:3', value: 4 / 3 }] })" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">🖼️ Pilih dari Galeri</button>
+                                            @endif
+                                            @if(count($quoteCurrentSources) > 0)
+                                                <button type="button" x-on:click="$dispatch('open-mempelai-cropper', { target: 'quote', title: 'Foto Kutipan', sources: @js($quoteCurrentSources), ratios: [{ label: 'Potret 2:3', value: 2 / 3 }, { label: '3:4', value: 3 / 4 }, { label: 'Kotak 1:1', value: 1 }, { label: 'Lanskap 4:3', value: 4 / 3 }] })" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">✂️ Atur Crop</button>
+                                            @endif
+                                        </div>
                                     @endif
                                     <div wire:loading wire:target="quotePhotoUpload" class="mt-2 text-sm text-rose-500">Mengupload foto kutipan...</div>
                                     @error('quotePhotoUpload') <span class="block text-rose-500 text-sm mt-1">{{ $message }}</span> @enderror
@@ -1577,7 +1606,7 @@
     </div>
     {{-- Photo picker & cropper (mempelai + love story) --}}
     <div x-data="{
-                isOpen: false, target: 'groom', title: '', sources: [], source: null, src: null,
+                isOpen: false, target: 'groom', title: '', sources: [], source: null, src: null, srcW: 0, srcH: 0,
                 ratio: 2 / 3, nw: 0, nh: 0, fw: 0, fh: 0, zoom: 1, ox: 0, oy: 0, drag: null, saving: false,
                 ratios: [], defaultRatios: [{ label: 'Potret 2:3', value: 2 / 3 }, { label: '3:4', value: 3 / 4 }, { label: 'Kotak 1:1', value: 1 }],
                 open(detail) {
@@ -1591,7 +1620,14 @@
                     if (this.sources.length === 1) this.pick(this.sources[0]);
                 },
                 close() { if (!this.saving) { this.isOpen = false; this.drag = null; } },
-                pick(item) { this.nw = 0; this.source = item.key; this.src = item.url; },
+                pick(item) { this.nw = 0; this.source = item.key; this.src = item.url; this.srcW = item.w || 0; this.srcH = item.h || 0; },
+                outSize() {
+                    if (!this.nw || !this.fw) return null;
+                    const s = this.scale();
+                    const fullW = this.srcW || this.nw, fullH = this.srcH || this.nh;
+                    return { w: Math.round(this.fw / s / this.nw * fullW), h: Math.round(this.fh / s / this.nh * fullH) };
+                },
+                isLowRes() { const o = this.outSize(); return !!o && Math.max(o.w, o.h) < 900; },
                 onLoad(event) {
                     this.nw = event.target.naturalWidth; this.nh = event.target.naturalHeight;
                     this.$nextTick(() => this.reset());
@@ -1694,6 +1730,11 @@
                             <input type="range" min="1" max="4" step="0.01" :value="zoom" x-on:input="setZoom($event.target.value)" class="flex-1 accent-rose-500">
                         </label>
                         <p class="text-xs text-slate-500 dark:text-slate-400">Geser foto untuk mengatur posisi, gunakan zoom untuk memperbesar. Foto asli tidak diubah.</p>
+                            <p x-show="outSize()" class="text-xs" :class="isLowRes() ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'">
+                                <span x-text="outSize() ? 'Resolusi hasil: ' + outSize().w + ' × ' + outSize().h + ' px' : ''"></span>
+                                <span x-show="isLowRes()"> · kurang tajam (belum HD). Kurangi zoom, atau upload foto asli beresolusi tinggi ke galeri.</span>
+                                <span x-show="!isLowRes()"> · tajam</span>
+                            </p>
                         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                             <button type="button" x-show="sources.length > 1" x-on:click="source = null" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-200">← Pilih foto lain</button>
                             <div class="flex gap-2 ml-auto">

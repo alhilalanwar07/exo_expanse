@@ -251,6 +251,8 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
                 ),
             'groom_photo_source' => ! empty($styles['groom_photo_source']) ? (string) $styles['groom_photo_source'] : null,
             'bride_photo_source' => ! empty($styles['bride_photo_source']) ? (string) $styles['bride_photo_source'] : null,
+            'quote_photo_source' => ! empty($styles['quote_image_source']) ? (string) $styles['quote_image_source'] : null,
+            'cover_photo_source' => ! empty($styles['cover_image_source']) ? (string) $styles['cover_image_source'] : null,
         ];
     }
 
@@ -378,6 +380,8 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
                 ),
                 'groom_photo_source' => ! empty($state['groom_photo_source']) ? (string) $state['groom_photo_source'] : null,
                 'bride_photo_source' => ! empty($state['bride_photo_source']) ? (string) $state['bride_photo_source'] : null,
+                'quote_image_source' => ! empty($state['quote_photo_source']) ? (string) $state['quote_photo_source'] : null,
+                'cover_image_source' => ! empty($state['cover_photo_source']) ? (string) $state['cover_photo_source'] : null,
             ]),
             'custom_fonts' => [
                 'heading' => $state['settings']['font_heading'] ?? null,
