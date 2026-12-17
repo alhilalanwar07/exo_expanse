@@ -35,9 +35,9 @@
         <div class="flex flex-col sm:flex-row items-center gap-4 bg-white/80 dark:bg-slate-800/70 rounded-xl p-4 border border-emerald-100 dark:border-slate-700">
             @php $childPhoto = data_get($event_data, 'child.photo'); @endphp
             @if($childPhoto)
-                <div class="relative shrink-0">
+                <div class="shrink-0 flex flex-col items-center gap-2">
                     <img src="{{ img_url($childPhoto) }}" alt="Foto Bayi" class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md">
-                    <button wire:click="removeChildPhoto" type="button" title="Hapus Foto" class="absolute -top-1 -right-1 w-7 h-7 bg-red-500 text-white rounded-full flex items-center justify-center text-xs shadow hover:bg-red-600">✕</button>
+                    <x-builder.delete-button method="removeChildPhoto" :image="img_url($childPhoto)" label="Hapus Foto" compact />
                 </div>
             @else
                 <div class="w-24 h-24 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-4xl shadow-md shrink-0">

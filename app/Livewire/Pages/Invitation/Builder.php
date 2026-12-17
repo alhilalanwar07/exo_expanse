@@ -706,6 +706,8 @@ class Builder extends Component
             }
             $this->music_url = null;
         }
+
+        $this->dispatch('toast', message: 'Musik dihapus. Klik Simpan agar perubahan tersimpan.', type: 'deleted');
     }
 
     public function updatedCoverPhotoUpload(): void
@@ -730,6 +732,8 @@ class Builder extends Component
         $this->discardTargetPhotoFiles('cover');
         $this->cover_photo = null;
         $this->cover_photo_source = null;
+
+        $this->dispatch('toast', message: 'Foto cover dihapus. Klik Simpan agar perubahan tersimpan.', type: 'deleted');
     }
 
     public function updatedGroomPhotoUpload(): void
@@ -754,6 +758,8 @@ class Builder extends Component
         $this->discardTargetPhotoFiles('groom');
         $this->groom_photo = null;
         $this->groom_photo_source = null;
+
+        $this->dispatch('toast', message: 'Foto mempelai pria dihapus. Klik Simpan agar perubahan tersimpan.', type: 'deleted');
     }
 
     public function updatedBridePhotoUpload(): void
@@ -778,6 +784,8 @@ class Builder extends Component
         $this->discardTargetPhotoFiles('bride');
         $this->bride_photo = null;
         $this->bride_photo_source = null;
+
+        $this->dispatch('toast', message: 'Foto mempelai wanita dihapus. Klik Simpan agar perubahan tersimpan.', type: 'deleted');
     }
 
     /**
@@ -974,6 +982,8 @@ class Builder extends Component
         $this->discardTargetPhotoFiles('quote');
         $this->quote_photo = null;
         $this->quote_photo_source = null;
+
+        $this->dispatch('toast', message: 'Foto kutipan dihapus. Klik Simpan agar perubahan tersimpan.', type: 'deleted');
     }
 
     public function updatedBackgroundPhotoUpload(): void
@@ -1000,6 +1010,8 @@ class Builder extends Component
             Storage::disk('public')->delete($this->background_photo);
             $this->background_photo = null;
         }
+
+        $this->dispatch('toast', message: 'Foto background dihapus. Klik Simpan agar perubahan tersimpan.', type: 'deleted');
     }
 
     public function updatedChildPhotoUpload(): void
@@ -1028,6 +1040,8 @@ class Builder extends Component
             Storage::disk('public')->delete($oldPhoto);
             Arr::set($this->event_data, 'child.photo', null);
         }
+
+        $this->dispatch('toast', message: 'Foto dihapus. Klik Simpan agar perubahan tersimpan.', type: 'deleted');
     }
 
     public function updatedCelebrantPhotoUpload(): void
@@ -1056,6 +1070,8 @@ class Builder extends Component
             Storage::disk('public')->delete($oldPhoto);
             Arr::set($this->event_data, 'celebrant.photo', null);
         }
+
+        $this->dispatch('toast', message: 'Foto dihapus. Klik Simpan agar perubahan tersimpan.', type: 'deleted');
     }
 
     public function resetQuoteDefaults(): void
@@ -1083,6 +1099,8 @@ class Builder extends Component
             unset($this->photos[$index]);
             $this->photos = array_values($this->photos);
         }
+
+        $this->dispatch('toast', message: 'Foto baru dibatalkan.', type: 'info');
     }
 
     public function removeExistingPhoto(int $photoId): void
@@ -1100,6 +1118,8 @@ class Builder extends Component
 
             $invitation = Invitation::find($this->invitationId);
             $this->loadExistingPhotos($invitation);
+
+            $this->dispatch('toast', message: 'Foto galeri dihapus.', type: 'deleted');
         }
     }
 
@@ -1199,6 +1219,8 @@ class Builder extends Component
             unset($this->bank_accounts[$index]);
             $this->bank_accounts = array_values($this->bank_accounts);
         }
+
+        $this->dispatch('toast', message: 'Rekening dihapus. Klik Simpan agar perubahan tersimpan.', type: 'deleted');
     }
 
     // ==================
@@ -1251,6 +1273,8 @@ class Builder extends Component
         $this->discardLoveStoryPhotoFiles($index);
         $this->love_story[$index]['image'] = null;
         $this->love_story[$index]['image_source'] = null;
+
+        $this->dispatch('toast', message: 'Foto momen dihapus. Klik Simpan agar perubahan tersimpan.', type: 'deleted');
     }
 
     public function removeLoveStory(int $index): void
@@ -1260,6 +1284,8 @@ class Builder extends Component
             $this->love_story = array_values($this->love_story);
             $this->loveStoryPhotoUploads = [];
         }
+
+        $this->dispatch('toast', message: 'Momen kisah cinta dihapus. Klik Simpan agar perubahan tersimpan.', type: 'deleted');
     }
 
     public function loadGuests(Invitation $invitation): void

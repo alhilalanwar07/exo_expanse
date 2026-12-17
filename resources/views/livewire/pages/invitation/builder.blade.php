@@ -42,8 +42,8 @@
 @endphp
 
 <div
-    x-data="{ toast: { show: false, message: '', type: 'success' } }"
-    x-on:toast.window="toast.message = $event.detail.message; toast.type = $event.detail.type; toast.show = true; setTimeout(() => toast.show = false, 3000)"
+    x-data="{ toast: { show: false, message: '', type: 'success' }, toastTimer: null }"
+    x-on:toast.window="clearTimeout(toastTimer); toast.message = $event.detail.message; toast.type = $event.detail.type; toast.show = true; toastTimer = setTimeout(() => toast.show = false, 3500)"
 >
     <x-toast-notification />
 
@@ -284,11 +284,9 @@
                             <div>
                                 <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Foto Cover</label>
                                 @if($this->cover_photo)
-                                    <div class="relative inline-block">
+                                    <div class="inline-flex flex-col items-start gap-2">
                                         <img src="{{ img_url($this->cover_photo) }}" alt="Cover" class="w-40 h-40 object-cover rounded-xl">
-                                        <button wire:click="removeCoverPhoto" type="button" class="absolute -top-2 -right-2 w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-red-600">
-                                            ✕
-                                        </button>
+                                        <x-builder.delete-button method="removeCoverPhoto" title="Hapus foto cover?" :image="img_url($this->cover_photo)" label="Hapus Foto Cover" />
                                     </div>
                                 @else
                                     <label class="block w-full border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-8 text-center cursor-pointer hover:border-rose-400 transition-all">
@@ -567,7 +565,10 @@
                                 <div class="space-y-4">
                                     @foreach($this->love_story as $index => $story)
                                         <div class="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-xl space-y-3 relative group border border-slate-200 dark:border-slate-600">
-                                            <button wire:click="removeLoveStory({{ $index }})" type="button" class="absolute top-2 right-2 text-rose-500 hover:text-rose-600 opacity-50 group-hover:opacity-100 transition-opacity">✕</button>
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Momen {{ $index + 1 }}</span>
+                                                <x-builder.delete-button method="removeLoveStory" :params="[$index]" :title="'Hapus momen '.(($story['title'] ?? '') !== '' ? '“'.$story['title'].'”' : ($index + 1)).'?'" message="Judul, cerita, dan foto momen ini akan dihapus dari Kisah Cinta." label="Hapus Momen" compact />
+                                            </div>
                                             
                                             <div class="grid grid-cols-4 gap-3">
                                                 <div class="col-span-1">
@@ -594,7 +595,7 @@
                                                                 Ganti Foto
                                                                 <input type="file" wire:model="loveStoryPhotoUploads.{{ $index }}" accept="image/*" class="hidden">
                                                             </label>
-                                                            <button wire:click="removeLoveStoryPhoto({{ $index }})" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg text-rose-600 bg-rose-50 dark:bg-rose-900/30 hover:bg-rose-100">Hapus Foto</button>
+                                                            <x-builder.delete-button method="removeLoveStoryPhoto" :params="[$index]" title="Hapus foto momen ini?" :image="(str_starts_with($storyImage, 'http') || str_starts_with($storyImage, '/')) ? $storyImage : img_url($storyImage)" label="Hapus Foto" />
                                                         </div>
                                                     </div>
                                                 @else
@@ -663,10 +664,7 @@
                                     </h4>
                                     <div class="flex flex-col items-center">
                                         @if($this->groom_photo)
-                                            <div class="relative group">
-                                                <img src="{{ img_url($this->groom_photo) }}" alt="Groom" class="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg">
-                                                <button wire:click="removeGroomPhoto" type="button" class="absolute -top-2 -right-2 w-8 h-8 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-sm">✕</button>
-                                            </div>
+                                            <img src="{{ img_url($this->groom_photo) }}" alt="Groom" class="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg">
                                         @else
                                             <div class="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-5xl font-bold shadow-lg">
                                                 {{ strtoupper(substr($this->groom_nickname ?: 'P', 0, 1)) }}
@@ -685,6 +683,9 @@
                                             @if($this->groom_photo && count($groomCurrentSources) > 0)
                                                 <button type="button" x-on:click="$dispatch('open-mempelai-cropper', { target: 'groom', title: 'Foto Mempelai Pria', sources: @js($groomCurrentSources) })" class="px-3 py-1.5 bg-white dark:bg-slate-600 rounded-lg text-xs text-slate-600 dark:text-slate-200 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-500 transition-all border border-slate-200 dark:border-slate-500">✂️ Atur Crop</button>
                                             @endif
+                                            @if($this->groom_photo)
+                                                <x-builder.delete-button method="removeGroomPhoto" title="Hapus foto mempelai pria?" :image="img_url($this->groom_photo)" label="Hapus Foto" />
+                                            @endif
                                         </div>
                                         @error('groom_photo') <span class="mt-2 text-rose-500 text-xs block text-center">{{ $message }}</span> @enderror
                                     </div>
@@ -697,10 +698,7 @@
                                     </h4>
                                     <div class="flex flex-col items-center">
                                         @if($this->bride_photo)
-                                            <div class="relative group">
-                                                <img src="{{ img_url($this->bride_photo) }}" alt="Bride" class="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg">
-                                                <button wire:click="removeBridePhoto" type="button" class="absolute -top-2 -right-2 w-8 h-8 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-sm">✕</button>
-                                            </div>
+                                            <img src="{{ img_url($this->bride_photo) }}" alt="Bride" class="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg">
                                         @else
                                             <div class="w-32 h-32 rounded-full bg-gradient-to-br from-rose-500 to-pink-500 flex items-center justify-center text-white text-5xl font-bold shadow-lg">
                                                 {{ strtoupper(substr($this->bride_nickname ?: 'W', 0, 1)) }}
@@ -718,6 +716,9 @@
                                             @endif
                                             @if($this->bride_photo && count($brideCurrentSources) > 0)
                                                 <button type="button" x-on:click="$dispatch('open-mempelai-cropper', { target: 'bride', title: 'Foto Mempelai Wanita', sources: @js($brideCurrentSources) })" class="px-3 py-1.5 bg-white dark:bg-slate-600 rounded-lg text-xs text-slate-600 dark:text-slate-200 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-500 transition-all border border-slate-200 dark:border-slate-500">✂️ Atur Crop</button>
+                                            @endif
+                                            @if($this->bride_photo)
+                                                <x-builder.delete-button method="removeBridePhoto" title="Hapus foto mempelai wanita?" :image="img_url($this->bride_photo)" label="Hapus Foto" />
                                             @endif
                                         </div>
                                         @error('bride_photo') <span class="mt-2 text-rose-500 text-xs block text-center">{{ $message }}</span> @enderror
@@ -739,58 +740,121 @@
                                 @if(count($existingPhotos) > 0)
                                     <div class="mb-6">
                                         <h4 class="text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">Foto Tersimpan</h4>
-                                        <p class="text-xs text-slate-400 mb-3">Urutan di sini sama dengan urutan di undangan. Tahan lalu geser foto untuk menyusun ulang (misal: gaun, adat, lalu casual), atau pakai tombol ◀ ▶.</p>
+                                        <p class="text-xs text-slate-400 mb-3">Urutan di sini sama dengan urutan di undangan. Tahan foto sebentar lalu geser ke posisi baru untuk menyusun ulang (misal: gaun, adat, lalu casual). Di komputer cukup klik dan seret. Tombol ◀ ▶ juga bisa dipakai.</p>
                                         <div x-ref="grid" class="grid grid-cols-2 md:grid-cols-4 gap-3"
                                             x-data="{
-                                                pressTimer: null, dragId: null, overId: null, startX: 0, startY: 0,
-                                                ids() { return [...this.$refs.grid.querySelectorAll('[data-photo-id]')].map(el => Number(el.dataset.photoId)); },
+                                                pressed: null, pointerType: 'mouse', pressTimer: null, startX: 0, startY: 0,
+                                                drag: null, raf: null, scroller: null,
+                                                items() { return [...this.$refs.grid.querySelectorAll('[data-photo-id]')]; },
+                                                ids() { return this.items().map(el => Number(el.dataset.photoId)); },
                                                 down(event) {
                                                     const item = event.target.closest('[data-photo-id]');
-                                                    if (!item || event.target.closest('button') || (event.pointerType === 'mouse' && event.button !== 0)) return;
+                                                    if (!item || this.drag || event.target.closest('button') || (event.pointerType === 'mouse' && event.button !== 0)) return;
+                                                    this.pressed = item; this.pointerType = event.pointerType;
                                                     this.startX = event.clientX; this.startY = event.clientY;
-                                                    const id = Number(item.dataset.photoId);
                                                     clearTimeout(this.pressTimer);
-                                                    this.pressTimer = setTimeout(() => {
-                                                        this.pressTimer = null; this.dragId = id; this.overId = id;
-                                                        if (navigator.vibrate) navigator.vibrate(25);
-                                                    }, event.pointerType === 'mouse' ? 150 : 350);
+                                                    if (event.pointerType !== 'mouse') {
+                                                        item.style.transform = 'scale(0.95)';
+                                                        this.pressTimer = setTimeout(() => { this.pressTimer = null; this.start(this.startX, this.startY); }, 280);
+                                                    }
                                                 },
+                                                start(x, y) {
+                                                    const item = this.pressed;
+                                                    if (!item || !item.isConnected) return;
+                                                    item.style.transform = '';
+                                                    const rect = item.getBoundingClientRect();
+                                                    const ghost = document.createElement('div');
+                                                    const img = item.querySelector('img').cloneNode();
+                                                    img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+                                                    ghost.appendChild(img);
+                                                    Object.assign(ghost.style, { position: 'fixed', left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: rect.height + 'px', borderRadius: '14px', overflow: 'hidden', zIndex: 9999, pointerEvents: 'none', boxShadow: '0 20px 45px rgba(15,23,42,.35)', outline: '3px solid #f43f5e', willChange: 'transform' });
+                                                    document.body.appendChild(ghost);
+                                                    this.drag = { item, ghost, left: rect.left, top: rect.top, dx: x - rect.left, dy: y - rect.top, x, y, before: this.ids().join(',') };
+                                                    this.place();
+                                                    ghost.animate([{ transform: 'scale(1)' }, { transform: ghost.style.transform }], { duration: 160, easing: 'ease-out' });
+                                                    Object.assign(item.style, { opacity: '0.35', outline: '2px dashed #f43f5e', outlineOffset: '-2px' });
+                                                    document.body.style.userSelect = 'none';
+                                                    if (navigator.vibrate) navigator.vibrate(20);
+                                                    this.scroller = this.scrollParent();
+                                                    this.loop();
+                                                },
+                                                place() { const d = this.drag; d.ghost.style.transform = `translate3d(${d.x - d.dx - d.left}px, ${d.y - d.dy - d.top}px, 0) scale(1.06) rotate(1.5deg)`; },
                                                 move(event) {
-                                                    if (this.dragId === null) {
-                                                        if (this.pressTimer && Math.hypot(event.clientX - this.startX, event.clientY - this.startY) > 8) { clearTimeout(this.pressTimer); this.pressTimer = null; }
-                                                        return;
+                                                    if (!this.drag) {
+                                                        if (!this.pressed) return;
+                                                        const dist = Math.hypot(event.clientX - this.startX, event.clientY - this.startY);
+                                                        if (this.pointerType === 'mouse') { if ((event.buttons & 1) && dist > 6) this.start(event.clientX, event.clientY); else return; }
+                                                        else { if (this.pressTimer && dist > 10) this.release(); return; }
                                                     }
                                                     event.preventDefault();
-                                                    const el = document.elementFromPoint(event.clientX, event.clientY);
-                                                    const over = el ? el.closest('[data-photo-id]') : null;
-                                                    if (over && this.$refs.grid.contains(over)) this.overId = Number(over.dataset.photoId);
-                                                    if (event.clientY < 70) window.scrollBy(0, -14); else if (event.clientY > window.innerHeight - 70) window.scrollBy(0, 14);
+                                                    this.drag.x = event.clientX; this.drag.y = event.clientY;
+                                                    this.place();
                                                 },
-                                                cancel() { clearTimeout(this.pressTimer); this.pressTimer = null; this.dragId = null; this.overId = null; },
-                                                drop() {
-                                                    const from = this.dragId, to = this.overId;
-                                                    this.cancel();
-                                                    if (from === null || to === null || from === to) return;
+                                                hitTest() {
+                                                    const d = this.drag;
+                                                    const el = document.elementFromPoint(d.x, d.y);
+                                                    const target = el ? el.closest('[data-photo-id]') : null;
+                                                    if (!target || target === d.item || !this.$refs.grid.contains(target) || target.getAnimations().length) return;
+                                                    const items = this.items();
+                                                    const from = items.indexOf(d.item), to = items.indexOf(target);
+                                                    const first = new Map(items.map(el => [el, el.getBoundingClientRect()]));
+                                                    if (from < to) target.after(d.item); else target.before(d.item);
+                                                    items.forEach(el => {
+                                                        const a = first.get(el), b = el.getBoundingClientRect();
+                                                        const dx = a.left - b.left, dy = a.top - b.top;
+                                                        if (dx || dy) el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }], { duration: 220, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+                                                    });
+                                                    this.renumber();
+                                                },
+                                                renumber() { this.items().forEach((el, i) => { const badge = el.querySelector('[data-photo-number]'); if (badge) badge.textContent = i + 1; }); },
+                                                scrollParent() {
+                                                    let el = this.$refs.grid.parentElement;
+                                                    while (el && el !== document.body) { if (/(auto|scroll)/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight) return el; el = el.parentElement; }
+                                                    return null;
+                                                },
+                                                loop() {
+                                                    cancelAnimationFrame(this.raf);
+                                                    const step = () => {
+                                                        if (!this.drag) return;
+                                                        const box = this.scroller ? this.scroller.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+                                                        const top = Math.max(box.top, 0), bottom = Math.min(box.bottom, window.innerHeight), edge = 90, y = this.drag.y;
+                                                        let speed = 0;
+                                                        if (y < top + edge) speed = -Math.min(22, Math.ceil((top + edge - y) / edge * 22));
+                                                        else if (y > bottom - edge) speed = Math.min(22, Math.ceil((y - bottom + edge) / edge * 22));
+                                                        if (speed) (this.scroller || window).scrollBy(0, speed);
+                                                        this.hitTest();
+                                                        this.raf = requestAnimationFrame(step);
+                                                    };
+                                                    this.raf = requestAnimationFrame(step);
+                                                },
+                                                release() {
+                                                    clearTimeout(this.pressTimer); this.pressTimer = null;
+                                                    if (this.pressed) this.pressed.style.transform = '';
+                                                    this.pressed = null;
+                                                },
+                                                finish() {
+                                                    const d = this.drag;
+                                                    this.release();
+                                                    if (!d) return;
+                                                    this.drag = null;
+                                                    cancelAnimationFrame(this.raf);
+                                                    document.body.style.userSelect = '';
+                                                    const rect = d.item.getBoundingClientRect();
+                                                    const landing = d.ghost.animate([{ transform: d.ghost.style.transform }, { transform: `translate3d(${rect.left - d.left}px, ${rect.top - d.top}px, 0) scale(1)` }], { duration: 180, easing: 'ease-out', fill: 'forwards' });
+                                                    landing.onfinish = () => { d.ghost.remove(); d.item.style.opacity = ''; d.item.style.outline = ''; d.item.style.outlineOffset = ''; };
                                                     const ids = this.ids();
-                                                    const toIndex = ids.indexOf(to);
-                                                    ids.splice(ids.indexOf(from), 1);
-                                                    ids.splice(toIndex, 0, from);
-                                                    $wire.reorderExistingPhotos(ids);
+                                                    if (ids.join(',') !== d.before) $wire.reorderExistingPhotos(ids);
                                                 },
                                             }"
-                                            x-on:pointerdown="down($event)" x-on:pointermove="move($event)" x-on:pointerup="drop()" x-on:pointercancel="cancel()"
-                                            x-on:touchmove="if (dragId !== null) $event.preventDefault()"
-                                            x-on:contextmenu="if (dragId !== null || pressTimer) $event.preventDefault()"
-                                            :class="dragId !== null ? 'select-none' : ''">
+                                            x-on:pointerdown="down($event)" x-on:pointermove.window="move($event)" x-on:pointerup.window="finish()" x-on:pointercancel.window="finish()"
+                                            x-on:touchmove="if (drag) $event.preventDefault()"
+                                            x-on:contextmenu="if (drag || pressTimer) $event.preventDefault()">
                                             @foreach($existingPhotos as $photoIndex => $photo)
                                                 <div wire:key="existing-photo-{{ $photo['id'] }}" data-photo-id="{{ $photo['id'] }}"
-                                                    :class="{ 'opacity-40 scale-95': dragId === {{ $photo['id'] }}, 'ring-4 ring-rose-500': overId === {{ $photo['id'] }} && dragId !== {{ $photo['id'] }} }"
-                                                    class="relative group aspect-square rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-700 transition-transform select-none" style="-webkit-touch-callout: none;">
-                                                    <img src="{{ $photo['url'] }}" alt="Photo" draggable="false" class="w-full h-full object-cover pointer-events-none">
-                                                    <span class="absolute top-2 left-2 min-w-6 h-6 px-1.5 flex items-center justify-center bg-black/60 text-white text-xs font-semibold rounded-full">{{ $photoIndex + 1 }}</span>
-                                                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                                        <button wire:click="removeExistingPhoto({{ $photo['id'] }})" type="button" class="w-10 h-10 bg-red-500 text-white rounded-full">✕</button>
-                                                    </div>
+                                                    class="relative aspect-square rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-700 transition-transform duration-150 select-none cursor-grab active:cursor-grabbing" style="-webkit-touch-callout: none;">
+                                                    <img src="{{ $photo['url'] }}" alt="Foto {{ $photoIndex + 1 }}" draggable="false" class="w-full h-full object-cover pointer-events-none">
+                                                    <span data-photo-number class="absolute top-2 left-2 min-w-6 h-6 px-1.5 flex items-center justify-center bg-black/60 text-white text-xs font-semibold rounded-full">{{ $photoIndex + 1 }}</span>
+                                                    <x-builder.delete-button method="removeExistingPhoto" :params="[$photo['id']]" title="Hapus foto galeri ini?" message="Foto akan dihapus permanen dari galeri dan undangan." :image="$photo['url']" label="Hapus" compact class="absolute top-2 right-2" />
                                                     <div class="absolute bottom-2 inset-x-2 flex items-center justify-between gap-2">
                                                         <button wire:click="moveExistingPhoto({{ $photo['id'] }}, 'up')" type="button" title="Geser ke kiri / lebih awal" @disabled($photoIndex === 0) class="w-8 h-8 flex items-center justify-center bg-white/90 text-slate-700 rounded-full shadow disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white">◀</button>
                                                         <button wire:click="moveExistingPhoto({{ $photo['id'] }}, 'down')" type="button" title="Geser ke kanan / lebih akhir" @disabled($photoIndex === count($existingPhotos) - 1) class="w-8 h-8 flex items-center justify-center bg-white/90 text-slate-700 rounded-full shadow disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white">▶</button>
@@ -825,9 +889,7 @@
                                                     <div class="relative group aspect-square rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-700 ring-2 ring-rose-500">
                                                         <img src="{{ $photo->temporaryUrl() }}" alt="Preview" class="w-full h-full object-cover">
                                                         <span class="absolute top-2 left-2 px-2 py-1 bg-rose-500 text-white text-xs rounded-full">Baru</span>
-                                                        <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                                            <button wire:click="removePhoto({{ $index }})" type="button" class="w-10 h-10 bg-red-500 text-white rounded-full">✕</button>
-                                                        </div>
+                                                        <button wire:click="removePhoto({{ $index }})" type="button" title="Batalkan foto ini" class="absolute top-2 right-2 px-2 py-1 text-[11px] font-semibold rounded-lg bg-white/95 text-slate-700 shadow hover:bg-white">✕ Batal</button>
                                                     </div>
                                                 @endif
                                             @endforeach
@@ -1301,7 +1363,7 @@
                                                     @endphp
                                                     <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 bg-slate-50 dark:bg-slate-700/50 rounded-lg">
                                                         <audio controls wire:key="custom-music-{{ md5((string) $this->music_url) }}" src="{{ $customMusicPreviewUrl }}" class="h-8 flex-1 max-w-full" preload="none"></audio>
-                                                        <button type="button" wire:click="removeMusic" class="px-2.5 py-1 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg self-start sm:self-center">Hapus Musik</button>
+                                                        <x-builder.delete-button method="removeMusic" title="Hapus musik?" message="Lagu latar akan dihapus dari undangan." label="Hapus Musik" class="self-start sm:self-center" />
                                                     </div>
                                                 @endif
 
@@ -1334,7 +1396,7 @@
                                                     <input wire:model.blur="bank_accounts.{{ $index }}.account_number" type="text" class="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-sm" placeholder="No. Rekening">
                                                     <input wire:model.blur="bank_accounts.{{ $index }}.account_name" type="text" class="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-sm" placeholder="Atas Nama">
                                                 </div>
-                                                <button wire:click="removeGiftAccount({{ $index }})" type="button" class="w-9 h-9 bg-red-100 text-red-500 rounded-lg hover:bg-red-200 mt-0.5 sm:mt-0">✕</button>
+                                                <x-builder.delete-button method="removeGiftAccount" :params="[$index]" title="Hapus rekening ini?" message="Data bank, nomor, dan nama pemilik rekening ini akan dihapus." label="Hapus" class="mt-0.5 sm:mt-0 h-9" />
                                             </div>
                                         @endforeach
                                         <button wire:click="addGiftAccount" type="button" class="text-rose-500 text-sm font-medium hover:text-rose-600">+ Tambah Rekening</button>
@@ -1458,9 +1520,9 @@
                                         </div>
                                         <div class="sm:ml-12">
                                             @if($this->background_photo)
-                                                <div class="relative inline-block">
+                                                <div class="inline-flex flex-col items-start gap-2">
                                                     <img src="{{ img_url($this->background_photo) }}" alt="Foto Background" class="w-28 h-44 object-cover rounded-xl border border-slate-200 dark:border-slate-600 shadow-sm">
-                                                    <button wire:click="removeBackgroundPhoto" type="button" title="Hapus Foto Background" class="absolute -top-2 -right-2 w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-red-600">✕</button>
+                                                    <x-builder.delete-button method="removeBackgroundPhoto" title="Hapus foto background?" message="Undangan akan kembali memakai latar bawaan tema." :image="img_url($this->background_photo)" label="Hapus Background" />
                                                 </div>
                                             @else
                                                 <label class="block w-full border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-5 text-center cursor-pointer hover:border-rose-400 transition-all bg-white/70 dark:bg-slate-800/50">
@@ -1495,11 +1557,9 @@
                                 <div>
                                     <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Foto Kutipan (Opsional)</label>
                                     @if($this->quote_photo)
-                                        <div class="relative inline-block">
+                                        <div class="inline-flex flex-col items-start gap-2">
                                             <img src="{{ img_url($this->quote_photo) }}" alt="Foto Kutipan" class="w-40 h-40 object-cover rounded-xl border border-slate-200 dark:border-slate-600 shadow-sm">
-                                            <button wire:click="removeQuotePhoto" type="button" title="Hapus Foto Kutipan" class="absolute -top-2 -right-2 w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-red-600">
-                                                ✕
-                                            </button>
+                                            <x-builder.delete-button method="removeQuotePhoto" title="Hapus foto kutipan?" :image="img_url($this->quote_photo)" label="Hapus Foto Kutipan" />
                                         </div>
                                     @else
                                         <label class="block w-full border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-6 text-center cursor-pointer hover:border-rose-400 transition-all bg-white/70 dark:bg-slate-800/50">
@@ -1744,6 +1804,41 @@
                         </div>
                     </div>
                 </template>
+            </div>
+        </div>
+    </div>
+
+    {{-- Konfirmasi hapus: dipakai oleh semua tombol <x-builder.delete-button> --}}
+    <div x-data="{
+            open: false, busy: false, title: '', message: '', image: null, method: null, params: [],
+            show(detail) {
+                Object.assign(this, { title: detail.title, message: detail.message, image: detail.image || null, method: detail.method, params: detail.params || [], busy: false, open: true });
+                this.$nextTick(() => this.$refs.cancel.focus());
+            },
+            async confirm() {
+                if (this.busy || !this.method) return;
+                this.busy = true;
+                try { await $wire.$call(this.method, ...this.params); } finally { this.busy = false; this.open = false; }
+            },
+        }"
+        x-on:confirm-delete.window="show($event.detail)"
+        x-on:keydown.escape.window="if (open && !busy) open = false"
+        x-show="open" x-cloak x-transition.opacity.duration.150ms
+        x-on:click.self="if (!busy) open = false"
+        class="fixed inset-0 flex items-end sm:items-center justify-center p-4 bg-slate-900/60" style="z-index: 1090;"
+        role="dialog" aria-modal="true">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-5 text-center">
+            <template x-if="image">
+                <img :src="image" alt="" class="w-28 h-28 mx-auto mb-3 object-cover rounded-xl ring-4 ring-red-100 dark:ring-red-900/40">
+            </template>
+            <template x-if="!image">
+                <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-red-100 dark:bg-red-900/40 flex items-center justify-center text-2xl">🗑️</div>
+            </template>
+            <h3 class="text-base font-bold text-slate-800 dark:text-white" x-text="title"></h3>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400" x-text="message"></p>
+            <div class="mt-5 grid grid-cols-2 gap-3">
+                <button x-ref="cancel" type="button" x-on:click="open = false" :disabled="busy" class="px-4 py-2.5 text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 disabled:opacity-50">Batal</button>
+                <button type="button" x-on:click="confirm()" :disabled="busy" class="px-4 py-2.5 text-sm font-semibold rounded-xl bg-red-600 text-white hover:bg-red-700 disabled:opacity-60" x-text="busy ? 'Menghapus...' : 'Ya, Hapus'"></button>
             </div>
         </div>
     </div>
