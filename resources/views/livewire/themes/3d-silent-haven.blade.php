@@ -1829,6 +1829,24 @@
 
     // Optional appearance overrides (Builder > Settings)
     $customTextColor = \App\Domain\Invitations\Definitions\WeddingTypeDefinition::normalizeHexColor($styles['text_color'] ?? '');
+    // Flower & ornament tint: duotone gradient from a dark shade of the text color to a soft light tint
+    $ornamentTintTables = null;
+    if ($customTextColor !== '') {
+        $tintRgb = array_map('hexdec', str_split(ltrim($customTextColor, '#'), 2));
+        $tintStops = function (int $channel, float $whiteEnd): string {
+            $c = $channel / 255;
+            $dark = $c * 0.45;
+            $light = (0.92 * 251 + 0.08 * $channel) / 255;
+            $soft = ($c + $light) / 2;
+
+            return implode(' ', array_map(fn ($v) => number_format(min(1, max(0, $v)), 3, '.', ''), [$dark, $c, $soft, $light, $whiteEnd]));
+        };
+        $ornamentTintTables = [
+            'r' => $tintStops($tintRgb[0], 0.985),
+            'g' => $tintStops($tintRgb[1], 0.970),
+            'b' => $tintStops($tintRgb[2], 0.965),
+        ];
+    }
     $backgroundImageRaw = trim((string) ($styles['background_image'] ?? ''));
     $backgroundImageUrl = $backgroundImageRaw !== ''
         ? ((str_starts_with($backgroundImageRaw, 'http') || str_starts_with($backgroundImageRaw, '/')) ? $backgroundImageRaw : img_url($backgroundImageRaw))
@@ -1849,6 +1867,19 @@
     ]) data-lottie-url="{{ $lottieJsonUrl }}"
     x-data="silentHavenTheme({{ $targetTimestamp }})">
 
+    @if($ornamentTintTables)
+        <svg width="0" height="0" aria-hidden="true" focusable="false" style="position: absolute; width: 0; height: 0; overflow: hidden;">
+            <filter id="havenOrnamentTint" color-interpolation-filters="sRGB">
+                <feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0" />
+                <feComponentTransfer>
+                    <feFuncR type="table" tableValues="{{ $ornamentTintTables['r'] }}" />
+                    <feFuncG type="table" tableValues="{{ $ornamentTintTables['g'] }}" />
+                    <feFuncB type="table" tableValues="{{ $ornamentTintTables['b'] }}" />
+                </feComponentTransfer>
+            </filter>
+        </svg>
+    @endif
+
     @if($customTextColor !== '' || $backgroundImageUrl)
         <style>
             @if($customTextColor !== '')
@@ -1857,17 +1888,43 @@
             .haven-custom-text {
                 --haven-text-color: {{ $customTextColor }};
             }
-            .haven-custom-text .elementor-element-67dd464f :is(h1, h2, h3, h4, h5, h6, p, span, a, li, label, strong, em, b, small, .elementor-heading-title, .elementor-icon-box-title, .elementor-icon-box-description, .elementor-widget-text-editor, .jet-timeline-item__card-date):not(#cover *):not(.haven-footer-wrap *),
-            .haven-custom-text .elementor-element-67dd464f :is(.elementor-icon i, .elementor-icon svg, i.fas, i.far, i.fab):not(#cover *):not(.haven-footer-wrap *) {
+
+            /* Flowers & ornaments follow the text color (duotone tint via #havenOrnamentTint) */
+            .haven-custom-text #cover {
+                background-image: none !important;
+            }
+            .haven-custom-text #cover > .haven-cover-tint-bg {
+                position: absolute;
+                inset: 0;
+                z-index: 0;
+                background: url('{{ asset('themes/3d-silent-haven/assets/img/REFRENSI-6-COVER-BUKA-UNDANGAN.jpg') }}') center center / cover no-repeat;
+                filter: url('#havenOrnamentTint');
+                pointer-events: none;
+            }
+            .haven-custom-text #cover > .elementor-element-46b6893a {
+                position: relative;
+                z-index: 1;
+            }
+            .haven-custom-text img[src*="/img/BUNGA-"],
+            .haven-custom-text #hero .elementor-background-video-container,
+            .haven-custom-text .elementor-1556 .elementor-element.elementor-element-b4f49ae::before,
+            .haven-custom-text .elementor-1556 .elementor-element.elementor-element-b4f49ae > .elementor-motion-effects-container > .elementor-motion-effects-layer::before {
+                filter: url('#havenOrnamentTint');
+            }
+            .haven-custom-text #hero {
+                background-image: none !important;
+            }
+            .haven-custom-text .elementor-element-67dd464f :is(h1, h2, h3, h4, h5, h6, p, span, a, li, label, strong, em, b, small, .elementor-heading-title, .elementor-icon-box-title, .elementor-icon-box-description, .elementor-widget-text-editor, .jet-timeline-item__card-date):not(.haven-footer-wrap *),
+            .haven-custom-text .elementor-element-67dd464f :is(.elementor-icon i, .elementor-icon svg, i.fas, i.far, i.fab):not(.haven-footer-wrap *) {
                 color: var(--haven-text-color) !important;
                 fill: var(--haven-text-color) !important;
             }
-            .haven-custom-text .elementor-element-67dd464f :is(.elementor-button, .saic-submit-btn, .haven-gift-bank-badge, .elementor-countdown-item, .jet-timeline-item__point-content, button):not(#cover *):not(.haven-footer-wrap *),
-            .haven-custom-text .elementor-element-67dd464f :is(.elementor-button, .saic-submit-btn, .haven-gift-bank-badge, .elementor-countdown-item, .jet-timeline-item__point-content, button) *:not(#cover *):not(.haven-footer-wrap *) {
+            .haven-custom-text .elementor-element-67dd464f :is(.elementor-button, .saic-submit-btn, .haven-gift-bank-badge, .elementor-countdown-item, .jet-timeline-item__point-content, button):not(.haven-footer-wrap *),
+            .haven-custom-text .elementor-element-67dd464f :is(.elementor-button, .saic-submit-btn, .haven-gift-bank-badge, .elementor-countdown-item, .jet-timeline-item__point-content, button) :is(*, .elementor-icon i.fa):not(.haven-footer-wrap *) {
                 color: #FFFFFF !important;
                 fill: #FFFFFF !important;
             }
-            .haven-custom-text .elementor-element-67dd464f :is(.elementor-button, .saic-submit-btn, .elementor-countdown-item, .jet-timeline-item__point-content):not(#cover *):not(.haven-footer-wrap *) {
+            .haven-custom-text .elementor-element-67dd464f :is(.elementor-button, .saic-submit-btn, .elementor-countdown-item, .jet-timeline-item__point-content):not(.haven-footer-wrap *) {
                 background-color: var(--haven-text-color) !important;
                 background-image: none !important;
                 border-color: var(--haven-text-color) !important;
@@ -1946,6 +2003,9 @@
                 <div id="cover" :class="{ 'cover-hidden': isOpened }"
                     class="has_eae_slider elementor-element elementor-element-58976065 e-con-full cover e-flex e-con e-child"
                     data-e-type="container" data-element_type="container" data-id="58976065">
+                    @if($ornamentTintTables)
+                        <div class="haven-cover-tint-bg" aria-hidden="true"></div>
+                    @endif
                     <div class="has_eae_slider elementor-element elementor-element-46b6893a e-con-full e-flex e-con e-child"
                         data-e-type="container" data-element_type="container" data-id="46b6893a">
                         <div class="elementor-element elementor-element-3b6b22a0 animated-slow elementor-invisible elementor-widget elementor-widget-heading"
