@@ -260,6 +260,9 @@ class Builder extends Component
 
     public $quotePhotoUpload = null;
 
+    /** @var array<int, mixed> Pending photo uploads per love story item, keyed by story index. */
+    public array $loveStoryPhotoUploads = [];
+
     public $groomPhotoUpload = null;
 
     public $bridePhotoUpload = null;
@@ -956,11 +959,56 @@ class Builder extends Component
         ];
     }
 
+    public function updatedLoveStoryPhotoUploads($value, $key): void
+    {
+        $index = (int) $key;
+        if (! isset($this->love_story[$index])) {
+            unset($this->loveStoryPhotoUploads[$key]);
+
+            return;
+        }
+
+        $this->validate([
+            'loveStoryPhotoUploads.'.$key => 'image|max:5120', // 5MB
+        ], [], [
+            'loveStoryPhotoUploads.'.$key => 'Foto cerita',
+        ]);
+
+        $upload = $this->loveStoryPhotoUploads[$key] ?? null;
+        if (! $upload) {
+            return;
+        }
+
+        $oldImage = $this->love_story[$index]['image'] ?? null;
+        if (! empty($oldImage) && ! str_starts_with((string) $oldImage, 'http') && ! str_starts_with((string) $oldImage, '/')) {
+            Storage::disk('public')->delete($oldImage);
+        }
+
+        $imageService = app(ImageService::class);
+        $this->love_story[$index]['image'] = $imageService->storeAsWebp($upload, 'invitations/love-story');
+        unset($this->loveStoryPhotoUploads[$key]);
+    }
+
+    public function removeLoveStoryPhoto(int $index): void
+    {
+        $oldImage = $this->love_story[$index]['image'] ?? null;
+        if (empty($oldImage)) {
+            return;
+        }
+
+        if (! str_starts_with((string) $oldImage, 'http') && ! str_starts_with((string) $oldImage, '/')) {
+            Storage::disk('public')->delete($oldImage);
+        }
+
+        $this->love_story[$index]['image'] = null;
+    }
+
     public function removeLoveStory(int $index): void
     {
         if (isset($this->love_story[$index])) {
             unset($this->love_story[$index]);
             $this->love_story = array_values($this->love_story);
+            $this->loveStoryPhotoUploads = [];
         }
     }
 
