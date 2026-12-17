@@ -8,6 +8,12 @@ use Illuminate\Support\Str;
 
 class ImageService
 {
+    /** Longest side kept for stored photos (uploads and crops), so they stay sharp on HD phone screens. */
+    public const PHOTO_MAX_DIMENSION = 2048;
+
+    /** Longest side of the watermarked copy served to guests. */
+    public const SERVED_MAX_DIMENSION = 1600;
+
     /**
      * Encode a storage path into an opaque URL token.
      */
@@ -274,7 +280,13 @@ class ImageService
             @mkdir($cacheDir, 0755, true);
         }
 
-        $cachePath = $cacheDir.DIRECTORY_SEPARATOR.sha1($relativePath.'|'.$text).'.webp';
+        // Sources larger than the old 1280px cap get a new cache entry at the HD size
+        $size = @getimagesize($absolutePath);
+        $cacheKey = $relativePath.'|'.$text;
+        if ($size && max($size[0], $size[1]) > 1280) {
+            $cacheKey .= '|'.static::SERVED_MAX_DIMENSION;
+        }
+        $cachePath = $cacheDir.DIRECTORY_SEPARATOR.sha1($cacheKey).'.webp';
         $sourceMtime = @filemtime($absolutePath) ?: 0;
 
         if (is_file($cachePath) && (@filemtime($cachePath) ?: 0) >= $sourceMtime && (@filesize($cachePath) ?: 0) > 0) {
@@ -329,7 +341,7 @@ class ImageService
         imagesavealpha($image, true);
 
         // Downscale oversized source images before watermarking so mobile loads stay fast
-        $image = $this->resizeIfNeeded($image, 1280);
+        $image = $this->resizeIfNeeded($image, static::SERVED_MAX_DIMENSION);
 
         $width = imagesx($image);
         $height = imagesy($image);
@@ -370,7 +382,7 @@ class ImageService
         }
 
         ob_start();
-        imagewebp($image, null, 80);
+        imagewebp($image, null, 84);
         $output = ob_get_clean();
         imagedestroy($image);
 
@@ -420,7 +432,7 @@ class ImageService
      * Crop a stored image to a new WebP file. x, y, w, h are fractions (0..1)
      * of the source image. Returns the new storage path, or false on failure.
      */
-    public function cropToWebp(string $relativePath, float $x, float $y, float $w, float $h, string $directory, int $maxDimension = 1200, int $quality = 82): string|false
+    public function cropToWebp(string $relativePath, float $x, float $y, float $w, float $h, string $directory, int $maxDimension = self::PHOTO_MAX_DIMENSION, int $quality = 88): string|false
     {
         $absolutePath = Storage::disk('public')->path($relativePath);
         if (! is_file($absolutePath)) {
@@ -469,7 +481,7 @@ class ImageService
         return $path;
     }
 
-    public function storeAsWebp(UploadedFile $file, string $directory, int $quality = 78, int $maxDimension = 1280): string|false
+    public function storeAsWebp(UploadedFile $file, string $directory, int $quality = 85, int $maxDimension = self::PHOTO_MAX_DIMENSION): string|false
     {
         $extension = strtolower($file->getClientOriginalExtension());
         $realPath = $file->getRealPath();
@@ -494,7 +506,7 @@ class ImageService
         $fileSize = (int) ($file->getSize() ?: @filesize($realPath) ?: 0);
 
         // Skip re-encoding only when already WebP, within dimensions, and reasonably compact
-        if ($extension === 'webp' && max($origWidth, $origHeight) <= $maxDimension && $fileSize > 0 && $fileSize <= 307200) {
+        if ($extension === 'webp' && max($origWidth, $origHeight) <= $maxDimension && $fileSize > 0 && $fileSize <= 614400) {
             imagedestroy($image);
 
             return $file->store($directory, 'public');
