@@ -531,9 +531,15 @@
             /* Gallery 2-Column Masonry Grid */
             .elementor-1556 .elementor-element.elementor-element-5c8a64ce .elementor-gallery__container {
                 display: grid;
-                grid-template-columns: repeat(2, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-auto-flow: row dense;
                 gap: 10px;
                 width: 100%;
+            }
+
+            /* Landscape photos take the full row at their own proportion, so nothing important is cropped */
+            .elementor-1556 .elementor-element.elementor-element-5c8a64ce .e-gallery-item.is-wide {
+                grid-column: 1 / -1;
             }
 
             .elementor-1556 .elementor-element.elementor-element-5c8a64ce .e-gallery-item {
@@ -633,6 +639,149 @@
             .elementor-1556 .elementor-element.elementor-element-628cf8fb,
             .elementor-1556 .elementor-element.elementor-element-282adc1c {
                 padding: 20px 18px;
+            }
+
+            /* Bank account cards */
+            .haven-bank-card {
+                position: relative;
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 14px;
+                width: 100%;
+                box-sizing: border-box;
+                margin: 0 0 14px;
+                padding: 18px 20px 20px;
+                border-radius: 16px;
+                overflow: hidden;
+                border: 1px solid rgba(100, 83, 69, 0.28);
+                background:
+                    linear-gradient(135deg, rgba(255, 252, 247, 0.94) 0%, rgba(250, 244, 236, 0.88) 100%),
+                    url('{{ asset('themes/3d-silent-haven/assets/img/REFRENSI-BG-ALL-PAGE-f45e9e.jpg') }}') center bottom / cover no-repeat;
+                box-shadow: 0 10px 24px rgba(43, 33, 26, 0.12);
+            }
+            .haven-bank-card__top {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+            }
+            .haven-bank-card__logo {
+                display: inline-flex;
+                align-items: center;
+                height: 40px;
+                padding: 6px 12px;
+                background: #FFFFFF;
+                border-radius: 10px;
+                box-shadow: 0 1px 4px rgba(43, 33, 26, 0.12);
+            }
+            .haven-bank-card__logo img {
+                display: block;
+                height: 26px !important;
+                width: auto !important;
+                max-width: 120px;
+                object-fit: contain;
+            }
+            .haven-bank-wordmark {
+                display: inline-flex;
+                align-items: center;
+                height: 28px;
+                padding: 0 12px;
+                border-radius: 6px;
+                background: var(--bank-bg);
+                color: var(--bank-fg) !important;
+                border-bottom: 3px solid var(--bank-accent);
+                font-family: "Montserrat", "Poppins", sans-serif;
+                font-size: 16px;
+                font-weight: 800;
+                font-style: italic;
+                letter-spacing: 0.02em;
+                line-height: 1;
+                white-space: nowrap;
+            }
+            .haven-bank-card__logo--icon {
+                gap: 8px;
+                font-family: "Cinzel", serif;
+                font-size: 13px;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+                color: #645345;
+            }
+            .haven-bank-card__logo--icon i {
+                font-size: 18px;
+                color: #AC873C;
+            }
+            .haven-bank-card__address {
+                font-size: 14px !important;
+                line-height: 1.5;
+            }
+            .haven-bank-card__chip {
+                width: 38px;
+                height: 28px;
+                border-radius: 6px;
+                background: linear-gradient(135deg, #E7D39F 0%, #C9A85B 55%, #E9D7A5 100%);
+                box-shadow: inset 0 0 0 1px rgba(100, 83, 69, 0.35);
+            }
+            .haven-bank-card__body {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+                text-align: left;
+            }
+            .haven-bank-card__label {
+                margin: 6px 0 0;
+                font-family: "Cinzel", serif;
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+                color: #645345;
+            }
+            .haven-bank-card__number {
+                margin: 0;
+                font-family: "Poppins", sans-serif;
+                font-size: 21px;
+                font-weight: 600;
+                letter-spacing: 0.08em;
+                color: #2B211A;
+                font-variant-numeric: tabular-nums;
+                overflow-wrap: anywhere;
+            }
+            .haven-bank-card__name {
+                margin: 0;
+                font-family: "Poppins", sans-serif;
+                font-size: 15px;
+                font-weight: 500;
+                color: #2B211A;
+                overflow-wrap: anywhere;
+            }
+            .haven-bank-card__actions {
+                display: flex;
+                justify-content: flex-end;
+            }
+            .elementor-1556 .haven-bank-card__copy {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 8px 16px !important;
+                border: none;
+                border-radius: 999px !important;
+                background: #AC873C;
+                color: #FFFFFF;
+                font-family: "Poppins", sans-serif;
+                font-size: 13px !important;
+                font-weight: 500;
+                cursor: pointer;
+                transition: transform 0.2s ease, opacity 0.2s ease;
+            }
+            .elementor-1556 .haven-bank-card__copy:hover {
+                opacity: 0.9;
+                transform: translateY(-1px);
+            }
+            .elementor-1556 .haven-bank-card__copy .elementor-button-content-wrapper {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
             }
 
             /* Best Wishes / RSVP Cream Theme Harmonized with post-1556.css */
@@ -1717,6 +1866,40 @@
     } else {
         $galleryPhotos = [];
     }
+    // Gallery collage: keep each photo's own proportion (wide photos span the full row)
+    $readImageRatio = function (?string $absolutePath): ?float {
+        if (!$absolutePath || !is_file($absolutePath)) {
+            return null;
+        }
+        try {
+            return \Illuminate\Support\Facades\Cache::rememberForever(
+                'img-ratio:' . md5($absolutePath . '|' . filemtime($absolutePath)),
+                function () use ($absolutePath) {
+                    $size = @getimagesize($absolutePath);
+
+                    return ($size && $size[1] > 0) ? round($size[0] / $size[1], 4) : null;
+                }
+            );
+        } catch (\Throwable $e) {
+            return null;
+        }
+    };
+    if ($uploadedPhotos->count() > 0) {
+        $galleryRatios = $uploadedPhotos->map(fn ($p) => $readImageRatio(\Illuminate\Support\Facades\Storage::disk('public')->path($p->path)))->values()->all();
+    } elseif ($isDemoMode) {
+        $galleryRatios = array_map(fn ($f) => $readImageRatio(public_path($assetBase . $f)), $demoGalleryFiles);
+    } else {
+        $galleryRatios = [];
+    }
+    $galleryItems = [];
+    foreach ($galleryPhotos as $gIdx => $gUrl) {
+        $ratio = $galleryRatios[$gIdx] ?? null;
+        $galleryItems[] = [
+            'url' => $gUrl,
+            'wide' => $ratio !== null && $ratio >= 1.2,
+            'ratio' => $ratio !== null ? max(1.2, min(2.4, $ratio)) : null,
+        ];
+    }
     $showGallery = $showGallery && (count($galleryPhotos) > 0 || !empty($styles['youtube_url']));
 
     $youtubeEmbedUrl = null;
@@ -1827,6 +2010,35 @@
         return null;
     };
 
+    // Banks without an image logo get a wordmark badge in the bank's own colors
+    $resolveBankBadge = function (?string $bankName): array {
+        $raw = trim((string) $bankName);
+        $b = strtolower($raw);
+        $brands = [
+            'bri' => ['label' => 'BRI', 'bg' => '#00529C', 'fg' => '#FFFFFF', 'accent' => '#F37021'],
+            'mandiri' => ['label' => 'mandiri', 'bg' => '#003D79', 'fg' => '#FFFFFF', 'accent' => '#FFB700'],
+            'bsi' => ['label' => 'BSI', 'bg' => '#00A39D', 'fg' => '#FFFFFF', 'accent' => '#F8AD3C'],
+            'syariah indonesia' => ['label' => 'BSI', 'bg' => '#00A39D', 'fg' => '#FFFFFF', 'accent' => '#F8AD3C'],
+            'btn' => ['label' => 'BTN', 'bg' => '#0057A8', 'fg' => '#FFFFFF', 'accent' => '#F7B500'],
+            'cimb' => ['label' => 'CIMB Niaga', 'bg' => '#7A0016', 'fg' => '#FFFFFF', 'accent' => '#FFFFFF'],
+            'permata' => ['label' => 'PermataBank', 'bg' => '#00843D', 'fg' => '#FFFFFF', 'accent' => '#C8102E'],
+            'danamon' => ['label' => 'Danamon', 'bg' => '#003F87', 'fg' => '#FFFFFF', 'accent' => '#F7A21B'],
+            'jago' => ['label' => 'Jago', 'bg' => '#FDB813', 'fg' => '#1C1C1C', 'accent' => '#1C1C1C'],
+            'seabank' => ['label' => 'SeaBank', 'bg' => '#EE4D2D', 'fg' => '#FFFFFF', 'accent' => '#FFFFFF'],
+            'dana' => ['label' => 'DANA', 'bg' => '#108EE9', 'fg' => '#FFFFFF', 'accent' => '#FFFFFF'],
+            'gopay' => ['label' => 'gopay', 'bg' => '#00AED6', 'fg' => '#FFFFFF', 'accent' => '#FFFFFF'],
+            'ovo' => ['label' => 'OVO', 'bg' => '#4C3494', 'fg' => '#FFFFFF', 'accent' => '#FFFFFF'],
+            'shopeepay' => ['label' => 'ShopeePay', 'bg' => '#EE4D2D', 'fg' => '#FFFFFF', 'accent' => '#FFFFFF'],
+        ];
+        foreach ($brands as $needle => $brand) {
+            if ($b === $needle || preg_match('/\\b' . preg_quote($needle, '/') . '\\b/', $b)) {
+                return $brand;
+            }
+        }
+
+        return ['label' => $raw !== '' ? $raw : 'BANK', 'bg' => '#645345', 'fg' => '#FFFFFF', 'accent' => '#AC873C'];
+    };
+
     // Optional appearance overrides (Builder > Settings)
     $customTextColor = \App\Domain\Invitations\Definitions\WeddingTypeDefinition::normalizeHexColor($styles['text_color'] ?? '');
     // Flower & ornament tint: duotone gradient from a dark shade of the text color to a soft light tint
@@ -1918,6 +2130,9 @@
             .haven-custom-text .elementor-element-67dd464f :is(.elementor-icon i, .elementor-icon svg, i.fas, i.far, i.fab):not(.haven-footer-wrap *) {
                 color: var(--haven-text-color) !important;
                 fill: var(--haven-text-color) !important;
+            }
+            .haven-custom-text .elementor-element-67dd464f .haven-bank-wordmark:not(.haven-footer-wrap *) {
+                color: var(--bank-fg) !important;
             }
             .haven-custom-text .elementor-element-67dd464f :is(.elementor-button, .saic-submit-btn, .haven-gift-bank-badge, .elementor-countdown-item, .jet-timeline-item__point-content, button):not(.haven-footer-wrap *),
             .haven-custom-text .elementor-element-67dd464f :is(.elementor-button, .saic-submit-btn, .haven-gift-bank-badge, .elementor-countdown-item, .jet-timeline-item__point-content, button) :is(*, .elementor-icon i.fa):not(.haven-footer-wrap *) {
@@ -2574,10 +2789,12 @@
                             <div class="elementor-element elementor-element-5c8a64ce elementor-widget elementor-widget-gallery"
                                 data-widget_type="gallery.default">
                                 <div class="elementor-gallery__container">
-                                    @foreach($galleryPhotos as $gIdx => $photoUrl)
+                                    @foreach($galleryItems as $gIdx => $galleryItem)
+                                        @php $photoUrl = $galleryItem['url']; @endphp
                                         <a href="{{ $photoUrl }}" wire:key="gallery-{{ $gIdx }}"
                                             @click.prevent="openLightbox('{{ $photoUrl }}')"
-                                            class="e-gallery-item elementor-gallery-item elementor-animated-content">
+                                            @class(['e-gallery-item elementor-gallery-item elementor-animated-content', 'is-wide' => $galleryItem['wide']])
+                                            @if($galleryItem['wide']) style="aspect-ratio: {{ $galleryItem['ratio'] }} / 1;" @endif>
                                             <img src="{{ $photoUrl }}" alt="Galeri {{ $gIdx + 1 }}" loading="lazy" />
                                             <div class="elementor-gallery-item__overlay"></div>
                                         </a>
@@ -2691,54 +2908,29 @@
                                     dapat memberi kado secara cashless.</p>
                             </div>
 
-                            <!-- Gift Physical Address Card (628cf8fb) -->
+                            <!-- Gift Physical Address Card -->
                             @if(!empty($giftAddress))
-                                <div class="has_eae_slider elementor-element elementor-element-628cf8fb e-con-full wdsdv-enabled--yes e-flex e-con e-child"
-                                    data-e-type="container" data-element_type="container" data-id="628cf8fb">
-                                    <div class="has_eae_slider elementor-element elementor-element-685e08d1 e-con-full e-flex e-con e-child"
-                                        data-e-type="container" data-element_type="container" data-id="685e08d1">
-                                        <div class="elementor-element elementor-element-f47418c elementor-view-default elementor-widget elementor-widget-icon"
-                                            data-widget_type="icon.default">
-                                            <div class="elementor-icon-wrapper">
-                                                <div class="elementor-icon">
-                                                    <i aria-hidden="true" class="fas fa-gift"></i>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="elementor-element elementor-element-57da64a1 elementor-widget__width-initial haven-gift-label elementor-widget elementor-widget-heading"
-                                            data-widget_type="heading.default">
-                                            <p class="elementor-heading-title elementor-size-default">Gift</p>
+                                <div class="haven-bank-card haven-bank-card--address">
+                                    <div class="haven-bank-card__top">
+                                        <div class="haven-bank-card__logo haven-bank-card__logo--icon">
+                                            <i aria-hidden="true" class="fas fa-gift"></i>
+                                            <span>Kirim Kado</span>
                                         </div>
                                     </div>
-                                    <div class="elementor-element elementor-element-450eb910 haven-gift-label elementor-widget elementor-widget-heading"
-                                        data-widget_type="heading.default">
-                                        <p class="elementor-heading-title elementor-size-default">Nama Penerima</p>
+                                    <div class="haven-bank-card__body">
+                                        <p class="haven-bank-card__label">Nama Penerima</p>
+                                        <p class="haven-bank-card__name">{{ $coupleTitle }}</p>
+                                        <p class="haven-bank-card__label">Alamat Penerima</p>
+                                        <p class="haven-bank-card__name haven-bank-card__address">{{ $giftAddress }}</p>
                                     </div>
-                                    <div class="elementor-element elementor-element-4749624b haven-gift-value elementor-widget elementor-widget-heading"
-                                        data-widget_type="heading.default">
-                                        <p class="elementor-heading-title elementor-size-default">{{ $coupleTitle }}</p>
-                                    </div>
-                                    <div class="elementor-element elementor-element-5fd8f2d2 haven-gift-label elementor-widget elementor-widget-heading"
-                                        data-widget_type="heading.default">
-                                        <p class="elementor-heading-title elementor-size-default">Alamat Penerima</p>
-                                    </div>
-                                    <div class="elementor-element elementor-element-2010c033 haven-gift-value elementor-widget elementor-widget-heading"
-                                        data-widget_type="heading.default">
-                                        <p class="elementor-heading-title elementor-size-default">{{ $giftAddress }}</p>
-                                    </div>
-                                    <div class="elementor-element elementor-element-3fe98a46 elementor-align-center elementor-widget elementor-widget-weddingpress-copy-text"
-                                        data-widget_type="weddingpress-copy-text.default">
-                                        <div class="elementor-widget-container">
-                                            <div class="elementor-button-wrapper">
-                                                <button type="button" @click.prevent="copyToClipboard(@js($giftAddress))"
-                                                    class="elementor-button" style="cursor: pointer; border: none;">
-                                                    <span class="elementor-button-content-wrapper">
-                                                        <span><i aria-hidden="true" class="far fa-copy"></i></span>
-                                                        <span class="elementor-button-text">Salin Alamat</span>
-                                                    </span>
-                                                </button>
-                                            </div>
-                                        </div>
+                                    <div class="haven-bank-card__actions">
+                                        <button type="button" @click.prevent="copyToClipboard(@js($giftAddress))"
+                                            class="elementor-button haven-bank-card__copy">
+                                            <span class="elementor-button-content-wrapper">
+                                                <span><i aria-hidden="true" class="far fa-copy"></i></span>
+                                                <span class="elementor-button-text">Salin Alamat</span>
+                                            </span>
+                                        </button>
                                     </div>
                                 </div>
                             @endif
@@ -2747,66 +2939,38 @@
                             @foreach($bankAccounts as $bIdx => $account)
                                 @php
                                     $bankLogo = $resolveBankLogo($account['bank'] ?? '');
+                                    $bankBadge = $bankLogo ? null : $resolveBankBadge($account['bank'] ?? '');
                                     $accNumber = (string) ($account['account_number'] ?? '');
+                                    $accNumberDisplay = trim(chunk_split(preg_replace('/\s+/', '', $accNumber), 4, ' '));
                                     $accName = (string) ($account['account_name'] ?? $coupleTitle);
                                 @endphp
-                                <div class="has_eae_slider elementor-element elementor-element-282adc1c e-con-full wdsdv-enabled--yes e-flex e-con e-child"
-                                    data-e-type="container" data-element_type="container" data-id="282adc1c"
-                                    wire:key="bank-{{ $bIdx }}">
-                                    <div class="has_eae_slider elementor-element elementor-element-222c3ba2 e-con-full e-flex e-con e-child"
-                                        data-e-type="container" data-element_type="container" data-id="222c3ba2">
-                                        <div class="has_eae_slider elementor-element elementor-element-1ba188b2 e-con-full e-flex e-con e-child"
-                                            data-e-type="container" data-element_type="container" data-id="1ba188b2">
-                                            <div class="elementor-element elementor-element-21cffc03 elementor-widget elementor-widget-spacer"
-                                                data-widget_type="spacer.default">
-                                                <div class="elementor-spacer">
-                                                    <div class="elementor-spacer-inner"></div>
-                                                </div>
-                                            </div>
+                                <div class="haven-bank-card" wire:key="bank-{{ $bIdx }}">
+                                    <div class="haven-bank-card__top">
+                                        <div class="haven-bank-card__logo">
+                                            @if($bankLogo)
+                                                <img alt="{{ $account['bank'] ?? 'Bank' }}" loading="lazy" src="{{ $bankLogo }}" />
+                                            @else
+                                                <span class="haven-bank-wordmark"
+                                                    style="--bank-bg: {{ $bankBadge['bg'] }}; --bank-fg: {{ $bankBadge['fg'] }}; --bank-accent: {{ $bankBadge['accent'] }};">{{ $bankBadge['label'] }}</span>
+                                            @endif
                                         </div>
-                                        <div class="has_eae_slider elementor-element elementor-element-7d8479d9 e-con-full e-flex e-con e-child"
-                                            data-e-type="container" data-element_type="container" data-id="7d8479d9">
-                                            <div class="elementor-element elementor-element-615083de elementor-widget elementor-widget-image"
-                                                data-widget_type="image.default">
-                                                @if($bankLogo)
-                                                    <img alt="{{ $account['bank'] ?? 'Bank' }}" loading="lazy"
-                                                        src="{{ $bankLogo }}" />
-                                                @else
-                                                    <span class="haven-gift-bank-badge">{{ $account['bank'] ?? 'BANK' }}</span>
-                                                @endif
-                                            </div>
-                                        </div>
+                                        <span class="haven-bank-card__chip" aria-hidden="true"></span>
                                     </div>
-                                    <div class="elementor-element elementor-element-3ab9d00e haven-gift-label elementor-widget elementor-widget-heading"
-                                        data-widget_type="heading.default">
-                                        <p class="elementor-heading-title elementor-size-default">No Rekening</p>
-                                    </div>
-                                    <div class="elementor-element elementor-element-50d5f237 haven-gift-value elementor-widget elementor-widget-heading"
-                                        data-widget_type="heading.default">
-                                        <p class="elementor-heading-title elementor-size-default">{{ $accNumber }}</p>
-                                    </div>
-                                    <div class="elementor-element elementor-element-285851be haven-gift-label elementor-widget elementor-widget-heading"
-                                        data-widget_type="heading.default">
-                                        <p class="elementor-heading-title elementor-size-default">Atas Nama</p>
-                                    </div>
-                                    <div class="elementor-element elementor-element-75766a1a haven-gift-value elementor-widget elementor-widget-heading"
-                                        data-widget_type="heading.default">
-                                        <p class="elementor-heading-title elementor-size-default">{{ $accName }}</p>
+                                    <div class="haven-bank-card__body">
+                                        <p class="haven-bank-card__label">No. Rekening</p>
+                                        <p class="haven-bank-card__number">{{ $accNumberDisplay }}</p>
+                                        <p class="haven-bank-card__label">Atas Nama</p>
+                                        <p class="haven-bank-card__name">{{ $accName }}</p>
                                     </div>
                                     @if($accNumber !== '')
-                                        <div class="elementor-element elementor-element-6905b4e elementor-align-right elementor-widget elementor-widget-weddingpress-copy-text"
-                                            data-widget_type="weddingpress-copy-text.default">
-                                            <div class="elementor-widget-container">
-                                                <div class="elementor-button-wrapper">
-                                                    <button type="button" @click.prevent="copyToClipboard(@js($accNumber))"
-                                                        class="elementor-button" style="cursor: pointer; border: none;">
-                                                        <span class="elementor-button-content-wrapper">
-                                                            <span><i aria-hidden="true" class="far fa-copy"></i></span>
-                                                            <span class="elementor-button-text">Salin Rekening</span>
-                                                        </span>
-                                                    </button>
-                                                </div>
-                                            </div>
+                                        <div class="haven-bank-card__actions">
+                                            <button type="button" @click.prevent="copyToClipboard(@js(preg_replace('/\s+/', '', $accNumber)))"
+                                                class="elementor-button haven-bank-card__copy">
+                                                <span class="elementor-button-content-wrapper">
+                                                    <span><i aria-hidden="true" class="far fa-copy"></i></span>
+                                                    <span class="elementor-button-text">Salin Rekening</span>
+                                                </span>
+                                            </button>
                                         </div>
                                     @endif
                                 </div>
