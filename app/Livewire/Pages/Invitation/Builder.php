@@ -766,19 +766,20 @@ class Builder extends Component
     }
 
     /**
-     * Mempelai photos that may be offered as crop sources: the saved gallery
-     * photos plus the current photo's uncropped original.
+     * Photos that may be offered as crop sources for a target ('groom', 'bride'
+     * or 'story:{index}'): the current photo's uncropped original plus the
+     * saved gallery photos.
      */
-    public function mempelaiCropSources(string $who): array
+    public function photoCropSources(string $target): array
     {
-        if (! in_array($who, ['groom', 'bride'], true)) {
+        $current = $this->cropTargetCurrentSource($target);
+        if ($current === false) {
             return [];
         }
 
         $sources = [];
-        $original = $this->{$who.'_photo_source'} ?: $this->{$who.'_photo'};
-        if ($this->isUsableMempelaiSource($original)) {
-            $sources[] = ['key' => 'current', 'label' => 'Foto saat ini', 'url' => img_url($original)];
+        if ($this->isUsablePhotoSource($current)) {
+            $sources[] = ['key' => 'current', 'label' => 'Foto saat ini', 'url' => img_url($current)];
         }
 
         foreach ($this->existingPhotos as $photo) {
@@ -789,26 +790,29 @@ class Builder extends Component
     }
 
     /**
-     * Crop a mempelai photo from a gallery photo or from the current photo's original.
-     * $crop holds fractions (0..1) of the source image: x, y, w, h.
+     * Crop a photo for a target ('groom', 'bride' or 'story:{index}') from a
+     * gallery photo or from the current photo's original. $crop holds
+     * fractions (0..1) of the source image: x, y, w, h.
      */
-    public function applyMempelaiCrop(string $who, string $source, array $crop): void
+    public function applyPhotoCrop(string $target, string $source, array $crop): void
     {
-        if (! in_array($who, ['groom', 'bride'], true)) {
+        $current = $this->cropTargetCurrentSource($target);
+        if ($current === false) {
             return;
         }
+        $errorKey = $this->cropTargetErrorKey($target);
 
         $sourcePath = null;
         if ($source === 'current') {
-            $sourcePath = $this->{$who.'_photo_source'} ?: $this->{$who.'_photo'};
+            $sourcePath = $current;
         } elseif (str_starts_with($source, 'gallery:') && $this->invitationId) {
             $photo = InvitationPhoto::where('invitation_id', $this->invitationId)
                 ->find((int) substr($source, 8));
             $sourcePath = $photo?->path;
         }
 
-        if (! $this->isUsableMempelaiSource($sourcePath)) {
-            $this->addError($who.'_photo', 'Foto sumber tidak ditemukan.');
+        if (! $this->isUsablePhotoSource($sourcePath)) {
+            $this->addError($errorKey, 'Foto sumber tidak ditemukan.');
 
             return;
         }
@@ -818,23 +822,57 @@ class Builder extends Component
         $w = (float) ($crop['w'] ?? 1);
         $h = (float) ($crop['h'] ?? 1);
         if ($w < 0.02 || $h < 0.02 || $x < -0.01 || $y < -0.01 || $x + $w > 1.01 || $y + $h > 1.01) {
-            $this->addError($who.'_photo', 'Area crop tidak valid.');
+            $this->addError($errorKey, 'Area crop tidak valid.');
 
             return;
         }
 
-        $path = app(ImageService::class)->cropToWebp($sourcePath, $x, $y, $w, $h, 'invitations/mempelai');
+        $isStory = str_starts_with($target, 'story:');
+        $directory = $isStory ? 'invitations/love-story' : 'invitations/mempelai';
+        $path = app(ImageService::class)->cropToWebp($sourcePath, $x, $y, $w, $h, $directory);
         if (! $path) {
-            $this->addError($who.'_photo', 'Foto gagal di-crop. Coba foto lain.');
+            $this->addError($errorKey, 'Foto gagal di-crop. Coba foto lain.');
 
             return;
         }
 
         // Old files are kept until the next upload/remove: the change is only
         // stored when the invitation is saved, so deleting now could break it.
-        $this->{$who.'_photo'} = $path;
-        $this->{$who.'_photo_source'} = $sourcePath;
-        $this->resetErrorBag($who.'_photo');
+        if ($isStory) {
+            $index = (int) substr($target, 6);
+            $this->love_story[$index]['image'] = $path;
+            $this->love_story[$index]['image_source'] = $sourcePath;
+        } else {
+            $this->{$target.'_photo'} = $path;
+            $this->{$target.'_photo_source'} = $sourcePath;
+        }
+        $this->resetErrorBag($errorKey);
+    }
+
+    /**
+     * Uncropped original of the target's current photo (null when it has none),
+     * or false when the target is unknown.
+     */
+    protected function cropTargetCurrentSource(string $target): string|false|null
+    {
+        if (in_array($target, ['groom', 'bride'], true)) {
+            return $this->{$target.'_photo_source'} ?: $this->{$target.'_photo'};
+        }
+
+        if (preg_match('/^story:(\d+)$/', $target, $matches) && isset($this->love_story[(int) $matches[1]])) {
+            $story = $this->love_story[(int) $matches[1]];
+
+            return ($story['image_source'] ?? null) ?: ($story['image'] ?? null);
+        }
+
+        return false;
+    }
+
+    protected function cropTargetErrorKey(string $target): string
+    {
+        return str_starts_with($target, 'story:')
+            ? 'loveStoryPhotoUploads.'.substr($target, 6)
+            : $target.'_photo';
     }
 
     /**
@@ -855,7 +893,26 @@ class Builder extends Component
         return is_string($path) && str_starts_with($path, 'invitations/mempelai/') && ! str_contains($path, '..');
     }
 
-    protected function isUsableMempelaiSource(?string $path): bool
+    protected function isOwnLoveStoryFile(?string $path): bool
+    {
+        return is_string($path) && str_starts_with($path, 'invitations/love-story/') && ! str_contains($path, '..');
+    }
+
+    /**
+     * Delete a love story's own photo files (cropped result and uploaded
+     * original), but never a gallery photo used as a crop source.
+     */
+    protected function discardLoveStoryPhotoFiles(int $index): void
+    {
+        $story = $this->love_story[$index] ?? [];
+        foreach (array_unique(array_filter([$story['image'] ?? null, $story['image_source'] ?? null])) as $path) {
+            if ($this->isOwnLoveStoryFile($path)) {
+                Storage::disk('public')->delete($path);
+            }
+        }
+    }
+
+    protected function isUsablePhotoSource(?string $path): bool
     {
         return is_string($path)
             && str_starts_with($path, 'invitations/')
@@ -1056,6 +1113,43 @@ class Builder extends Component
         }
     }
 
+    /**
+     * Save a new gallery order (photo ids, first to last) after drag & drop.
+     * Ids that are not this invitation's photos are ignored; photos missing
+     * from the list keep their relative order at the end.
+     */
+    public function reorderExistingPhotos(array $orderedIds): void
+    {
+        if (! $this->invitationId) {
+            return;
+        }
+
+        $photos = InvitationPhoto::where('invitation_id', $this->invitationId)
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get()
+            ->keyBy('id');
+
+        $ordered = collect($orderedIds)
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->filter(fn (int $id) => $photos->has($id))
+            ->map(fn (int $id) => $photos->get($id))
+            ->values();
+        $ordered = $ordered->concat($photos->reject(fn (InvitationPhoto $photo) => $ordered->contains('id', $photo->id))->values());
+
+        foreach ($ordered->values() as $position => $photo) {
+            if ($photo->order !== $position) {
+                $photo->update(['order' => $position]);
+            }
+        }
+
+        $invitation = Invitation::find($this->invitationId);
+        if ($invitation) {
+            $this->loadExistingPhotos($invitation);
+        }
+    }
+
     // ==================
     // GIFT ACCOUNTS
     // ==================
@@ -1110,28 +1204,23 @@ class Builder extends Component
             return;
         }
 
-        $oldImage = $this->love_story[$index]['image'] ?? null;
-        if (! empty($oldImage) && ! str_starts_with((string) $oldImage, 'http') && ! str_starts_with((string) $oldImage, '/')) {
-            Storage::disk('public')->delete($oldImage);
-        }
+        $this->discardLoveStoryPhotoFiles($index);
 
         $imageService = app(ImageService::class);
         $this->love_story[$index]['image'] = $imageService->storeAsWebp($upload, 'invitations/love-story');
+        $this->love_story[$index]['image_source'] = null;
         unset($this->loveStoryPhotoUploads[$key]);
     }
 
     public function removeLoveStoryPhoto(int $index): void
     {
-        $oldImage = $this->love_story[$index]['image'] ?? null;
-        if (empty($oldImage)) {
+        if (! isset($this->love_story[$index])) {
             return;
         }
 
-        if (! str_starts_with((string) $oldImage, 'http') && ! str_starts_with((string) $oldImage, '/')) {
-            Storage::disk('public')->delete($oldImage);
-        }
-
+        $this->discardLoveStoryPhotoFiles($index);
         $this->love_story[$index]['image'] = null;
+        $this->love_story[$index]['image_source'] = null;
     }
 
     public function removeLoveStory(int $index): void

@@ -589,6 +589,21 @@
                                                     </label>
                                                     <p class="text-[11px] text-slate-400 mt-1">Kalau kosong, tema memakai foto dari galeri. Max 5MB.</p>
                                                 @endif
+                                                @php
+                                                    $storyCropSources = $this->photoCropSources('story:'.$index);
+                                                    $storyCurrentSources = array_values(array_filter($storyCropSources, fn ($item) => $item['key'] === 'current'));
+                                                    $storyCropTitle = 'Foto '.(trim((string) ($story['title'] ?? '')) ?: 'Momen');
+                                                @endphp
+                                                @if(count($existingPhotos) > 0 || count($storyCurrentSources) > 0)
+                                                    <div class="mt-2 flex flex-wrap gap-2">
+                                                        @if(count($existingPhotos) > 0)
+                                                            <button type="button" x-on:click="$dispatch('open-mempelai-cropper', { target: 'story:{{ $index }}', title: @js($storyCropTitle), sources: @js($storyCropSources), ratios: [{ label: 'Lanskap 4:3', value: 4 / 3 }, { label: '3:2', value: 3 / 2 }, { label: 'Kotak 1:1', value: 1 }, { label: 'Potret 3:4', value: 3 / 4 }] })" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">🖼️ Pilih dari Galeri</button>
+                                                        @endif
+                                                        @if(count($storyCurrentSources) > 0)
+                                                            <button type="button" x-on:click="$dispatch('open-mempelai-cropper', { target: 'story:{{ $index }}', title: @js($storyCropTitle), sources: @js($storyCurrentSources), ratios: [{ label: 'Lanskap 4:3', value: 4 / 3 }, { label: '3:2', value: 3 / 2 }, { label: 'Kotak 1:1', value: 1 }, { label: 'Potret 3:4', value: 3 / 4 }] })" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">✂️ Atur Crop</button>
+                                                        @endif
+                                                    </div>
+                                                @endif
                                                 <div wire:loading wire:target="loveStoryPhotoUploads.{{ $index }}" class="mt-1 text-xs text-rose-500">Mengupload foto...</div>
                                                 @error('loveStoryPhotoUploads.'.$index) <span class="block text-rose-500 text-xs mt-1">{{ $message }}</span> @enderror
                                             </div>
@@ -618,8 +633,8 @@
 
                             @if($invitationType->isWedding())
                             @php
-                                $groomCropSources = $this->mempelaiCropSources('groom');
-                                $brideCropSources = $this->mempelaiCropSources('bride');
+                                $groomCropSources = $this->photoCropSources('groom');
+                                $brideCropSources = $this->photoCropSources('bride');
                                 $groomCurrentSources = array_values(array_filter($groomCropSources, fn ($item) => $item['key'] === 'current'));
                                 $brideCurrentSources = array_values(array_filter($brideCropSources, fn ($item) => $item['key'] === 'current'));
                             @endphp
@@ -650,10 +665,10 @@
                                         <div wire:loading wire:target="groomPhotoUpload" class="mt-2 text-xs text-rose-500">Mengupload...</div>
                                         <div class="mt-3 flex flex-wrap justify-center gap-2">
                                             @if(count($existingPhotos) > 0)
-                                                <button type="button" x-on:click="$dispatch('open-mempelai-cropper', { who: 'groom', sources: @js($groomCropSources) })" class="px-3 py-1.5 bg-white dark:bg-slate-600 rounded-lg text-xs text-slate-600 dark:text-slate-200 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-500 transition-all border border-slate-200 dark:border-slate-500">🖼️ Pilih dari Galeri</button>
+                                                <button type="button" x-on:click="$dispatch('open-mempelai-cropper', { target: 'groom', title: 'Foto Mempelai Pria', sources: @js($groomCropSources) })" class="px-3 py-1.5 bg-white dark:bg-slate-600 rounded-lg text-xs text-slate-600 dark:text-slate-200 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-500 transition-all border border-slate-200 dark:border-slate-500">🖼️ Pilih dari Galeri</button>
                                             @endif
                                             @if($this->groom_photo && count($groomCurrentSources) > 0)
-                                                <button type="button" x-on:click="$dispatch('open-mempelai-cropper', { who: 'groom', sources: @js($groomCurrentSources) })" class="px-3 py-1.5 bg-white dark:bg-slate-600 rounded-lg text-xs text-slate-600 dark:text-slate-200 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-500 transition-all border border-slate-200 dark:border-slate-500">✂️ Atur Crop</button>
+                                                <button type="button" x-on:click="$dispatch('open-mempelai-cropper', { target: 'groom', title: 'Foto Mempelai Pria', sources: @js($groomCurrentSources) })" class="px-3 py-1.5 bg-white dark:bg-slate-600 rounded-lg text-xs text-slate-600 dark:text-slate-200 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-500 transition-all border border-slate-200 dark:border-slate-500">✂️ Atur Crop</button>
                                             @endif
                                         </div>
                                         @error('groom_photo') <span class="mt-2 text-rose-500 text-xs block text-center">{{ $message }}</span> @enderror
@@ -684,140 +699,13 @@
                                         <div wire:loading wire:target="bridePhotoUpload" class="mt-2 text-xs text-rose-500">Mengupload...</div>
                                         <div class="mt-3 flex flex-wrap justify-center gap-2">
                                             @if(count($existingPhotos) > 0)
-                                                <button type="button" x-on:click="$dispatch('open-mempelai-cropper', { who: 'bride', sources: @js($brideCropSources) })" class="px-3 py-1.5 bg-white dark:bg-slate-600 rounded-lg text-xs text-slate-600 dark:text-slate-200 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-500 transition-all border border-slate-200 dark:border-slate-500">🖼️ Pilih dari Galeri</button>
+                                                <button type="button" x-on:click="$dispatch('open-mempelai-cropper', { target: 'bride', title: 'Foto Mempelai Wanita', sources: @js($brideCropSources) })" class="px-3 py-1.5 bg-white dark:bg-slate-600 rounded-lg text-xs text-slate-600 dark:text-slate-200 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-500 transition-all border border-slate-200 dark:border-slate-500">🖼️ Pilih dari Galeri</button>
                                             @endif
                                             @if($this->bride_photo && count($brideCurrentSources) > 0)
-                                                <button type="button" x-on:click="$dispatch('open-mempelai-cropper', { who: 'bride', sources: @js($brideCurrentSources) })" class="px-3 py-1.5 bg-white dark:bg-slate-600 rounded-lg text-xs text-slate-600 dark:text-slate-200 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-500 transition-all border border-slate-200 dark:border-slate-500">✂️ Atur Crop</button>
+                                                <button type="button" x-on:click="$dispatch('open-mempelai-cropper', { target: 'bride', title: 'Foto Mempelai Wanita', sources: @js($brideCurrentSources) })" class="px-3 py-1.5 bg-white dark:bg-slate-600 rounded-lg text-xs text-slate-600 dark:text-slate-200 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-500 transition-all border border-slate-200 dark:border-slate-500">✂️ Atur Crop</button>
                                             @endif
                                         </div>
                                         @error('bride_photo') <span class="mt-2 text-rose-500 text-xs block text-center">{{ $message }}</span> @enderror
-                                    </div>
-                                </div>
-                            </div>
-                            <div x-data="{
-                                        isOpen: false, who: 'groom', sources: [], source: null, src: null,
-                                        ratio: 2 / 3, nw: 0, nh: 0, fw: 0, fh: 0, zoom: 1, ox: 0, oy: 0, drag: null, saving: false,
-                                        ratios: [{ label: 'Potret 2:3', value: 2 / 3 }, { label: '3:4', value: 3 / 4 }, { label: 'Kotak 1:1', value: 1 }],
-                                        open(detail) {
-                                            this.who = detail.who;
-                                            this.sources = detail.sources || [];
-                                            this.source = null; this.src = null; this.nw = 0;
-                                            this.isOpen = true;
-                                            if (this.sources.length === 1) this.pick(this.sources[0]);
-                                        },
-                                        close() { if (!this.saving) { this.isOpen = false; this.drag = null; } },
-                                        pick(item) { this.nw = 0; this.source = item.key; this.src = item.url; },
-                                        onLoad(event) {
-                                            this.nw = event.target.naturalWidth; this.nh = event.target.naturalHeight;
-                                            this.$nextTick(() => this.reset());
-                                        },
-                                        setRatio(value) { this.ratio = value; this.$nextTick(() => this.reset()); },
-                                        measure() {
-                                            const rect = this.$refs.frame.getBoundingClientRect();
-                                            this.fw = rect.width; this.fh = rect.height;
-                                        },
-                                        scale() { return Math.max(this.fw / this.nw, this.fh / this.nh) * this.zoom; },
-                                        reset() {
-                                            if (!this.nw || !this.$refs.frame) return;
-                                            this.measure(); this.zoom = 1;
-                                            const s = this.scale();
-                                            this.ox = (this.fw - this.nw * s) / 2;
-                                            this.oy = (this.fh - this.nh * s) * 0.3;
-                                            this.clamp();
-                                        },
-                                        clamp() {
-                                            const s = this.scale();
-                                            this.ox = Math.min(0, Math.max(this.fw - this.nw * s, this.ox));
-                                            this.oy = Math.min(0, Math.max(this.fh - this.nh * s, this.oy));
-                                        },
-                                        setZoom(value) {
-                                            const before = this.scale();
-                                            const cx = (this.fw / 2 - this.ox) / before, cy = (this.fh / 2 - this.oy) / before;
-                                            this.zoom = Math.min(4, Math.max(1, Number(value)));
-                                            const after = this.scale();
-                                            this.ox = this.fw / 2 - cx * after; this.oy = this.fh / 2 - cy * after;
-                                            this.clamp();
-                                        },
-                                        start(event) {
-                                            this.drag = { x: event.clientX, y: event.clientY, ox: this.ox, oy: this.oy };
-                                            event.currentTarget.setPointerCapture && event.currentTarget.setPointerCapture(event.pointerId);
-                                        },
-                                        move(event) {
-                                            if (!this.drag) return;
-                                            this.ox = this.drag.ox + event.clientX - this.drag.x;
-                                            this.oy = this.drag.oy + event.clientY - this.drag.y;
-                                            this.clamp();
-                                        },
-                                        end() { this.drag = null; },
-                                        imgStyle() {
-                                            if (!this.nw) return 'opacity:0;';
-                                            const s = this.scale();
-                                            return `width:${this.nw * s}px;height:${this.nh * s}px;max-width:none;transform:translate(${this.ox}px,${this.oy}px);`;
-                                        },
-                                        async save() {
-                                            if (!this.nw || this.saving) return;
-                                            const s = this.scale();
-                                            const crop = { x: -this.ox / s / this.nw, y: -this.oy / s / this.nh, w: this.fw / s / this.nw, h: this.fh / s / this.nh };
-                                            this.saving = true;
-                                            try {
-                                                await this.$wire.applyMempelaiCrop(this.who, this.source, crop);
-                                                this.isOpen = false;
-                                            } finally {
-                                                this.saving = false;
-                                            }
-                                        }
-                            }" x-on:open-mempelai-cropper.window="open($event.detail)" x-on:keydown.escape.window="close()" x-on:resize.window.debounce.150ms="reset()">
-                                <div x-show="isOpen" x-cloak style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" x-on:click.self="close()">
-                                    <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-5 space-y-4">
-                                        <div class="flex items-center justify-between gap-3">
-                                            <h4 class="font-semibold text-slate-800 dark:text-white" x-text="(who === 'groom' ? 'Foto Mempelai Pria' : 'Foto Mempelai Wanita') + (source ? ' · Atur Crop' : ' · Pilih Foto')"></h4>
-                                            <button type="button" x-on:click="close()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500">✕</button>
-                                        </div>
-
-                                        <template x-if="!source">
-                                            <div>
-                                                <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Pilih foto yang sudah diupload di undangan ini.</p>
-                                                <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                                                    <template x-for="item in sources" :key="item.key">
-                                                        <button type="button" x-on:click="pick(item)" class="relative aspect-square rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-700 ring-rose-500 hover:ring-2 focus:ring-2">
-                                                            <img :src="item.url" alt="" class="w-full h-full object-cover" loading="lazy">
-                                                            <span x-show="item.key === 'current'" class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/60 text-white text-[10px]">Foto saat ini</span>
-                                                        </button>
-                                                    </template>
-                                                </div>
-                                            </div>
-                                        </template>
-
-                                        <template x-if="source">
-                                            <div class="space-y-3">
-                                                <div class="flex flex-wrap gap-2">
-                                                    <template x-for="option in ratios" :key="option.label">
-                                                        <button type="button" x-on:click="setRatio(option.value)" x-text="option.label"
-                                                            :class="ratio === option.value ? 'bg-rose-500 text-white border-rose-500' : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 border-slate-200 dark:border-slate-600'"
-                                                            class="px-3 py-1 rounded-full text-xs border"></button>
-                                                    </template>
-                                                </div>
-                                                <div x-ref="frame" class="relative mx-auto overflow-hidden rounded-xl bg-slate-900 select-none cursor-move"
-                                                    :style="`width: min(100%, 300px); aspect-ratio: ${ratio}; touch-action: none;`"
-                                                    x-on:pointerdown.prevent="start($event)" x-on:pointermove="move($event)" x-on:pointerup="end()" x-on:pointercancel="end()"
-                                                    x-on:wheel.prevent="setZoom(zoom - $event.deltaY * 0.002)">
-                                                    <img :src="src" x-on:load="onLoad($event)" alt="" draggable="false" class="absolute left-0 top-0 pointer-events-none" :style="imgStyle()">
-                                                    <div class="absolute inset-0 pointer-events-none border-2 border-white/70 rounded-xl"></div>
-                                                </div>
-                                                <label class="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
-                                                    <span>Zoom</span>
-                                                    <input type="range" min="1" max="4" step="0.01" :value="zoom" x-on:input="setZoom($event.target.value)" class="flex-1 accent-rose-500">
-                                                </label>
-                                                <p class="text-xs text-slate-500 dark:text-slate-400">Geser foto untuk mengatur posisi, gunakan zoom untuk memperbesar. Foto asli tidak diubah.</p>
-                                                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                                                    <button type="button" x-show="sources.length > 1" x-on:click="source = null" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-200">← Pilih foto lain</button>
-                                                    <div class="flex gap-2 ml-auto">
-                                                        <button type="button" x-on:click="close()" class="px-4 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-200">Batal</button>
-                                                        <button type="button" x-on:click="save()" :disabled="saving || !nw" class="px-4 py-2 text-sm font-medium rounded-lg bg-rose-500 text-white hover:bg-rose-600 disabled:opacity-50" x-text="saving ? 'Menyimpan...' : 'Pakai Foto Ini'"></button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </template>
                                     </div>
                                 </div>
                             </div>
@@ -836,11 +724,54 @@
                                 @if(count($existingPhotos) > 0)
                                     <div class="mb-6">
                                         <h4 class="text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">Foto Tersimpan</h4>
-                                        <p class="text-xs text-slate-400 mb-3">Urutan di sini sama dengan urutan di undangan. Gunakan tombol ◀ ▶ untuk menyusun foto per tema (misal: gaun, adat, lalu casual).</p>
-                                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                                        <p class="text-xs text-slate-400 mb-3">Urutan di sini sama dengan urutan di undangan. Tahan lalu geser foto untuk menyusun ulang (misal: gaun, adat, lalu casual), atau pakai tombol ◀ ▶.</p>
+                                        <div x-ref="grid" class="grid grid-cols-2 md:grid-cols-4 gap-3"
+                                            x-data="{
+                                                pressTimer: null, dragId: null, overId: null, startX: 0, startY: 0,
+                                                ids() { return [...this.$refs.grid.querySelectorAll('[data-photo-id]')].map(el => Number(el.dataset.photoId)); },
+                                                down(event) {
+                                                    const item = event.target.closest('[data-photo-id]');
+                                                    if (!item || event.target.closest('button') || (event.pointerType === 'mouse' && event.button !== 0)) return;
+                                                    this.startX = event.clientX; this.startY = event.clientY;
+                                                    const id = Number(item.dataset.photoId);
+                                                    clearTimeout(this.pressTimer);
+                                                    this.pressTimer = setTimeout(() => {
+                                                        this.pressTimer = null; this.dragId = id; this.overId = id;
+                                                        if (navigator.vibrate) navigator.vibrate(25);
+                                                    }, event.pointerType === 'mouse' ? 150 : 350);
+                                                },
+                                                move(event) {
+                                                    if (this.dragId === null) {
+                                                        if (this.pressTimer && Math.hypot(event.clientX - this.startX, event.clientY - this.startY) > 8) { clearTimeout(this.pressTimer); this.pressTimer = null; }
+                                                        return;
+                                                    }
+                                                    event.preventDefault();
+                                                    const el = document.elementFromPoint(event.clientX, event.clientY);
+                                                    const over = el ? el.closest('[data-photo-id]') : null;
+                                                    if (over && this.$refs.grid.contains(over)) this.overId = Number(over.dataset.photoId);
+                                                    if (event.clientY < 70) window.scrollBy(0, -14); else if (event.clientY > window.innerHeight - 70) window.scrollBy(0, 14);
+                                                },
+                                                cancel() { clearTimeout(this.pressTimer); this.pressTimer = null; this.dragId = null; this.overId = null; },
+                                                drop() {
+                                                    const from = this.dragId, to = this.overId;
+                                                    this.cancel();
+                                                    if (from === null || to === null || from === to) return;
+                                                    const ids = this.ids();
+                                                    const toIndex = ids.indexOf(to);
+                                                    ids.splice(ids.indexOf(from), 1);
+                                                    ids.splice(toIndex, 0, from);
+                                                    $wire.reorderExistingPhotos(ids);
+                                                },
+                                            }"
+                                            x-on:pointerdown="down($event)" x-on:pointermove="move($event)" x-on:pointerup="drop()" x-on:pointercancel="cancel()"
+                                            x-on:touchmove="if (dragId !== null) $event.preventDefault()"
+                                            x-on:contextmenu="if (dragId !== null || pressTimer) $event.preventDefault()"
+                                            :class="dragId !== null ? 'select-none' : ''">
                                             @foreach($existingPhotos as $photoIndex => $photo)
-                                                <div wire:key="existing-photo-{{ $photo['id'] }}" class="relative group aspect-square rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-700">
-                                                    <img src="{{ $photo['url'] }}" alt="Photo" class="w-full h-full object-cover">
+                                                <div wire:key="existing-photo-{{ $photo['id'] }}" data-photo-id="{{ $photo['id'] }}"
+                                                    :class="{ 'opacity-40 scale-95': dragId === {{ $photo['id'] }}, 'ring-4 ring-rose-500': overId === {{ $photo['id'] }} && dragId !== {{ $photo['id'] }} }"
+                                                    class="relative group aspect-square rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-700 transition-transform select-none" style="-webkit-touch-callout: none;">
+                                                    <img src="{{ $photo['url'] }}" alt="Photo" draggable="false" class="w-full h-full object-cover pointer-events-none">
                                                     <span class="absolute top-2 left-2 min-w-6 h-6 px-1.5 flex items-center justify-center bg-black/60 text-white text-xs font-semibold rounded-full">{{ $photoIndex + 1 }}</span>
                                                     <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                                         <button wire:click="removeExistingPhoto({{ $photo['id'] }})" type="button" class="w-10 h-10 bg-red-500 text-white rounded-full">✕</button>
@@ -1641,6 +1572,137 @@
                         </svg>
                     </button>
                 @endif
+            </div>
+        </div>
+    </div>
+    {{-- Photo picker & cropper (mempelai + love story) --}}
+    <div x-data="{
+                isOpen: false, target: 'groom', title: '', sources: [], source: null, src: null,
+                ratio: 2 / 3, nw: 0, nh: 0, fw: 0, fh: 0, zoom: 1, ox: 0, oy: 0, drag: null, saving: false,
+                ratios: [], defaultRatios: [{ label: 'Potret 2:3', value: 2 / 3 }, { label: '3:4', value: 3 / 4 }, { label: 'Kotak 1:1', value: 1 }],
+                open(detail) {
+                    this.target = detail.target;
+                    this.title = detail.title || 'Foto';
+                    this.ratios = detail.ratios || this.defaultRatios;
+                    this.ratio = this.ratios[0].value;
+                    this.sources = detail.sources || [];
+                    this.source = null; this.src = null; this.nw = 0;
+                    this.isOpen = true;
+                    if (this.sources.length === 1) this.pick(this.sources[0]);
+                },
+                close() { if (!this.saving) { this.isOpen = false; this.drag = null; } },
+                pick(item) { this.nw = 0; this.source = item.key; this.src = item.url; },
+                onLoad(event) {
+                    this.nw = event.target.naturalWidth; this.nh = event.target.naturalHeight;
+                    this.$nextTick(() => this.reset());
+                },
+                setRatio(value) { this.ratio = value; this.$nextTick(() => this.reset()); },
+                measure() {
+                    const rect = this.$refs.frame.getBoundingClientRect();
+                    this.fw = rect.width; this.fh = rect.height;
+                },
+                scale() { return Math.max(this.fw / this.nw, this.fh / this.nh) * this.zoom; },
+                reset() {
+                    if (!this.nw || !this.$refs.frame) return;
+                    this.measure(); this.zoom = 1;
+                    const s = this.scale();
+                    this.ox = (this.fw - this.nw * s) / 2;
+                    this.oy = (this.fh - this.nh * s) * 0.3;
+                    this.clamp();
+                },
+                clamp() {
+                    const s = this.scale();
+                    this.ox = Math.min(0, Math.max(this.fw - this.nw * s, this.ox));
+                    this.oy = Math.min(0, Math.max(this.fh - this.nh * s, this.oy));
+                },
+                setZoom(value) {
+                    const before = this.scale();
+                    const cx = (this.fw / 2 - this.ox) / before, cy = (this.fh / 2 - this.oy) / before;
+                    this.zoom = Math.min(4, Math.max(1, Number(value)));
+                    const after = this.scale();
+                    this.ox = this.fw / 2 - cx * after; this.oy = this.fh / 2 - cy * after;
+                    this.clamp();
+                },
+                start(event) {
+                    this.drag = { x: event.clientX, y: event.clientY, ox: this.ox, oy: this.oy };
+                    event.currentTarget.setPointerCapture && event.currentTarget.setPointerCapture(event.pointerId);
+                },
+                move(event) {
+                    if (!this.drag) return;
+                    this.ox = this.drag.ox + event.clientX - this.drag.x;
+                    this.oy = this.drag.oy + event.clientY - this.drag.y;
+                    this.clamp();
+                },
+                end() { this.drag = null; },
+                imgStyle() {
+                    if (!this.nw) return 'opacity:0;';
+                    const s = this.scale();
+                    return `width:${this.nw * s}px;height:${this.nh * s}px;max-width:none;transform:translate(${this.ox}px,${this.oy}px);`;
+                },
+                async save() {
+                    if (!this.nw || this.saving) return;
+                    const s = this.scale();
+                    const crop = { x: -this.ox / s / this.nw, y: -this.oy / s / this.nh, w: this.fw / s / this.nw, h: this.fh / s / this.nh };
+                    this.saving = true;
+                    try {
+                        await this.$wire.applyPhotoCrop(this.target, this.source, crop);
+                        this.isOpen = false;
+                    } finally {
+                        this.saving = false;
+                    }
+                }
+    }" x-on:open-mempelai-cropper.window="open($event.detail)" x-on:keydown.escape.window="close()" x-on:resize.window.debounce.150ms="reset()">
+        <div x-show="isOpen" x-cloak style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" x-on:click.self="close()">
+            <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-5 space-y-4">
+                <div class="flex items-center justify-between gap-3">
+                    <h4 class="font-semibold text-slate-800 dark:text-white" x-text="title + (source ? ' · Atur Crop' : ' · Pilih Foto')"></h4>
+                    <button type="button" x-on:click="close()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500">✕</button>
+                </div>
+
+                <template x-if="!source">
+                    <div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Pilih foto yang sudah diupload di undangan ini.</p>
+                        <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                            <template x-for="item in sources" :key="item.key">
+                                <button type="button" x-on:click="pick(item)" class="relative aspect-square rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-700 ring-rose-500 hover:ring-2 focus:ring-2">
+                                    <img :src="item.url" alt="" class="w-full h-full object-cover" loading="lazy">
+                                    <span x-show="item.key === 'current'" class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/60 text-white text-[10px]">Foto saat ini</span>
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <template x-if="source">
+                    <div class="space-y-3">
+                        <div class="flex flex-wrap gap-2">
+                            <template x-for="option in ratios" :key="option.label">
+                                <button type="button" x-on:click="setRatio(option.value)" x-text="option.label"
+                                    :class="ratio === option.value ? 'bg-rose-500 text-white border-rose-500' : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 border-slate-200 dark:border-slate-600'"
+                                    class="px-3 py-1 rounded-full text-xs border"></button>
+                            </template>
+                        </div>
+                        <div x-ref="frame" class="relative mx-auto overflow-hidden rounded-xl bg-slate-900 select-none cursor-move"
+                            :style="`width: min(100%, ${ratio >= 1 ? 420 : 300}px); aspect-ratio: ${ratio}; touch-action: none;`"
+                            x-on:pointerdown.prevent="start($event)" x-on:pointermove="move($event)" x-on:pointerup="end()" x-on:pointercancel="end()"
+                            x-on:wheel.prevent="setZoom(zoom - $event.deltaY * 0.002)">
+                            <img :src="src" x-on:load="onLoad($event)" alt="" draggable="false" class="absolute left-0 top-0 pointer-events-none" :style="imgStyle()">
+                            <div class="absolute inset-0 pointer-events-none border-2 border-white/70 rounded-xl"></div>
+                        </div>
+                        <label class="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
+                            <span>Zoom</span>
+                            <input type="range" min="1" max="4" step="0.01" :value="zoom" x-on:input="setZoom($event.target.value)" class="flex-1 accent-rose-500">
+                        </label>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Geser foto untuk mengatur posisi, gunakan zoom untuk memperbesar. Foto asli tidak diubah.</p>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <button type="button" x-show="sources.length > 1" x-on:click="source = null" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-200">← Pilih foto lain</button>
+                            <div class="flex gap-2 ml-auto">
+                                <button type="button" x-on:click="close()" class="px-4 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-200">Batal</button>
+                                <button type="button" x-on:click="save()" :disabled="saving || !nw" class="px-4 py-2 text-sm font-medium rounded-lg bg-rose-500 text-white hover:bg-rose-600 disabled:opacity-50" x-text="saving ? 'Menyimpan...' : 'Pakai Foto Ini'"></button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
             </div>
         </div>
     </div>
