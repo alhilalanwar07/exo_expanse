@@ -20,6 +20,47 @@ class ImageService
      */
     public const WATERMARK_VERSION = 2;
 
+    /** Custom photobooth frames: transparent overlays, served without watermark. */
+    public const FRAME_DIRECTORY = 'invitations/photobooth-frames';
+
+    public static function isUnwatermarked(string $path): bool
+    {
+        return str_starts_with($path, self::FRAME_DIRECTORY.'/');
+    }
+
+    /**
+     * Read a frame image's size and whether it has see-through areas
+     * (at least ~8% of a sample grid with alpha), so an opaque picture
+     * can't be uploaded as a frame and hide the guest photo.
+     *
+     * @return array{width:int,height:int,transparent:bool}|null
+     */
+    public function inspectFrameImage(string $absolutePath): ?array
+    {
+        $image = @imagecreatefromstring((string) @file_get_contents($absolutePath));
+        if (! $image) {
+            return null;
+        }
+
+        $w = imagesx($image);
+        $h = imagesy($image);
+        $grid = 40;
+        $clear = 0;
+        for ($gy = 0; $gy < $grid; $gy++) {
+            for ($gx = 0; $gx < $grid; $gx++) {
+                $x = (int) min($w - 1, ($gx + 0.5) * $w / $grid);
+                $y = (int) min($h - 1, ($gy + 0.5) * $h / $grid);
+                $alpha = (imagecolorat($image, $x, $y) >> 24) & 0x7F;
+                if ($alpha >= 64) {
+                    $clear++;
+                }
+            }
+        }
+        imagedestroy($image);
+
+        return ['width' => $w, 'height' => $h, 'transparent' => $clear >= $grid * $grid * 0.08];
+    }
+
     /**
      * Encode a storage path into an opaque URL token.
      */

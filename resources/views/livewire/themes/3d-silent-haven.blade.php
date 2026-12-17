@@ -1761,7 +1761,7 @@
                     { key: 'mono', label: 'Hitam Putih', css: 'grayscale(1) contrast(1.12)' },
                 ];
                 // Non-reactive state (Alpine must not proxy MediaStream / canvases)
-                let stream = null, resultBlob = null, flowers = null, fonts = null;
+                let stream = null, resultBlob = null, flowers = null, fonts = null, customFrame = null;
 
                 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
                 const hexRgb = (hex) => { const h = hex.replace('#', ''); const f = h.length === 3 ? h.split('').map((c) => c + c).join('') : h; return [0, 2, 4].map((i) => parseInt(f.substr(i, 2), 16)); };
@@ -1836,9 +1836,9 @@
 
                 return {
                     isOpen: false, step: 'camera', facing: 'user', streaming: false, canFlip: false, error: '', busy: false,
-                    timer: 0, countdown: 0, flash: false, filter: 'original', frame: 'bunga', resultUrl: '', canShare: false, saving: false,
+                    timer: 0, countdown: 0, flash: false, filter: 'original', frame: cfg.customFrame ? 'custom' : 'bunga', resultUrl: '', canShare: false, saving: false,
                     filters: FILTERS,
-                    frames: [{ key: 'bunga', label: 'Bingkai Bunga' }, { key: 'klasik', label: 'Bingkai Klasik' }],
+                    frames: (cfg.customFrame ? [{ key: 'custom', label: 'Bingkai Undangan' }] : []).concat([{ key: 'bunga', label: 'Bingkai Bunga' }, { key: 'klasik', label: 'Bingkai Klasik' }]),
 
                     currentCss() { const f = FILTERS.find((x) => x.key === this.filter); return f ? f.css : 'none'; },
                     videoStyle() { return 'filter:' + this.currentCss() + ';transform:' + (this.facing === 'user' ? 'scaleX(-1)' : 'none'); },
@@ -1859,6 +1859,14 @@
                         this.clearResult();
                     },
                     async prepare() {
+                        if (cfg.customFrame && customFrame === null) {
+                            customFrame = (await loadImage(cfg.customFrame)) || false;
+                            if (!customFrame) {
+                                // Uploaded frame missing: fall back to the theme frames
+                                this.frames = this.frames.filter((f) => f.key !== 'custom');
+                                if (this.frame === 'custom') this.frame = 'bunga';
+                            }
+                        }
                         if (!flowers) {
                             const [a, b] = await Promise.all([loadImage(cfg.flowerA), loadImage(cfg.flowerB)]);
                             flowers = { a: a ? tint(a, cfg.tint) : null, b: b ? tint(b, cfg.tint) : null };
@@ -1883,6 +1891,11 @@
                         const f = fonts || { title: '"Great Vibes", cursive', text: '"Caudex", serif' };
                         const ink = '#FFFDF8', line = 'rgba(243, 230, 196, 0.95)';
                         ctx.clearRect(0, 0, W, H);
+                        if (this.frame === 'custom') {
+                            // Couple's own frame, scaled to cover 1080x1920 (drawn once it has loaded)
+                            if (customFrame) drawCover(ctx, customFrame, customFrame.naturalWidth, customFrame.naturalHeight, false);
+                            return;
+                        }
                         ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
                         const bunga = this.frame === 'bunga';
 
@@ -2420,6 +2433,9 @@
         'flowerA' => asset($assetBase . 'img/BUNGA-2.png'),
         'flowerB' => asset($assetBase . 'img/BUNGA-3-e1769501488142.png'),
         'filename' => 'photobooth-' . (\Illuminate\Support\Str::slug($coupleTitle) ?: 'undangan') . '.jpg',
+        // Builder > Bingkai Photobooth Sendiri (transparent PNG/WebP, served without watermark)
+        // Same-origin path so the canvas stays exportable even if APP_URL's host differs
+        'customFrame' => ! empty($styles['photobooth_frame']) ? (string) parse_url(img_url((string) $styles['photobooth_frame']), PHP_URL_PATH) : '',
     ];
 
     $lottieJsonUrl = asset($assetBase . 'media/animation_lnbjd092-1-1-2.json');
