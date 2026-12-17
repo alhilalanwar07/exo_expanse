@@ -23,6 +23,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Attributes\Validate;
@@ -190,6 +191,12 @@ class Builder extends Component
 
     // Guest photobooth (camera + invitation frame) on supporting themes
     public bool $photobooth_enabled = true;
+
+    // Optional custom photobooth frame: transparent PNG/WebP drawn over the guest photo (set only by the upload handler)
+    #[Locked]
+    public ?string $photobooth_frame = null;
+
+    public $photoboothFrameUpload = null;
 
     // Physical gift card (wedding): recipient & address, prefilled with defaults
     public bool $gift_address_enabled = true;
@@ -551,6 +558,7 @@ class Builder extends Component
             'text_color' => $this->text_color,
             'background_photo' => $this->background_photo,
             'photobooth_enabled' => $this->photobooth_enabled,
+            'photobooth_frame' => $this->photobooth_frame,
             'gift_address_enabled' => $this->gift_address_enabled,
             'gift_recipient' => $this->gift_recipient,
             'gift_address' => $this->gift_address,
@@ -1016,6 +1024,68 @@ class Builder extends Component
         }
 
         $this->dispatch('toast', message: 'Foto background dihapus. Klik Simpan agar perubahan tersimpan.', type: 'deleted');
+    }
+
+    public function updatedPhotoboothFrameUpload(): void
+    {
+        $this->validate([
+            'photoboothFrameUpload' => 'image|mimes:png,webp|max:8192',
+        ], [
+            'photoboothFrameUpload.mimes' => 'Bingkai harus berupa file PNG (atau WebP) dengan latar transparan.',
+            'photoboothFrameUpload.max' => 'Ukuran bingkai maksimal 8MB.',
+        ]);
+
+        if (! $this->photoboothFrameUpload) {
+            return;
+        }
+
+        $imageService = app(ImageService::class);
+        $check = $imageService->inspectFrameImage($this->photoboothFrameUpload->getRealPath());
+
+        if ($check === null) {
+            $this->photoboothFrameUpload = null;
+            $this->addError('photoboothFrameUpload', 'File bingkai tidak bisa dibaca. Coba simpan ulang sebagai PNG.');
+
+            return;
+        }
+
+        if (! $check['transparent']) {
+            $this->photoboothFrameUpload = null;
+            $this->addError('photoboothFrameUpload', 'Bingkai belum punya bagian transparan, jadi foto tamu akan tertutup. Hapus latar bingkai (bagian tengah harus bening) lalu simpan sebagai PNG.');
+
+            return;
+        }
+
+        $path = $imageService->storeAsWebp($this->photoboothFrameUpload, ImageService::FRAME_DIRECTORY, 92, 1920);
+        $this->photoboothFrameUpload = null;
+
+        if (! $path) {
+            $this->addError('photoboothFrameUpload', 'Bingkai gagal diupload. Coba lagi.');
+
+            return;
+        }
+
+        if ($this->photobooth_frame && ImageService::isUnwatermarked($this->photobooth_frame)) {
+            Storage::disk('public')->delete($this->photobooth_frame);
+        }
+        $this->photobooth_frame = $path;
+
+        $ratio = $check['width'] / max(1, $check['height']);
+        if (abs($ratio - 9 / 16) > 0.03) {
+            $this->dispatch('toast', message: 'Bingkai terpasang, tapi ukurannya bukan 9:16 (misal 1080x1920) sehingga tepinya akan terpotong. Klik Simpan agar tersimpan.', type: 'info');
+        } else {
+            $this->dispatch('toast', message: 'Bingkai photobooth terpasang. Klik Simpan agar tersimpan.', type: 'success');
+        }
+    }
+
+    public function removePhotoboothFrame(): void
+    {
+        if ($this->photobooth_frame && ImageService::isUnwatermarked($this->photobooth_frame)) {
+            Storage::disk('public')->delete($this->photobooth_frame);
+        }
+        $this->photobooth_frame = null;
+
+        $this->dispatch('toast', message: 'Bingkai photobooth dihapus, tamu akan memakai bingkai bawaan tema. Klik Simpan agar perubahan tersimpan.', type: 'deleted');
     }
 
     public function updatedChildPhotoUpload(): void

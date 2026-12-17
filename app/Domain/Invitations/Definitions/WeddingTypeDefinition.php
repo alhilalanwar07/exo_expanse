@@ -192,6 +192,7 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
             'turut_mengundang' => 'nullable|string|max:2000',
             'text_color' => ['nullable', 'string', 'regex:/^#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/'],
             'photobooth_enabled' => 'boolean',
+            'photobooth_frame' => 'nullable|string|max:255',
             'gift_address_enabled' => 'boolean',
             'gift_recipient' => 'nullable|string|max:150',
             'gift_address' => 'nullable|string|max:500',
@@ -238,6 +239,7 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
             'text_color' => self::normalizeHexColor($styles['text_color'] ?? ''),
             'background_photo' => ! empty($styles['background_image']) ? (string) $styles['background_image'] : null,
             'photobooth_enabled' => array_key_exists('photobooth_enabled', $styles) ? (bool) $styles['photobooth_enabled'] : true,
+            'photobooth_frame' => ! empty($styles['photobooth_frame']) ? (string) $styles['photobooth_frame'] : null,
             'gift_address_enabled' => array_key_exists('gift_address_enabled', $styles) ? (bool) $styles['gift_address_enabled'] : true,
             'gift_recipient' => trim((string) ($styles['gift_recipient'] ?? '')) !== ''
                 ? trim((string) $styles['gift_recipient'])
@@ -366,6 +368,7 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
                 'text_color' => self::normalizeHexColor($state['text_color'] ?? ''),
                 'background_image' => ! empty($state['background_photo']) ? (string) $state['background_photo'] : null,
                 'photobooth_enabled' => (bool) ($state['photobooth_enabled'] ?? true),
+                'photobooth_frame' => ! empty($state['photobooth_frame']) ? (string) $state['photobooth_frame'] : null,
                 'gift_address_enabled' => (bool) ($state['gift_address_enabled'] ?? true),
                 'gift_recipient' => self::giftFieldValue(
                     $state['gift_recipient'] ?? '',

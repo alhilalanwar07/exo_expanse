@@ -1530,6 +1530,48 @@
                                         </div>
                                     </label>
 
+                                    @if($this->photobooth_enabled)
+                                        <!-- Bingkai Photobooth Sendiri (Opsional) -->
+                                        <div id="builder-photobooth-frame" class="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl space-y-3">
+                                            <div class="flex items-center gap-3">
+                                                <span class="text-2xl">🖼️</span>
+                                                <div>
+                                                    <p class="font-medium text-slate-700 dark:text-slate-200">Bingkai Photobooth Sendiri <span class="text-xs font-normal text-slate-400">(opsional)</span></p>
+                                                    <p class="text-xs text-slate-500 dark:text-slate-400">Upload bingkai buatan sendiri (PNG transparan, 1080x1920). Bingkai ini jadi pilihan utama tamu, bingkai bawaan tema tetap bisa dipilih. Kosongkan untuk memakai bingkai bawaan saja.</p>
+                                                </div>
+                                            </div>
+                                            <div class="sm:ml-12 space-y-3">
+                                                @if($this->photobooth_frame)
+                                                    <div class="flex flex-wrap items-end gap-4">
+                                                        <div class="relative w-28 aspect-[9/16] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-600 shadow-sm bg-gradient-to-br from-rose-200 via-amber-100 to-sky-200" title="Pratinjau bingkai">
+                                                            <img src="{{ img_url($this->photobooth_frame) }}" alt="Bingkai photobooth" class="absolute inset-0 w-full h-full object-cover">
+                                                        </div>
+                                                        <div class="flex flex-col items-start gap-2">
+                                                            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer transition-colors">
+                                                                <input type="file" wire:model="photoboothFrameUpload" accept="image/png,image/webp" class="hidden">
+                                                                Ganti Bingkai
+                                                            </label>
+                                                            <x-builder.delete-button method="removePhotoboothFrame" title="Hapus bingkai photobooth?" message="Tamu akan kembali memakai bingkai bawaan tema." :image="img_url($this->photobooth_frame)" label="Hapus Bingkai" />
+                                                        </div>
+                                                    </div>
+                                                @else
+                                                    <label class="block w-full border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-5 text-center cursor-pointer hover:border-rose-400 transition-all bg-white/70 dark:bg-slate-800/50">
+                                                        <input type="file" wire:model="photoboothFrameUpload" accept="image/png,image/webp" class="hidden">
+                                                        <div class="text-3xl mb-1.5">✨</div>
+                                                        <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Klik untuk upload bingkai</p>
+                                                        <p class="text-xs text-slate-400 mt-1">PNG dengan bagian tengah transparan, ukuran 1080x1920 (9:16). Max 8MB</p>
+                                                    </label>
+                                                @endif
+                                                <div wire:loading wire:target="photoboothFrameUpload" class="text-sm text-rose-500">Mengupload bingkai...</div>
+                                                @error('photoboothFrameUpload') <span class="block text-rose-500 text-sm">{{ $message }}</span> @enderror
+                                                <a href="{{ asset('assets/photobooth-template-1080x1920.png') }}" download class="inline-flex items-center gap-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>
+                                                    Download template ukuran bingkai (1080x1920)
+                                                </a>
+                                            </div>
+                                        </div>
+                                    @endif
+
                                     <!-- Foto Background (Opsional) -->
                                     <div id="builder-background-photo" class="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl space-y-3">
                                         <div class="flex items-center gap-3">

@@ -42,7 +42,7 @@ class ImageController extends Controller
         }
 
         // Non-image files (e.g. other media) — serve directly with ETag & long cache
-        if (! str_starts_with($mime, 'image/')) {
+        if (! str_starts_with($mime, 'image/') || ImageService::isUnwatermarked($path)) {
             return $this->serveFileWithCache($request, $fullPath, $mime, 86400);
         }
 
