@@ -1732,7 +1732,7 @@
                         <p class="text-xs text-slate-500 dark:text-slate-400">Geser foto untuk mengatur posisi, gunakan zoom untuk memperbesar. Foto asli tidak diubah.</p>
                             <p x-show="outSize()" class="text-xs" :class="isLowRes() ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'">
                                 <span x-text="outSize() ? 'Resolusi hasil: ' + outSize().w + ' × ' + outSize().h + ' px' : ''"></span>
-                                <span x-show="isLowRes()"> · kurang tajam (belum HD). Kurangi zoom, atau upload foto asli beresolusi tinggi ke galeri.</span>
+                                <span x-show="isLowRes()"> · detail foto sumber terbatas. Hasil akan otomatis diperbesar &amp; dipertajam, tapi untuk hasil paling tajam kurangi zoom atau upload foto asli beresolusi tinggi.</span>
                                 <span x-show="!isLowRes()"> · tajam</span>
                             </p>
                         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
