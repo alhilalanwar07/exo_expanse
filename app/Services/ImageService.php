@@ -428,33 +428,104 @@ class ImageService
      * @param  int  $maxDimension  Max width/height in pixels before downscaling
      * @return string|false The stored path relative to the disk, or false on failure
      */
+    /** Small crops are enlarged (high-quality resampling + light sharpening) to at least this longest side. */
+    public const CROP_MIN_DIMENSION = 1200;
+
     /**
      * Crop a stored image to a new WebP file. x, y, w, h are fractions (0..1)
-     * of the source image. Returns the new storage path, or false on failure.
+     * of the source image. Large crops are scaled down to $maxDimension; small
+     * crops are enlarged to CROP_MIN_DIMENSION with Lanczos resampling and a
+     * light unsharp mask, so they stay crisp in big frames instead of being
+     * stretched (and blurred) by the browser. Returns the new storage path,
+     * or false on failure.
      */
-    public function cropToWebp(string $relativePath, float $x, float $y, float $w, float $h, string $directory, int $maxDimension = self::PHOTO_MAX_DIMENSION, int $quality = 88): string|false
+    public function cropToWebp(string $relativePath, float $x, float $y, float $w, float $h, string $directory, int $maxDimension = self::PHOTO_MAX_DIMENSION, int $quality = 90): string|false
     {
         $absolutePath = Storage::disk('public')->path($relativePath);
         if (! is_file($absolutePath)) {
             return false;
         }
 
-        $image = $this->decodeGdImage($absolutePath);
-        if (! $image) {
+        $blob = null;
+        if (class_exists(\Imagick::class)) {
+            try {
+                $blob = $this->cropWithImagick($absolutePath, $x, $y, $w, $h, $maxDimension, $quality);
+            } catch (\Throwable) {
+                $blob = null;
+            }
+        }
+        $blob ??= $this->cropWithGd($absolutePath, $x, $y, $w, $h, $maxDimension, $quality);
+
+        if (! $blob) {
             return false;
         }
 
-        $sw = imagesx($image);
-        $sh = imagesy($image);
+        $path = rtrim($directory, '/').'/'.Str::random(40).'.webp';
+        Storage::disk('public')->put($path, $blob);
 
+        return $path;
+    }
+
+    /**
+     * Pixel rectangle [x, y, w, h] of a fractional crop inside a $sw x $sh image.
+     */
+    protected function cropRectangle(int $sw, int $sh, float $x, float $y, float $w, float $h): array
+    {
         $cx = (int) round(max(0, min(1, $x)) * $sw);
         $cy = (int) round(max(0, min(1, $y)) * $sh);
         $cw = (int) round(max(0, min(1, $w)) * $sw);
         $ch = (int) round(max(0, min(1, $h)) * $sh);
-        $cw = max(1, min($cw, $sw - $cx));
-        $ch = max(1, min($ch, $sh - $cy));
 
-        $scale = min(1, $maxDimension / max($cw, $ch));
+        return [$cx, $cy, max(1, min($cw, $sw - $cx)), max(1, min($ch, $sh - $cy))];
+    }
+
+    /**
+     * Output scale for a crop: shrink above $maxDimension, enlarge below CROP_MIN_DIMENSION.
+     */
+    protected function cropScale(int $cw, int $ch, int $maxDimension): float
+    {
+        $longest = max($cw, $ch);
+        if ($longest > $maxDimension) {
+            return $maxDimension / $longest;
+        }
+
+        return $longest < static::CROP_MIN_DIMENSION ? static::CROP_MIN_DIMENSION / $longest : 1.0;
+    }
+
+    protected function cropWithImagick(string $absolutePath, float $x, float $y, float $w, float $h, int $maxDimension, int $quality): ?string
+    {
+        $image = new \Imagick($absolutePath);
+        [$cx, $cy, $cw, $ch] = $this->cropRectangle($image->getImageWidth(), $image->getImageHeight(), $x, $y, $w, $h);
+        $image->cropImage($cw, $ch, $cx, $cy);
+        $image->setImagePage(0, 0, 0, 0);
+
+        $scale = $this->cropScale($cw, $ch, $maxDimension);
+        if ($scale !== 1.0) {
+            $image->resizeImage(max(1, (int) round($cw * $scale)), max(1, (int) round($ch * $scale)), \Imagick::FILTER_LANCZOS, 1);
+            // Enlarged crops get a stronger (but still subtle) sharpening than reduced ones
+            $scale > 1
+                ? $image->unsharpMaskImage(0, 1.2, 0.9, 0.02)
+                : $image->unsharpMaskImage(0, 0.6, 0.5, 0.01);
+        }
+
+        $image->setImageFormat('webp');
+        $image->setImageCompressionQuality($quality);
+        $image->setOption('webp:method', '6');
+        $blob = $image->getImagesBlob();
+        $image->clear();
+
+        return $blob !== '' ? $blob : null;
+    }
+
+    protected function cropWithGd(string $absolutePath, float $x, float $y, float $w, float $h, int $maxDimension, int $quality): ?string
+    {
+        $image = $this->decodeGdImage($absolutePath);
+        if (! $image) {
+            return null;
+        }
+
+        [$cx, $cy, $cw, $ch] = $this->cropRectangle(imagesx($image), imagesy($image), $x, $y, $w, $h);
+        $scale = $this->cropScale($cw, $ch, $maxDimension);
         $ow = max(1, (int) round($cw * $scale));
         $oh = max(1, (int) round($ch * $scale));
 
@@ -464,21 +535,17 @@ class ImageService
         imagecopyresampled($output, $image, 0, 0, $cx, $cy, $ow, $oh, $cw, $ch);
         imagedestroy($image);
 
-        $path = rtrim($directory, '/').'/'.Str::random(40).'.webp';
-        $tempPath = tempnam(sys_get_temp_dir(), 'crop');
-        $ok = imagewebp($output, $tempPath, $quality);
-        imagedestroy($output);
-
-        if (! $ok) {
-            @unlink($tempPath);
-
-            return false;
+        if ($scale > 1) {
+            // Light sharpen after enlarging (kernel sums to 1, so brightness is unchanged)
+            imageconvolution($output, [[-1, -1, -1], [-1, 24, -1], [-1, -1, -1]], 16, 0);
         }
 
-        Storage::disk('public')->put($path, file_get_contents($tempPath));
-        @unlink($tempPath);
+        ob_start();
+        $ok = imagewebp($output, null, $quality);
+        $blob = ob_get_clean();
+        imagedestroy($output);
 
-        return $path;
+        return ($ok && $blob !== '') ? $blob : null;
     }
 
     public function storeAsWebp(UploadedFile $file, string $directory, int $quality = 85, int $maxDimension = self::PHOTO_MAX_DIMENSION): string|false
