@@ -80,6 +80,21 @@
                 max-width: 100%;
             }
 
+            .haven-nickname {
+                font-size: 0.82em;
+                opacity: 0.85;
+            }
+
+            /* Keep the right-aligned second-person texts clear of the right-edge control pill on phones. */
+            @media (max-width: 767px) {
+                .elementor-1556 .elementor-element.elementor-element-2241623b .elementor-heading-title,
+                .elementor-1556 .elementor-element.elementor-element-6dbec4b9 .elementor-heading-title,
+                .elementor-1556 .elementor-element.elementor-element-1a5ed421 .elementor-heading-title {
+                    padding-right: 26px !important;
+                    box-sizing: border-box;
+                }
+            }
+
             .elementor-1556 .elementor-button .elementor-button-icon {
                 display: inline-flex;
             }
@@ -1172,11 +1187,22 @@
                                 el.style.removeProperty('font-size');
                                 const box = el.parentElement;
                                 if (!box || box.clientWidth === 0) return;
-                                const available = box.clientWidth;
-                                let size = parseFloat(window.getComputedStyle(el).fontSize) || 16;
+                                const boxStyle = window.getComputedStyle(box);
+                                const elStyle = window.getComputedStyle(el);
+                                const available = box.clientWidth
+                                    - parseFloat(boxStyle.paddingLeft) - parseFloat(boxStyle.paddingRight)
+                                    - parseFloat(elStyle.paddingLeft) - parseFloat(elStyle.paddingRight);
+                                // Measure the text itself (scrollWidth ignores end padding), undoing any entrance-animation scale.
+                                const textWidth = () => {
+                                    const range = document.createRange();
+                                    range.selectNodeContents(el);
+                                    const scale = el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : 1;
+                                    return range.getBoundingClientRect().width / (scale || 1);
+                                };
+                                let size = parseFloat(elStyle.fontSize) || 16;
                                 const minSize = Math.max(10, size * 0.45);
                                 let guard = 0;
-                                while (el.scrollWidth > available && size > minSize && guard < 60) {
+                                while (textWidth() > available + 0.5 && size > minSize && guard < 60) {
                                     size -= 1;
                                     el.style.setProperty('font-size', size + 'px', 'important');
                                     guard++;
@@ -2410,7 +2436,7 @@
                         <div class="elementor-element elementor-element-7b19be1f custom-font-nama-panjang elementor-widget elementor-widget-heading"
                             data-widget_type="heading.default">
                             <p class="elementor-heading-title elementor-size-default haven-one-line"><span
-                                    class="{{ $firstPerson['spanClass'] }}">{{ $firstPerson['full'] }}</span></p>
+                                    class="{{ $firstPerson['spanClass'] }}">{{ $firstPerson['full'] }}</span>@if(filled($firstPerson['nick']))<span class="haven-nickname"> ({{ $firstPerson['nick'] }})</span>@endif</p>
                         </div>
                         <div class="elementor-element elementor-element-34a391b0 elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"fadeInUp","_animation_delay":300,"_animation_mobile":"fadeInDown"}'
@@ -2460,7 +2486,7 @@
                         <div class="elementor-element elementor-element-2241623b custom-font-nama-panjang elementor-widget elementor-widget-heading"
                             data-widget_type="heading.default">
                             <p class="elementor-heading-title elementor-size-default haven-one-line"><span
-                                    class="{{ $secondPerson['spanClass'] }}">{{ $secondPerson['full'] }}</span></p>
+                                    class="{{ $secondPerson['spanClass'] }}">{{ $secondPerson['full'] }}</span>@if(filled($secondPerson['nick']))<span class="haven-nickname"> ({{ $secondPerson['nick'] }})</span>@endif</p>
                         </div>
                         <div class="elementor-element elementor-element-6dbec4b9 elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"fadeInUp","_animation_delay":300,"_animation_mobile":"fadeInDown"}'
