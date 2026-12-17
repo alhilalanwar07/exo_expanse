@@ -1509,6 +1509,27 @@
                                         </div>
                                     @endif
 
+                                    <!-- Photobooth tamu -->
+                                    <label id="builder-photobooth-toggle" class="flex items-center justify-between gap-3 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl cursor-pointer">
+                                        <div class="flex items-center gap-3">
+                                            <span class="text-2xl">📸</span>
+                                            <div>
+                                                <p class="font-medium text-slate-700 dark:text-slate-200">Photobooth Tamu</p>
+                                                <p class="text-xs text-slate-500 dark:text-slate-400">Tamu bisa berfoto dengan bingkai undangan (nama & tanggal) lewat tombol kamera, lalu menyimpan atau membagikan hasilnya (aktif di tema 3D Silent Haven)</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2.5 shrink-0">
+                                            <span @class([
+                                                'px-2.5 py-0.5 rounded-full text-[11px] font-semibold',
+                                                'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' => $this->photobooth_enabled,
+                                                'bg-slate-200 text-slate-600 dark:bg-slate-600 dark:text-slate-300' => ! $this->photobooth_enabled,
+                                            ])>
+                                                {{ $this->photobooth_enabled ? 'Aktif' : 'Nonaktif' }}
+                                            </span>
+                                            <input type="checkbox" wire:model.live="photobooth_enabled" class="w-5 h-5 rounded text-rose-500 focus:ring-rose-500">
+                                        </div>
+                                    </label>
+
                                     <!-- Foto Background (Opsional) -->
                                     <div id="builder-background-photo" class="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl space-y-3">
                                         <div class="flex items-center gap-3">

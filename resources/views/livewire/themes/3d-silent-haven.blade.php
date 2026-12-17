@@ -327,10 +327,17 @@
                 pointer-events: none;
             }
 
+            /* Couple section layering: flowers sit behind the photos and names
+               (!important beats Elementor's ".e-con > .elementor-widget { z-index: 1 }"). */
+            .elementor-1556 .elementor-element.elementor-element-db4daf7,
+            .elementor-1556 .elementor-element.elementor-element-8bf7db5 {
+                z-index: 1 !important;
+            }
+
             .elementor-1556 .elementor-element.elementor-element-2781605e,
             .elementor-1556 .elementor-element.elementor-element-322da7a {
                 position: relative;
-                z-index: 3;
+                z-index: 3 !important;
                 width: 100%;
             }
 
@@ -338,7 +345,7 @@
             .elementor-1556 .elementor-element.elementor-element-2241623b,
             .elementor-1556 .elementor-element.elementor-element-157d131e {
                 position: relative;
-                z-index: 6;
+                z-index: 6 !important;
             }
 
             /* Desktop 70% / 30% Split Layout Matching 3d-silent-haven/index.html */
@@ -895,6 +902,39 @@
     @push('alpine-components')
         <style>
             /* Floating Control Pill, Dock, Lightbox, Toast & Footer (placed outside <head> for WhatsApp OG safety) */
+            /* Guest Photobooth */
+            html.haven-pb-lock, html.haven-pb-lock body { overflow: hidden !important; }
+            .haven-pb { position: fixed; inset: 0; z-index: 100050; display: flex; flex-direction: column; background: #0d0a0b; color: #FFF8EF; font-family: "Poppins", sans-serif; }
+            .haven-pb-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 12px 8px; }
+            .haven-pb-title { font-family: "Cinzel", serif; font-size: 13px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #E7D39F; }
+            .haven-pb-icon { min-width: 44px; height: 44px; padding: 0 12px; border-radius: 22px; border: 1px solid rgba(231, 211, 159, 0.35); background: rgba(255, 255, 255, 0.08); color: #FFF8EF; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; cursor: pointer; }
+            .haven-pb-icon[aria-pressed="true"] { background: #E7D39F; color: #2B211A; }
+            .haven-pb-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+            .haven-pb-stage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 12px; }
+            .haven-pb-shot { position: relative; height: 100%; max-height: 100%; max-width: 100%; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; background: #000; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); }
+            .haven-pb-shot video, .haven-pb-shot canvas, .haven-pb-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+            .haven-pb-msg { position: absolute; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); z-index: 3; padding: 14px 16px; border-radius: 14px; background: rgba(13, 10, 11, 0.82); font-size: 13px; line-height: 1.5; text-align: center; }
+            .haven-pb-count { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; font-family: "Cinzel", serif; font-size: 120px; color: #fff; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6); }
+            .haven-pb-flash { position: absolute; inset: 0; z-index: 5; background: #fff; }
+            .haven-pb-controls { padding: 10px 12px max(14px, env(safe-area-inset-bottom)); }
+            .haven-pb-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; scrollbar-width: none; }
+            .haven-pb-chips::-webkit-scrollbar { display: none; }
+            .haven-pb-chip { flex: 0 0 auto; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(231, 211, 159, 0.3); background: rgba(255, 255, 255, 0.06); color: #FFF8EF; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+            .haven-pb-chip[aria-pressed="true"] { background: #E7D39F; border-color: #E7D39F; color: #2B211A; font-weight: 600; }
+            .haven-pb-sep { flex: 0 0 1px; background: rgba(231, 211, 159, 0.3); margin: 4px 2px; }
+            .haven-pb-row { display: flex; align-items: center; justify-content: space-between; max-width: 360px; margin: 0 auto; }
+            .haven-pb-shutter { width: 76px; height: 76px; border-radius: 50%; border: 4px solid #FFF8EF; background: rgba(255, 255, 255, 0.2); padding: 6px; cursor: pointer; }
+            .haven-pb-shutter span { display: block; width: 100%; height: 100%; border-radius: 50%; background: #FFF8EF; transition: transform 0.15s ease; }
+            .haven-pb-shutter:active span { transform: scale(0.9); }
+            .haven-pb-shutter:disabled { opacity: 0.45; cursor: not-allowed; }
+            .haven-pb-round { width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(231, 211, 159, 0.35); background: rgba(255, 255, 255, 0.08); color: #FFF8EF; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+            .haven-pb-round svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+            .haven-pb-round:disabled { opacity: 0.35; cursor: not-allowed; }
+            .haven-pb-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; max-width: 460px; margin: 0 auto; }
+            .haven-pb-action { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; border-radius: 14px; border: 1px solid rgba(231, 211, 159, 0.3); background: rgba(255, 255, 255, 0.06); color: #FFF8EF; font-size: 13px; font-weight: 600; cursor: pointer; }
+            .haven-pb-action--main { background: #E7D39F; border-color: #E7D39F; color: #2B211A; }
+            .haven-pb-action svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
             .haven-speed-chip {
                 position: absolute;
                 right: calc(100% + 8px);
@@ -1708,6 +1748,256 @@
                 };
             };
         </script>
+        <script>
+            /* Guest photobooth: camera (or a gallery photo) + invitation frame, saved as a 1080x1920 JPEG. */
+            window.havenPhotobooth = function (cfg) {
+                const W = 1080, H = 1920;
+                const FILTERS = [
+                    { key: 'original', label: 'Original', css: 'none' },
+                    { key: 'hangat', label: 'Hangat', css: 'sepia(0.22) saturate(1.12) brightness(1.03)' },
+                    { key: 'cerah', label: 'Cerah', css: 'brightness(1.08) contrast(1.05) saturate(1.15)' },
+                    { key: 'lembut', label: 'Lembut', css: 'brightness(1.07) contrast(0.9) saturate(0.92)' },
+                    { key: 'klasik', label: 'Klasik', css: 'sepia(0.5) contrast(1.06) brightness(0.98)' },
+                    { key: 'mono', label: 'Hitam Putih', css: 'grayscale(1) contrast(1.12)' },
+                ];
+                // Non-reactive state (Alpine must not proxy MediaStream / canvases)
+                let stream = null, resultBlob = null, flowers = null, fonts = null;
+
+                const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+                const hexRgb = (hex) => { const h = hex.replace('#', ''); const f = h.length === 3 ? h.split('').map((c) => c + c).join('') : h; return [0, 2, 4].map((i) => parseInt(f.substr(i, 2), 16)); };
+
+                // CSS filter list -> one affine colour matrix (W3C Filter Effects formulas)
+                const filterMatrix = (css) => {
+                    let m = [1, 0, 0, 0, 1, 0, 0, 0, 1], t = [0, 0, 0];
+                    const apply = (n, o) => {
+                        const mul = (a, b) => [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => a[r * 3] * b[c] + a[r * 3 + 1] * b[3 + c] + a[r * 3 + 2] * b[6 + c]));
+                        const nt = [0, 1, 2].map((r) => n[r * 3] * t[0] + n[r * 3 + 1] * t[1] + n[r * 3 + 2] * t[2] + o[r]);
+                        m = mul(n, m); t = nt;
+                    };
+                    (css.match(/[a-z-]+\([^)]*\)/g) || []).forEach((fn) => {
+                        const name = fn.split('(')[0], v = parseFloat(fn.split('(')[1]);
+                        if (name === 'brightness') apply([v, 0, 0, 0, v, 0, 0, 0, v], [0, 0, 0]);
+                        else if (name === 'contrast') { const o = (0.5 - 0.5 * v) * 255; apply([v, 0, 0, 0, v, 0, 0, 0, v], [o, o, o]); }
+                        else if (name === 'saturate') apply([0.213 + 0.787 * v, 0.715 - 0.715 * v, 0.072 - 0.072 * v, 0.213 - 0.213 * v, 0.715 + 0.285 * v, 0.072 - 0.072 * v, 0.213 - 0.213 * v, 0.715 - 0.715 * v, 0.072 + 0.928 * v], [0, 0, 0]);
+                        else if (name === 'sepia') { const s = 1 - v; apply([0.393 + 0.607 * s, 0.769 - 0.769 * s, 0.189 - 0.189 * s, 0.349 - 0.349 * s, 0.686 + 0.314 * s, 0.168 - 0.168 * s, 0.272 - 0.272 * s, 0.534 - 0.534 * s, 0.131 + 0.869 * s], [0, 0, 0]); }
+                        else if (name === 'grayscale') { const s = 1 - v; apply([0.2126 + 0.7874 * s, 0.7152 - 0.7152 * s, 0.0722 - 0.0722 * s, 0.2126 - 0.2126 * s, 0.7152 + 0.2848 * s, 0.0722 - 0.0722 * s, 0.2126 - 0.2126 * s, 0.7152 - 0.7152 * s, 0.0722 + 0.9278 * s], [0, 0, 0]); }
+                    });
+                    return { m, t };
+                };
+                const applyFilter = (ctx, css) => {
+                    if (!css || css === 'none') return;
+                    const { m, t } = filterMatrix(css);
+                    const img = ctx.getImageData(0, 0, W, H), p = img.data;
+                    for (let i = 0; i < p.length; i += 4) {
+                        const r = p[i], g = p[i + 1], b = p[i + 2];
+                        p[i] = m[0] * r + m[1] * g + m[2] * b + t[0];
+                        p[i + 1] = m[3] * r + m[4] * g + m[5] * b + t[1];
+                        p[i + 2] = m[6] * r + m[7] * g + m[8] * b + t[2];
+                    }
+                    ctx.putImageData(img, 0, 0);
+                };
+                const drawCover = (ctx, src, sw, sh, mirror) => {
+                    const s = Math.max(W / sw, H / sh), dw = sw * s, dh = sh * s;
+                    ctx.save();
+                    if (mirror) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+                    ctx.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+                    ctx.restore();
+                };
+                const loadImage = (url) => new Promise((resolve) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = () => resolve(null); i.src = url; });
+                // Duotone the sketch flowers with the invitation's text colour (same idea as the page's ornament tint)
+                const tint = (img, hex) => {
+                    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+                    const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+                    if (!hex) return c;
+                    const [tr, tg, tb] = hexRgb(hex), light = [251, 246, 238];
+                    const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+                    for (let i = 0; i < p.length; i += 4) {
+                        if (!p[i + 3]) continue;
+                        const l = (0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]) / 255;
+                        const mix = (base, li) => l < 0.5 ? base * (0.45 + 1.1 * l) : base + (li - base) * ((l - 0.5) / 0.5);
+                        p[i] = mix(tr, light[0]); p[i + 1] = mix(tg, light[1]); p[i + 2] = mix(tb, light[2]);
+                    }
+                    x.putImageData(d, 0, 0);
+                    return c;
+                };
+                const sprig = (ctx, img, x, y, deg, height) => {
+                    if (!img) return;
+                    const w = height * img.width / img.height;
+                    ctx.save(); ctx.translate(x, y); ctx.rotate(deg * Math.PI / 180);
+                    ctx.drawImage(img, -w / 2, -height, w, height);
+                    ctx.restore();
+                };
+                const fitFont = (ctx, text, family, start, min, maxWidth) => {
+                    let size = start;
+                    ctx.font = `${size}px ${family}`;
+                    while (ctx.measureText(text).width > maxWidth && size > min) { size -= 4; ctx.font = `${size}px ${family}`; }
+                    return size;
+                };
+
+                return {
+                    isOpen: false, step: 'camera', facing: 'user', streaming: false, canFlip: false, error: '', busy: false,
+                    timer: 0, countdown: 0, flash: false, filter: 'original', frame: 'bunga', resultUrl: '', canShare: false, saving: false,
+                    filters: FILTERS,
+                    frames: [{ key: 'bunga', label: 'Bingkai Bunga' }, { key: 'klasik', label: 'Bingkai Klasik' }],
+
+                    currentCss() { const f = FILTERS.find((x) => x.key === this.filter); return f ? f.css : 'none'; },
+                    videoStyle() { return 'filter:' + this.currentCss() + ';transform:' + (this.facing === 'user' ? 'scaleX(-1)' : 'none'); },
+
+                    async open() {
+                        if (this.isOpen) return;
+                        this.isOpen = true; this.step = 'camera'; this.error = '';
+                        document.documentElement.classList.add('haven-pb-lock');
+                        window.dispatchEvent(new CustomEvent('photobooth-opened'));
+                        this.$nextTick(() => this.drawFrame());
+                        this.prepare().then(() => this.drawFrame());
+                        this.startCamera();
+                    },
+                    close() {
+                        this.stopCamera();
+                        this.isOpen = false; this.countdown = 0; this.busy = false;
+                        document.documentElement.classList.remove('haven-pb-lock');
+                        this.clearResult();
+                    },
+                    async prepare() {
+                        if (!flowers) {
+                            const [a, b] = await Promise.all([loadImage(cfg.flowerA), loadImage(cfg.flowerB)]);
+                            flowers = { a: a ? tint(a, cfg.tint) : null, b: b ? tint(b, cfg.tint) : null };
+                        }
+                        if (!fonts) {
+                            const pick = (sel, fallback) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).fontFamily : fallback; };
+                            fonts = {
+                                title: pick('.custom-font-cover .elementor-heading-title', '"Great Vibes", cursive'),
+                                text: pick('.elementor-element-3b6b22a0 .elementor-heading-title', '"Caudex", serif'),
+                            };
+                            if (document.fonts && document.fonts.load) {
+                                await Promise.race([
+                                    Promise.all([document.fonts.load(`120px ${fonts.title}`, cfg.title), document.fonts.load(`56px ${fonts.text}`, cfg.subtitle + cfg.date)]).catch(() => {}),
+                                    sleep(2500),
+                                ]);
+                            }
+                        }
+                    },
+                    drawFrame() {
+                        const c = this.$refs.overlay; if (!c) return;
+                        const ctx = c.getContext('2d');
+                        const f = fonts || { title: '"Great Vibes", cursive', text: '"Caudex", serif' };
+                        const ink = '#FFFDF8', line = 'rgba(243, 230, 196, 0.95)';
+                        ctx.clearRect(0, 0, W, H);
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+                        const bunga = this.frame === 'bunga';
+
+                        // Soft shade behind the text block for legibility
+                        const shade = bunga ? ctx.createLinearGradient(0, 0, 0, H * 0.48) : ctx.createLinearGradient(0, H, 0, H * 0.55);
+                        shade.addColorStop(0, 'rgba(22, 10, 8, 0.55)'); shade.addColorStop(1, 'rgba(22, 10, 8, 0)');
+                        ctx.fillStyle = shade; ctx.fillRect(0, 0, W, H);
+
+                        // Double border
+                        ctx.strokeStyle = line;
+                        const box = (inset, r, lw) => { ctx.lineWidth = lw; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(inset, inset, W - inset * 2, H - inset * 2, r); else ctx.rect(inset, inset, W - inset * 2, H - inset * 2); ctx.stroke(); };
+                        box(44, 30, 3); box(60, 20, 1.5);
+
+                        if (bunga && flowers) {
+                            sprig(ctx, flowers.a, 22, 22, 138, 500);
+                            sprig(ctx, flowers.b, W - 26, H - 26, -45, 560);
+                            sprig(ctx, flowers.b, 26, H - 26, 45, 380);
+                        }
+
+                        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)'; ctx.shadowBlur = 18; ctx.fillStyle = ink;
+                        const y0 = bunga ? 470 : H - 480;
+                        fitFont(ctx, cfg.subtitle, f.text, 54, 34, 860);
+                        ctx.fillText(cfg.subtitle, W / 2, y0);
+                        fitFont(ctx, cfg.title, f.title, 150, 64, 880);
+                        ctx.fillText(cfg.title, W / 2, y0 + 165);
+                        if (cfg.date) { fitFont(ctx, cfg.date, f.text, 58, 34, 760); ctx.fillText(cfg.date, W / 2, y0 + 275); }
+                        if (cfg.hashtag) { fitFont(ctx, cfg.hashtag, f.text, 44, 28, 700); ctx.fillText(cfg.hashtag, W / 2, bunga ? H - 120 : y0 + 365); }
+                        ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+                    },
+                    async startCamera() {
+                        this.stopCamera(); this.error = '';
+                        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                            this.error = 'Kamera tidak bisa dibuka di browser ini. Pilih foto dari galeri dengan tombol di kiri bawah.';
+                            return;
+                        }
+                        try {
+                            const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: this.facing, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+                            if (!this.isOpen || this.step !== 'camera') { s.getTracks().forEach((t) => t.stop()); return; }
+                            stream = s;
+                            const v = this.$refs.video; v.srcObject = s;
+                            await v.play().catch(() => {});
+                            this.streaming = true;
+                            const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+                            this.canFlip = devices.filter((d) => d.kind === 'videoinput').length > 1;
+                        } catch (e) {
+                            this.streaming = false;
+                            this.error = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')
+                                ? 'Izin kamera ditolak. Izinkan akses kamera di pengaturan browser, atau pilih foto dari galeri.'
+                                : 'Kamera tidak dapat dibuka. Coba lagi, atau pilih foto dari galeri.';
+                        }
+                    },
+                    stopCamera() {
+                        if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+                        this.streaming = false;
+                        if (this.$refs.video) this.$refs.video.srcObject = null;
+                    },
+                    flip() { this.facing = this.facing === 'user' ? 'environment' : 'user'; this.startCamera(); },
+                    async shoot() {
+                        if (this.busy || !this.streaming) return;
+                        this.busy = true;
+                        for (let n = this.timer; n > 0; n--) {
+                            this.countdown = n; await sleep(1000);
+                            if (!this.isOpen) { this.countdown = 0; this.busy = false; return; }
+                        }
+                        this.countdown = 0;
+                        const v = this.$refs.video;
+                        if (!v.videoWidth) { this.busy = false; return; }
+                        this.flash = true; setTimeout(() => { this.flash = false; }, 160);
+                        await this.compose(v, v.videoWidth, v.videoHeight, this.facing === 'user');
+                        this.busy = false;
+                    },
+                    async fromFile(event) {
+                        const file = event.target.files && event.target.files[0];
+                        event.target.value = '';
+                        if (!file) return;
+                        this.busy = true;
+                        const url = URL.createObjectURL(file);
+                        const img = await loadImage(url);
+                        URL.revokeObjectURL(url);
+                        if (img) await this.compose(img, img.naturalWidth, img.naturalHeight, false);
+                        else this.error = 'Foto tidak bisa dibaca. Coba pilih foto lain.';
+                        this.busy = false;
+                    },
+                    async compose(src, sw, sh, mirror) {
+                        await this.prepare(); this.drawFrame();
+                        const c = document.createElement('canvas'); c.width = W; c.height = H;
+                        const ctx = c.getContext('2d');
+                        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+                        drawCover(ctx, src, sw, sh, mirror);
+                        applyFilter(ctx, this.currentCss());
+                        ctx.drawImage(this.$refs.overlay, 0, 0);
+                        const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
+                        if (!blob) { this.error = 'Gagal membuat foto. Coba lagi.'; return; }
+                        this.clearResult();
+                        resultBlob = blob;
+                        this.resultUrl = URL.createObjectURL(blob);
+                        try { this.canShare = !!(navigator.canShare && navigator.canShare({ files: [this.resultFile()] })); } catch (e) { this.canShare = false; }
+                        this.stopCamera();
+                        this.step = 'result';
+                    },
+                    resultFile() { return new File([resultBlob], cfg.filename, { type: 'image/jpeg' }); },
+                    clearResult() { if (this.resultUrl) URL.revokeObjectURL(this.resultUrl); this.resultUrl = ''; resultBlob = null; this.canShare = false; },
+                    retake() { this.clearResult(); this.step = 'camera'; this.error = ''; this.startCamera(); },
+                    download() {
+                        if (!this.resultUrl) return;
+                        const a = document.createElement('a'); a.href = this.resultUrl; a.download = cfg.filename;
+                        document.body.appendChild(a); a.click(); a.remove();
+                    },
+                    async share() {
+                        if (!resultBlob || !navigator.share) return;
+                        try { await navigator.share({ files: [this.resultFile()], title: cfg.subtitle + ' ' + cfg.title }); } catch (e) { /* cancelled */ }
+                    },
+                };
+            };
+        </script>
     @endpush
 @endonce
 
@@ -2119,6 +2409,19 @@
         ? ((str_starts_with($backgroundImageRaw, 'http') || str_starts_with($backgroundImageRaw, '/')) ? $backgroundImageRaw : img_url($backgroundImageRaw))
         : null;
 
+    // Guest photobooth (Builder > Photobooth Tamu, on by default)
+    $photoboothEnabled = ! array_key_exists('photobooth_enabled', $styles) || (bool) $styles['photobooth_enabled'];
+    $photoboothConfig = [
+        'subtitle' => $coverSubtitle,
+        'title' => $coupleTitle,
+        'date' => $displayDate,
+        'hashtag' => ($showHashtag && $hashtag !== '') ? $hashtag : '',
+        'tint' => $customTextColor,
+        'flowerA' => asset($assetBase . 'img/BUNGA-2.png'),
+        'flowerB' => asset($assetBase . 'img/BUNGA-3-e1769501488142.png'),
+        'filename' => 'photobooth-' . (\Illuminate\Support\Str::slug($coupleTitle) ?: 'undangan') . '.jpg',
+    ];
+
     $lottieJsonUrl = asset($assetBase . 'media/animation_lnbjd092-1-1-2.json');
     $wishesList = $wishes ?? collect([]);
     $wishesCount = $totalWishesCount ?? $wishesList->count();
@@ -2132,7 +2435,8 @@
         'haven-custom-text' => $customTextColor !== '',
         'haven-custom-bg' => $backgroundImageUrl !== null,
     ]) data-lottie-url="{{ $lottieJsonUrl }}"
-    x-data="silentHavenTheme({{ $targetTimestamp }})">
+    x-data="silentHavenTheme({{ $targetTimestamp }})"
+    x-on:photobooth-opened.window="if (autoScrolling) toggleAutoScroll()">
 
     @if($ornamentTintTables)
         <svg width="0" height="0" aria-hidden="true" focusable="false" style="position: absolute; width: 0; height: 0; overflow: hidden;">
@@ -3303,6 +3607,16 @@
     <!-- Right-Edge Luxury Control Pill (matching pill.css .zipill-panel.zipill-luxury) -->
     <div class="zipill-panel zipill-luxury zipill-live" data-side="right" role="group" aria-label="Kontrol undangan"
         x-show="isOpened" x-transition.opacity style="display: none;">
+        @if($photoboothEnabled)
+            <!-- Photobooth -->
+            <button type="button" class="zipill-button" data-action="camera" data-tooltip="Photobooth"
+                @click="$dispatch('open-photobooth')" title="Photobooth" aria-label="Buka photobooth">
+                <svg class="zipill-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 8h3l2-3h6l2 3h3v11H4z"></path>
+                    <circle cx="12" cy="13" r="3.5"></circle>
+                </svg>
+            </button>
+        @endif
         <!-- Toggle Menu Dock -->
         <button type="button" class="zipill-button" @click="toggleMenu()" :aria-pressed="!menuCollapsed"
             :title="menuCollapsed ? 'Buka Menu Navigasi' : 'Tutup Menu Navigasi'" aria-label="Menu Navigasi">
@@ -3346,6 +3660,79 @@
             <span class="zipill-status-dot" aria-hidden="true"></span>
         </button>
     </div>
+
+    @if($photoboothEnabled)
+        <!-- Guest Photobooth (camera + invitation frame) -->
+        <div x-data="havenPhotobooth(@js($photoboothConfig))" x-on:open-photobooth.window="open()"
+            x-on:keydown.escape.window="if (isOpen) close()">
+            <div class="haven-pb" x-show="isOpen" x-transition.opacity role="dialog" aria-modal="true" aria-label="Photobooth" style="display: none;">
+                <div class="haven-pb-top">
+                    <button type="button" class="haven-pb-icon" @click="close()" aria-label="Tutup photobooth">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+                    </button>
+                    <span class="haven-pb-title" x-text="step === 'result' ? 'Hasil Foto' : 'Photobooth'">Photobooth</span>
+                    <button type="button" class="haven-pb-icon" x-show="step === 'camera'" @click="timer = timer ? 0 : 3"
+                        :aria-pressed="timer > 0" title="Timer 3 detik" aria-label="Timer 3 detik">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2M9 2h6"></path></svg>
+                        <span x-text="timer ? '3 dtk' : 'Timer'">Timer</span>
+                    </button>
+                    <span x-show="step !== 'camera'" style="min-width: 44px;"></span>
+                </div>
+
+                <div class="haven-pb-stage">
+                    <div class="haven-pb-shot" x-show="step === 'camera'">
+                        <video x-ref="video" playsinline muted autoplay :style="videoStyle()"></video>
+                        <canvas x-ref="overlay" width="1080" height="1920" aria-hidden="true"></canvas>
+                        <div class="haven-pb-msg" x-show="error" x-text="error" style="display: none;"></div>
+                        <div class="haven-pb-count" x-show="countdown > 0" x-text="countdown" style="display: none;"></div>
+                        <div class="haven-pb-flash" x-show="flash" x-transition.opacity.duration.150ms style="display: none;"></div>
+                    </div>
+                    <div class="haven-pb-shot" x-show="step === 'result'" style="display: none;">
+                        <img :src="resultUrl" alt="Hasil foto photobooth">
+                    </div>
+                </div>
+
+                <div class="haven-pb-controls" x-show="step === 'camera'">
+                    <div class="haven-pb-chips" role="group" aria-label="Bingkai dan filter">
+                        <template x-for="f in frames" :key="f.key">
+                            <button type="button" class="haven-pb-chip" :aria-pressed="frame === f.key" @click="frame = f.key; drawFrame()" x-text="f.label"></button>
+                        </template>
+                        <span class="haven-pb-sep" aria-hidden="true"></span>
+                        <template x-for="f in filters" :key="f.key">
+                            <button type="button" class="haven-pb-chip" :aria-pressed="filter === f.key" @click="filter = f.key" x-text="f.label"></button>
+                        </template>
+                    </div>
+                    <div class="haven-pb-row">
+                        <button type="button" class="haven-pb-round" @click="$refs.file.click()" :disabled="busy" aria-label="Pilih foto dari galeri" title="Pilih dari galeri">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-9 9"></path></svg>
+                        </button>
+                        <button type="button" class="haven-pb-shutter" @click="shoot()" :disabled="busy || !streaming" aria-label="Ambil foto"><span></span></button>
+                        <button type="button" class="haven-pb-round" @click="flip()" :disabled="busy || !canFlip" aria-label="Ganti kamera depan/belakang" title="Ganti kamera">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><path d="M9.5 13.5a2.5 2.5 0 0 0 4.6 1.3M14.5 12.5a2.5 2.5 0 0 0-4.6-1.3"></path></svg>
+                        </button>
+                    </div>
+                    <input type="file" x-ref="file" accept="image/*" class="hidden" style="display: none;" @change="fromFile($event)">
+                </div>
+
+                <div class="haven-pb-controls" x-show="step === 'result'" style="display: none;">
+                    <div class="haven-pb-actions">
+                        <button type="button" class="haven-pb-action" @click="retake()">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg>
+                            Foto Ulang
+                        </button>
+                        <button type="button" class="haven-pb-action haven-pb-action--main" @click="download()">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"></path></svg>
+                            Simpan
+                        </button>
+                        <button type="button" class="haven-pb-action" x-show="canShare" @click="share()">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"></circle><circle cx="6" cy="12" r="2.5"></circle><circle cx="18" cy="19" r="2.5"></circle><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"></path></svg>
+                            Bagikan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 
     <!-- Responsive Bottom Navigation Dock -->
     <div class="haven-bottom-dock" x-show="isOpened && !menuCollapsed"

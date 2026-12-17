@@ -188,6 +188,9 @@ class Builder extends Component
 
     public $backgroundPhotoUpload = null;
 
+    // Guest photobooth (camera + invitation frame) on supporting themes
+    public bool $photobooth_enabled = true;
+
     // Physical gift card (wedding): recipient & address, prefilled with defaults
     public bool $gift_address_enabled = true;
 
@@ -547,6 +550,7 @@ class Builder extends Component
             'hashtag' => $this->hashtag,
             'text_color' => $this->text_color,
             'background_photo' => $this->background_photo,
+            'photobooth_enabled' => $this->photobooth_enabled,
             'gift_address_enabled' => $this->gift_address_enabled,
             'gift_recipient' => $this->gift_recipient,
             'gift_address' => $this->gift_address,
