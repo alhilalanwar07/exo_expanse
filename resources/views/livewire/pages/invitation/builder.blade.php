@@ -659,13 +659,19 @@
                                 <!-- Existing Photos -->
                                 @if(count($existingPhotos) > 0)
                                     <div class="mb-6">
-                                        <h4 class="text-sm font-medium text-slate-600 dark:text-slate-400 mb-3">Foto Tersimpan</h4>
+                                        <h4 class="text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">Foto Tersimpan</h4>
+                                        <p class="text-xs text-slate-400 mb-3">Urutan di sini sama dengan urutan di undangan. Gunakan tombol ◀ ▶ untuk menyusun foto per tema (misal: gaun, adat, lalu casual).</p>
                                         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                                            @foreach($existingPhotos as $photo)
-                                                <div class="relative group aspect-square rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-700">
+                                            @foreach($existingPhotos as $photoIndex => $photo)
+                                                <div wire:key="existing-photo-{{ $photo['id'] }}" class="relative group aspect-square rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-700">
                                                     <img src="{{ $photo['url'] }}" alt="Photo" class="w-full h-full object-cover">
+                                                    <span class="absolute top-2 left-2 min-w-6 h-6 px-1.5 flex items-center justify-center bg-black/60 text-white text-xs font-semibold rounded-full">{{ $photoIndex + 1 }}</span>
                                                     <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                                         <button wire:click="removeExistingPhoto({{ $photo['id'] }})" type="button" class="w-10 h-10 bg-red-500 text-white rounded-full">✕</button>
+                                                    </div>
+                                                    <div class="absolute bottom-2 inset-x-2 flex items-center justify-between gap-2">
+                                                        <button wire:click="moveExistingPhoto({{ $photo['id'] }}, 'up')" type="button" title="Geser ke kiri / lebih awal" @disabled($photoIndex === 0) class="w-8 h-8 flex items-center justify-center bg-white/90 text-slate-700 rounded-full shadow disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white">◀</button>
+                                                        <button wire:click="moveExistingPhoto({{ $photo['id'] }}, 'down')" type="button" title="Geser ke kanan / lebih akhir" @disabled($photoIndex === count($existingPhotos) - 1) class="w-8 h-8 flex items-center justify-center bg-white/90 text-slate-700 rounded-full shadow disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white">▶</button>
                                                     </div>
                                                 </div>
                                             @endforeach
@@ -1239,6 +1245,69 @@
                                             @error('turut_mengundang') <span class="text-rose-500 text-xs block">{{ $message }}</span> @enderror
                                         </div>
                                     @endif
+
+                                    <!-- Warna Tulisan (Opsional) -->
+                                    <div id="builder-text-color" class="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl space-y-3">
+                                        <div class="flex items-center gap-3">
+                                            <span class="text-2xl">🎨</span>
+                                            <div>
+                                                <p class="font-medium text-slate-700 dark:text-slate-200">Warna Tulisan</p>
+                                                <p class="text-xs text-slate-500 dark:text-slate-400">Ganti warna semua tulisan di undangan (aktif di tema 3D Silent Haven). Pilih "Bawaan Tema" untuk kembali ke warna asli.</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-2 sm:ml-12">
+                                            <button wire:click="applyTextColorPreset('')" type="button" @class([
+                                                'px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors',
+                                                'border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-200' => $this->text_color === '',
+                                                'border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700' => $this->text_color !== '',
+                                            ])>Bawaan Tema</button>
+                                            @foreach(['#800000' => 'Maroon', '#5C1A1B' => 'Maroon Tua', '#3B2A20' => 'Cokelat Tua', '#1F1F1F' => 'Hitam'] as $presetHex => $presetLabel)
+                                                <button wire:click="applyTextColorPreset('{{ $presetHex }}')" type="button" @class([
+                                                    'px-3 py-1.5 text-xs font-medium rounded-lg border flex items-center gap-1.5 transition-colors',
+                                                    'border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-200' => strtoupper($this->text_color) === $presetHex,
+                                                    'border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700' => strtoupper($this->text_color) !== $presetHex,
+                                                ])>
+                                                    <span class="w-3.5 h-3.5 rounded-full border border-black/10" style="background-color: {{ $presetHex }}"></span>{{ $presetLabel }}
+                                                </button>
+                                            @endforeach
+                                            <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                                                Lainnya
+                                                <input wire:model.live="text_color" type="color" value="{{ $this->text_color !== '' ? $this->text_color : '#800000' }}" class="h-8 w-12 p-0.5 rounded cursor-pointer bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600">
+                                            </label>
+                                            @if($this->text_color !== '')
+                                                <span class="text-xs font-mono text-slate-500 bg-white dark:bg-slate-800 px-2 py-1 rounded">{{ strtoupper($this->text_color) }}</span>
+                                            @endif
+                                        </div>
+                                        @error('text_color') <span class="text-rose-500 text-xs block sm:ml-12">{{ $message }}</span> @enderror
+                                    </div>
+
+                                    <!-- Foto Background (Opsional) -->
+                                    <div id="builder-background-photo" class="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl space-y-3">
+                                        <div class="flex items-center gap-3">
+                                            <span class="text-2xl">🌄</span>
+                                            <div>
+                                                <p class="font-medium text-slate-700 dark:text-slate-200">Foto Background</p>
+                                                <p class="text-xs text-slate-500 dark:text-slate-400">Foto yang tampil di latar belakang undangan, di belakang semua bagian (aktif di tema 3D Silent Haven). Kosongkan untuk memakai latar bawaan tema.</p>
+                                            </div>
+                                        </div>
+                                        <div class="sm:ml-12">
+                                            @if($this->background_photo)
+                                                <div class="relative inline-block">
+                                                    <img src="{{ img_url($this->background_photo) }}" alt="Foto Background" class="w-28 h-44 object-cover rounded-xl border border-slate-200 dark:border-slate-600 shadow-sm">
+                                                    <button wire:click="removeBackgroundPhoto" type="button" title="Hapus Foto Background" class="absolute -top-2 -right-2 w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-red-600">✕</button>
+                                                </div>
+                                            @else
+                                                <label class="block w-full border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-5 text-center cursor-pointer hover:border-rose-400 transition-all bg-white/70 dark:bg-slate-800/50">
+                                                    <input type="file" wire:model="backgroundPhotoUpload" accept="image/*" class="hidden">
+                                                    <div class="text-3xl mb-1.5">🖼️</div>
+                                                    <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Klik untuk upload foto background</p>
+                                                    <p class="text-xs text-slate-400 mt-1">Disarankan foto potret (vertikal). Max 5MB (JPG, PNG)</p>
+                                                </label>
+                                            @endif
+                                            <div wire:loading wire:target="backgroundPhotoUpload" class="mt-2 text-sm text-rose-500">Mengupload foto background...</div>
+                                            @error('backgroundPhotoUpload') <span class="block text-rose-500 text-sm mt-1">{{ $message }}</span> @enderror
+                                        </div>
+                                    </div>
                                 @endif
                             </div>
 
