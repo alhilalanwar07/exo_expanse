@@ -84,6 +84,20 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
         return str_starts_with($trimmed, '#') ? $trimmed : '#'.$trimmed;
     }
 
+    /**
+     * Normalize a user supplied color to "#RRGGBB", or '' when empty/invalid
+     * (empty means "keep the theme's original colors").
+     */
+    public static function normalizeHexColor(?string $value): string
+    {
+        $trimmed = ltrim(trim((string) $value), '#');
+        if (preg_match('/^[0-9A-Fa-f]{3}$/', $trimmed)) {
+            $trimmed = preg_replace('/(.)/', '$1$1', $trimmed);
+        }
+
+        return preg_match('/^[0-9A-Fa-f]{6}$/', $trimmed) ? '#'.strtoupper($trimmed) : '';
+    }
+
     public static function defaultTurutMengundang(
         ?string $groomFather,
         ?string $groomMother,
@@ -127,6 +141,7 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
             'hashtag' => 'nullable|string|max:80',
             'turut_mengundang_enabled' => 'boolean',
             'turut_mengundang' => 'nullable|string|max:2000',
+            'text_color' => ['nullable', 'string', 'regex:/^#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/'],
         ];
     }
 
@@ -138,6 +153,7 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
             'timezone' => 'Zona waktu',
             'hashtag' => 'Hashtag pernikahan',
             'turut_mengundang' => 'Daftar turut mengundang',
+            'text_color' => 'Warna tulisan',
         ];
     }
 
@@ -164,6 +180,8 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
             'hashtag' => $storedHashtag !== '' ? $storedHashtag : $defaultHashtag,
             'turut_mengundang_enabled' => array_key_exists('turut_mengundang_enabled', $styles) ? (bool) $styles['turut_mengundang_enabled'] : true,
             'turut_mengundang' => $storedTurutMengundang !== '' ? $storedTurutMengundang : $defaultTurutMengundang,
+            'text_color' => self::normalizeHexColor($styles['text_color'] ?? ''),
+            'background_photo' => ! empty($styles['background_image']) ? (string) $styles['background_image'] : null,
         ];
     }
 
@@ -272,6 +290,8 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
                 'hashtag' => $hashtagValue,
                 'turut_mengundang_enabled' => $turutMengundangEnabled,
                 'turut_mengundang' => $turutMengundangValue,
+                'text_color' => self::normalizeHexColor($state['text_color'] ?? ''),
+                'background_image' => ! empty($state['background_photo']) ? (string) $state['background_photo'] : null,
             ]),
             'custom_fonts' => [
                 'heading' => $state['settings']['font_heading'] ?? null,

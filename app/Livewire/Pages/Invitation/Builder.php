@@ -181,6 +181,18 @@ class Builder extends Component
 
     public string $turut_mengundang = '';
 
+    // Optional Wedding Appearance: custom text color & background photo
+    public string $text_color = '';
+
+    public ?string $background_photo = null;
+
+    public $backgroundPhotoUpload = null;
+
+    public function applyTextColorPreset(string $hex): void
+    {
+        $this->text_color = WeddingTypeDefinition::normalizeHexColor($hex);
+    }
+
     public function updatedHashtagEnabled(bool $value): void
     {
         if ($value && trim($this->hashtag) === '') {
@@ -483,6 +495,8 @@ class Builder extends Component
             'countdown_enabled' => $this->countdown_enabled,
             'hashtag_enabled' => $this->hashtag_enabled,
             'hashtag' => $this->hashtag,
+            'text_color' => $this->text_color,
+            'background_photo' => $this->background_photo,
             'turut_mengundang_enabled' => $this->turut_mengundang_enabled,
             'turut_mengundang' => $this->turut_mengundang,
             'rsvp_enabled' => $this->rsvp_enabled,
@@ -741,6 +755,32 @@ class Builder extends Component
         }
     }
 
+    public function updatedBackgroundPhotoUpload(): void
+    {
+        $this->validate([
+            'backgroundPhotoUpload' => 'image|max:5120', // 5MB
+        ]);
+
+        if ($this->backgroundPhotoUpload) {
+            if ($this->background_photo) {
+                Storage::disk('public')->delete($this->background_photo);
+            }
+
+            $imageService = app(ImageService::class);
+            $path = $imageService->storeAsWebp($this->backgroundPhotoUpload, 'invitations/backgrounds');
+            $this->background_photo = $path;
+            $this->backgroundPhotoUpload = null;
+        }
+    }
+
+    public function removeBackgroundPhoto(): void
+    {
+        if ($this->background_photo) {
+            Storage::disk('public')->delete($this->background_photo);
+            $this->background_photo = null;
+        }
+    }
+
     public function updatedChildPhotoUpload(): void
     {
         $this->validate([
@@ -838,6 +878,46 @@ class Builder extends Component
             $photo->delete();
 
             $invitation = Invitation::find($this->invitationId);
+            $this->loadExistingPhotos($invitation);
+        }
+    }
+
+    /**
+     * Move a saved gallery photo one step earlier ('up') or later ('down').
+     */
+    public function moveExistingPhoto(int $photoId, string $direction): void
+    {
+        if (! $this->invitationId || ! in_array($direction, ['up', 'down'], true)) {
+            return;
+        }
+
+        $photos = InvitationPhoto::where('invitation_id', $this->invitationId)
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get()
+            ->values();
+
+        $index = $photos->search(fn (InvitationPhoto $photo) => $photo->id === $photoId);
+        if ($index === false) {
+            return;
+        }
+
+        $target = $direction === 'up' ? $index - 1 : $index + 1;
+        if ($target < 0 || $target >= $photos->count()) {
+            return;
+        }
+
+        $ordered = $photos->all();
+        [$ordered[$index], $ordered[$target]] = [$ordered[$target], $ordered[$index]];
+
+        foreach ($ordered as $position => $photo) {
+            if ($photo->order !== $position) {
+                $photo->update(['order' => $position]);
+            }
+        }
+
+        $invitation = Invitation::find($this->invitationId);
+        if ($invitation) {
             $this->loadExistingPhotos($invitation);
         }
     }

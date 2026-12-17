@@ -75,6 +75,9 @@ class SilentHaven3d extends Component
             $this->invitation->loadMissing(['backgroundMusic', 'photos']);
             $wishes = $this->invitation->wishes()->latest()->take(50)->get();
             $totalWishesCount = $this->invitation->wishes()->count();
+            $attendingGuestsCount = (int) $this->invitation->wishes()
+                ->whereIn('attendance_status', ['confirmed', 'present'])
+                ->sum('pax');
         } else {
             $wishes = collect([
                 (object) [
@@ -103,11 +106,13 @@ class SilentHaven3d extends Component
                 ],
             ]);
             $totalWishesCount = $wishes->count();
+            $attendingGuestsCount = null;
         }
 
         return view('livewire.themes.3d-silent-haven', [
             'wishes' => $wishes,
             'totalWishesCount' => $totalWishesCount,
+            'attendingGuestsCount' => $attendingGuestsCount,
         ]);
     }
 }

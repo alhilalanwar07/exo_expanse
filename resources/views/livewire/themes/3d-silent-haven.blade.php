@@ -72,6 +72,14 @@
                 position: relative;
             }
 
+            /* Couple names always stay on a single line (font shrinks to fit, see fitOneLineNames) */
+            .haven-one-line {
+                white-space: nowrap !important;
+                word-break: keep-all !important;
+                overflow-wrap: normal !important;
+                max-width: 100%;
+            }
+
             .elementor-1556 .elementor-button .elementor-button-icon {
                 display: inline-flex;
             }
@@ -956,6 +964,16 @@
                             document.body.classList.add('stop-scrolling');
                         }
 
+                        this.fitOneLineNames();
+                        if (document.fonts && document.fonts.ready) {
+                            document.fonts.ready.then(() => this.fitOneLineNames());
+                        }
+                        let fitTimer = null;
+                        window.addEventListener('resize', () => {
+                            clearTimeout(fitTimer);
+                            fitTimer = setTimeout(() => this.fitOneLineNames(), 150);
+                        });
+
                         this.updateCountdown();
                         setInterval(() => this.updateCountdown(), 1000);
 
@@ -998,10 +1016,31 @@
                         }
                     },
 
+                    // Keep couple names on one line: shrink the font until the text fits its box.
+                    fitOneLineNames() {
+                        this.$nextTick(() => {
+                            this.$root.querySelectorAll('.haven-one-line').forEach((el) => {
+                                el.style.removeProperty('font-size');
+                                const box = el.parentElement;
+                                if (!box || box.clientWidth === 0) return;
+                                const available = box.clientWidth;
+                                let size = parseFloat(window.getComputedStyle(el).fontSize) || 16;
+                                const minSize = Math.max(10, size * 0.45);
+                                let guard = 0;
+                                while (el.scrollWidth > available && size > minSize && guard < 60) {
+                                    size -= 1;
+                                    el.style.setProperty('font-size', size + 'px', 'important');
+                                    guard++;
+                                }
+                            });
+                        });
+                    },
+
                     openInvitation() {
                         if (this.isOpened) return;
                         this.isOpened = true;
                         document.body.classList.remove('stop-scrolling');
+                        setTimeout(() => this.fitOneLineNames(), 400);
 
                         this.playMusic();
 
@@ -1788,13 +1827,83 @@
         return null;
     };
 
+    // Optional appearance overrides (Builder > Settings)
+    $customTextColor = \App\Domain\Invitations\Definitions\WeddingTypeDefinition::normalizeHexColor($styles['text_color'] ?? '');
+    $backgroundImageRaw = trim((string) ($styles['background_image'] ?? ''));
+    $backgroundImageUrl = $backgroundImageRaw !== ''
+        ? ((str_starts_with($backgroundImageRaw, 'http') || str_starts_with($backgroundImageRaw, '/')) ? $backgroundImageRaw : img_url($backgroundImageRaw))
+        : null;
+
     $lottieJsonUrl = asset($assetBase . 'media/animation_lnbjd092-1-1-2.json');
     $wishesList = $wishes ?? collect([]);
     $wishesCount = $totalWishesCount ?? $wishesList->count();
+    $rsvpAttendingGuests = (int) ($attendingGuestsCount ?? $wishesList
+        ->filter(fn ($w) => in_array($w->attendance_status ?? null, ['confirmed', 'present'], true))
+        ->sum(fn ($w) => max(1, (int) ($w->pax ?? 1))));
 @endphp
 
-<div class="haven-theme-root elementor-kit-7 elementor-page-1556" data-lottie-url="{{ $lottieJsonUrl }}"
+<div @class([
+        'haven-theme-root elementor-kit-7 elementor-page-1556',
+        'haven-custom-text' => $customTextColor !== '',
+        'haven-custom-bg' => $backgroundImageUrl !== null,
+    ]) data-lottie-url="{{ $lottieJsonUrl }}"
     x-data="silentHavenTheme({{ $targetTimestamp }})">
+
+    @if($customTextColor !== '' || $backgroundImageUrl)
+        <style>
+            @if($customTextColor !== '')
+            /* Custom text color (Builder > Warna Tulisan): recolor every text in the invitation body,
+               while text on filled buttons / badges and on the cover & hero photo stays readable. */
+            .haven-custom-text {
+                --haven-text-color: {{ $customTextColor }};
+            }
+            .haven-custom-text .elementor-element-67dd464f :is(h1, h2, h3, h4, h5, h6, p, span, a, li, label, strong, em, b, small, .elementor-heading-title, .elementor-icon-box-title, .elementor-icon-box-description, .elementor-widget-text-editor, .jet-timeline-item__card-date):not(#cover *):not(.haven-footer-wrap *),
+            .haven-custom-text .elementor-element-67dd464f :is(.elementor-icon i, .elementor-icon svg, i.fas, i.far, i.fab):not(#cover *):not(.haven-footer-wrap *) {
+                color: var(--haven-text-color) !important;
+                fill: var(--haven-text-color) !important;
+            }
+            .haven-custom-text .elementor-element-67dd464f :is(.elementor-button, .saic-submit-btn, .haven-gift-bank-badge, .elementor-countdown-item, .jet-timeline-item__point-content, button):not(#cover *):not(.haven-footer-wrap *),
+            .haven-custom-text .elementor-element-67dd464f :is(.elementor-button, .saic-submit-btn, .haven-gift-bank-badge, .elementor-countdown-item, .jet-timeline-item__point-content, button) *:not(#cover *):not(.haven-footer-wrap *) {
+                color: #FFFFFF !important;
+                fill: #FFFFFF !important;
+            }
+            .haven-custom-text .elementor-element-67dd464f :is(.elementor-button, .saic-submit-btn, .elementor-countdown-item, .jet-timeline-item__point-content):not(#cover *):not(.haven-footer-wrap *) {
+                background-color: var(--haven-text-color) !important;
+                background-image: none !important;
+                border-color: var(--haven-text-color) !important;
+            }
+            .haven-custom-text .elementor-element-67dd464f .jet-timeline__line-progress {
+                background-color: var(--haven-text-color) !important;
+            }
+            .haven-custom-text .elementor-element-67dd464f :is(input, select, textarea) {
+                color: var(--haven-text-color) !important;
+            }
+            @endif
+
+            @if($backgroundImageUrl)
+            /* Custom background photo (Builder > Foto Background) replaces the textured page background. */
+            .haven-custom-bg {
+                --haven-bg-photo: url('{{ $backgroundImageUrl }}');
+            }
+            .haven-custom-bg .elementor-1556 .elementor-element.elementor-element-67dd464f::before {
+                background-image: linear-gradient(rgba(255, 250, 244, 0.35), rgba(255, 250, 244, 0.35)), var(--haven-bg-photo) !important;
+                background-size: cover !important;
+                background-position: center center !important;
+                background-repeat: no-repeat !important;
+            }
+            .haven-custom-bg .elementor-1556 .elementor-element:is(.elementor-element-628cf8fb, .elementor-element-282adc1c, .elementor-element-77b89692, .elementor-element-731ceb4d, .elementor-element-4493175d, .elementor-element-2b5f278a, .elementor-element-54af4a40, .elementor-element-f68429, .elementor-element-45d4953e, .elementor-element-792aeea0, .elementor-element-6e39e63b):not(.elementor-motion-effects-element-type-background) {
+                background-image: none !important;
+                background-color: transparent !important;
+            }
+            @media (min-width: 768px) {
+                .haven-custom-bg .elementor-1556 .elementor-element.elementor-element-3e09bcba {
+                    background-image: var(--haven-bg-photo) !important;
+                    background-position: center center !important;
+                }
+            }
+            @endif
+        </style>
+    @endif
 
     <!-- Elementor Page Wrapper -->
     <div data-elementor-type="single-post" data-elementor-id="1556"
@@ -1821,7 +1930,7 @@
                 </div>
                 <div class="elementor-element elementor-element-176a3dbc elementor-widget elementor-widget-heading"
                     data-e-type="widget" data-element_type="widget" data-id="176a3dbc" data-widget_type="heading.default">
-                    <h2 class="elementor-heading-title elementor-size-default">{{ $coupleTitle }}</h2>
+                    <h2 class="elementor-heading-title elementor-size-default haven-one-line">{{ $coupleTitle }}</h2>
                 </div>
                 <div class="elementor-element elementor-element-6217142a elementor-widget elementor-widget-heading"
                     data-e-type="widget" data-element_type="widget" data-id="6217142a" data-widget_type="heading.default">
@@ -1845,7 +1954,7 @@
                         </div>
                         <div class="elementor-element elementor-element-4ff5eb81 animated-slow custom-font-cover elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"zoomIn"}' data-widget_type="heading.default">
-                            <h2 class="elementor-heading-title elementor-size-default">{{ $coupleTitle }}</h2>
+                            <h2 class="elementor-heading-title elementor-size-default haven-one-line">{{ $coupleTitle }}</h2>
                         </div>
                         @if($coverPhotoUrl)
                             <div class="elementor-element elementor-element-60d49de4 animated-slow elementor-invisible elementor-widget elementor-widget-image"
@@ -2019,7 +2128,7 @@
                         </div>
                         <div class="elementor-element elementor-element-7b19be1f custom-font-nama-panjang elementor-widget elementor-widget-heading"
                             data-widget_type="heading.default">
-                            <p class="elementor-heading-title elementor-size-default"><span
+                            <p class="elementor-heading-title elementor-size-default haven-one-line"><span
                                     class="{{ $firstPerson['spanClass'] }}">{{ $firstPerson['full'] }}</span></p>
                         </div>
                         <div class="elementor-element elementor-element-34a391b0 elementor-invisible elementor-widget elementor-widget-heading"
@@ -2069,7 +2178,7 @@
                         </div>
                         <div class="elementor-element elementor-element-2241623b custom-font-nama-panjang elementor-widget elementor-widget-heading"
                             data-widget_type="heading.default">
-                            <p class="elementor-heading-title elementor-size-default"><span
+                            <p class="elementor-heading-title elementor-size-default haven-one-line"><span
                                     class="{{ $secondPerson['spanClass'] }}">{{ $secondPerson['full'] }}</span></p>
                         </div>
                         <div class="elementor-element elementor-element-6dbec4b9 elementor-invisible elementor-widget elementor-widget-heading"
@@ -2654,12 +2763,12 @@
                         <div class="elementor-element elementor-element-b0f0de4 elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"zoomIn","_animation_delay":200}'
                             data-widget_type="heading.default">
-                            <p class="elementor-heading-title elementor-size-default">Best Wishes</p>
+                            <p class="elementor-heading-title elementor-size-default">RSVP &amp; Wishes</p>
                         </div>
                         <div class="elementor-element elementor-element-1244522a elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"fadeInUp","_animation_delay":300}'
                             data-widget_type="heading.default">
-                            <p class="elementor-heading-title elementor-size-default">Sampaikan doa dan ucapan terbaik Anda
+                            <p class="elementor-heading-title elementor-size-default">Mohon konfirmasi kehadiran Anda serta sampaikan doa dan ucapan terbaik
                             </p>
                         </div>
 
@@ -2674,6 +2783,10 @@
                                             <i class="far fa-comments" style="margin-right: 6px; color: #AC873C;"></i>
                                             <span style="font-weight: 600; color: #1F1813;">{{ $wishesCount }}</span>
                                             <span style="color: #1F1813;">Ucapan</span>
+                                            <span style="margin: 0 8px; color: #C8BAAC;">|</span>
+                                            <i class="fas fa-user-check" style="margin-right: 6px; color: #AC873C;"></i>
+                                            <span style="font-weight: 600; color: #1F1813;">{{ $rsvpAttendingGuests }}</span>
+                                            <span style="color: #1F1813;">Tamu Hadir</span>
                                         </a>
                                     </div>
 
@@ -2697,6 +2810,7 @@
                                             </p>
 
                                             <div class="saic-wrap-attendance" style="margin-bottom: 12px;">
+                                                <label class="haven-rsvp-label" style="display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #645345; margin-bottom: 6px; text-align: left;">Konfirmasi Kehadiran</label>
                                                 <select wire:model.live="rsvpStatus" class="saic-select" required>
                                                     <option value="confirmed">Hadir</option>
                                                     <option value="declined">Tidak Hadir</option>
@@ -2735,7 +2849,7 @@
                                                 <button type="submit" class="saic-submit-btn">
                                                     <span wire:loading.remove wire:target="submitRSVP"><i
                                                             class="fas fa-paper-plane"
-                                                            style="margin-right: 6px;"></i>Kirim Ucapan</span>
+                                                            style="margin-right: 6px;"></i>Kirim RSVP &amp; Ucapan</span>
                                                     <span wire:loading wire:target="submitRSVP"><i
                                                             class="fas fa-spinner fa-spin"
                                                             style="margin-right: 6px;"></i>Mengirim...</span>
@@ -2859,7 +2973,7 @@
                     <div class="elementor-element elementor-element-5feb91c1 custom-font-closing elementor-invisible elementor-widget elementor-widget-heading"
                         data-settings='{"_animation":"fadeInUp","_animation_mobile":"zoomIn"}'
                         data-widget_type="heading.default">
-                        <h2 class="elementor-heading-title elementor-size-default">{{ $coupleTitle }}</h2>
+                        <h2 class="elementor-heading-title elementor-size-default haven-one-line">{{ $coupleTitle }}</h2>
                     </div>
                 </div>
 
@@ -2985,8 +3099,8 @@
             </a>
         @endif
         @if($showRsvp)
-            <a href="#rsvp" @click.prevent="scrollTo('#rsvp')" class="dock-btn" title="Ucapan">
-                <i class="fas fa-envelope-open-text"></i><span>Ucapan</span>
+            <a href="#rsvp" @click.prevent="scrollTo('#rsvp')" class="dock-btn" title="RSVP & Ucapan">
+                <i class="fas fa-envelope-open-text"></i><span>RSVP</span>
             </a>
         @endif
         <button type="button" @click="menuCollapsed = true" title="Sembunyikan Menu"

@@ -60,4 +60,5 @@ Peluncuran bertahap **5 → 7 jenis acara aktif** tanpa migrasi database:
 ---
 
 ## 3. Ide / Catatan Perbaikan Berikutnya
+- [ ] Perluas opsi **Warna Tulisan** (`custom_styles.text_color`) dan **Foto Background** (`custom_styles.background_image`) dari pilot `3d-silent-haven.blade.php` ke tema Wedding lain, lalu hilangkan keterangan *"aktif di tema 3D Silent Haven"* di Builder.
 - [ ] *(Tambahkan item baru di sini setiap kali ada ide perbaikan tema, UX Builder, atau fitur baru yang ditunda untuk iterasi berikutnya.)*
