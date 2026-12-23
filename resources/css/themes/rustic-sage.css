@@ -46,6 +46,7 @@
 
 .wt-cover__board {
     z-index: 1;
+    padding-block: 4rem 1.25rem;
     background: transparent;
     transition: none;
 }
@@ -348,9 +349,26 @@
     border: 2px dashed var(--theme-border);
 }
 
+@media (max-height: 40rem) {
+    .wt-cover__content {
+        gap: 0.5rem;
+        padding-block: 3.75rem 1.5rem;
+    }
+
+    .wt-cover__photo {
+        width: min(42%, 17vh);
+    }
+}
+
 @media (max-height: 30rem) {
     .wt-cover__content {
-        margin-top: 4rem;
+        gap: 0.35rem;
+        width: min(100% - 4rem, 30rem);
+        padding-block: 3.5rem 1rem;
+    }
+
+    .wt-cover__names {
+        font-size: 2.75rem;
     }
 }
 

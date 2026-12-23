@@ -60,6 +60,30 @@ class WeddingThemePaletteTest extends TestCase
         $this->assertSame('#800000', $this->tokens(ThemeManifest::for('wedding-walasuji'), null, '#800000')['primary']);
     }
 
+    public function test_words_stay_readable_over_a_background_photo_and_on_textured_paper(): void
+    {
+        foreach ($this->themes() as $theme) {
+            $paper = isset($theme->ornaments()['paper']) ? ThemeTokens::PAPER_SHARE : 0;
+
+            foreach ([null, ...self::CUSTOM_COLORS] as $color) {
+                foreach ([[null, $paper], ['/foto.webp', $paper + ThemeTokens::PHOTO_SHARE]] as [$photo, $share]) {
+                    $tokens = $this->tokens($theme, $color, photo: $photo);
+                    $tokens['bg'] = Palette::clouded($tokens['bg'], $share);
+
+                    $this->assertPaletteIsReadable($tokens, "{$theme->slug} ditutup {$share}, warna ".($color ?? 'bawaan'));
+                }
+            }
+        }
+    }
+
+    public function test_the_background_photo_is_as_faint_as_the_colors_expect(): void
+    {
+        $this->assertMatchesRegularExpression(
+            '/--theme-bg-photo[^}]+opacity: '.preg_quote((string) ThemeTokens::PHOTO_SHARE, '/').';/',
+            file_get_contents(resource_path('css/themes/core.css')),
+        );
+    }
+
     public function test_the_photobooth_frame_uses_the_metal_that_shows_on_a_photo(): void
     {
         foreach ($this->themes() as $theme) {
@@ -88,9 +112,9 @@ class WeddingThemePaletteTest extends TestCase
     }
 
     /** @return array<string, string> */
-    private function tokens(ThemeManifest $theme, ?string $textColor, ?string $primaryColor = null): array
+    private function tokens(ThemeManifest $theme, ?string $textColor, ?string $primaryColor = null, ?string $photo = null): array
     {
-        $css = ThemeTokens::css($theme, new AppearanceData($textColor, null, $primaryColor));
+        $css = ThemeTokens::css($theme, new AppearanceData($textColor, $photo, $primaryColor));
 
         preg_match_all('/--theme-([\w-]+):(#\w{6})/', $css, $matches);
 
