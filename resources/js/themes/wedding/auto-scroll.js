@@ -2,11 +2,15 @@ const PIXELS_PER_SECOND = 70;
 const MAX_SPEED = 3;
 const CONTROLS = '[data-keeps-scrolling]';
 
+export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /**
  * Hands-free reading: scrolls at a steady pace until the guest touches the page
  * or reaches the end, and keeps the screen awake meanwhile.
+ *
+ * @param {string} controls Selector of the buttons that may be touched without stopping it
  */
-export function autoScroll() {
+export function autoScroll(controls = CONTROLS) {
     let frame = null;
     let startTimer = null;
     let wakeLock = null;
@@ -33,7 +37,7 @@ export function autoScroll() {
 
             const stopForGuest = (event) => {
                 clearTimeout(startTimer);
-                if (!event.target.closest?.(CONTROLS)) this.stopAutoScroll();
+                if (!event.target.closest?.(controls)) this.stopAutoScroll();
             };
 
             window.addEventListener('scroll', measure, { passive: true });
@@ -47,7 +51,7 @@ export function autoScroll() {
         },
 
         startAutoScrollAfter(delay) {
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            if (prefersReducedMotion()) return;
 
             startTimer = setTimeout(() => this.startAutoScroll(), delay);
         },

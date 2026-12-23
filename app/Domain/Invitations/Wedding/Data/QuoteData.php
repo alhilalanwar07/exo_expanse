@@ -9,5 +9,6 @@ final readonly class QuoteData
         public string $verse,
         public string $reference,
         public ?string $photoUrl,
+        public ?string $arabic = null,
     ) {}
 }

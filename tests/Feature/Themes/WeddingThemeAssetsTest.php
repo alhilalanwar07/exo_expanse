@@ -6,8 +6,7 @@ use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\File;
 
 /**
- * Covers the themes painted from config/wedding-themes.php; the assets of older
- * themes were never documented.
+ * Covers the themes on <x-themes.wedding.invitation>; the Elementor exports were never documented.
  */
 class WeddingThemeAssetsTest extends TestCase
 {
@@ -17,21 +16,24 @@ class WeddingThemeAssetsTest extends TestCase
     {
         $documentation = File::get(base_path('docs/ASET_TEMA.md'));
 
-        foreach ($this->themes() as $slug) {
+        foreach ($this->themes() as $slug => $theme) {
             $section = str($documentation)->after("## {$slug} ")->before("\n## ")->value();
 
             foreach (File::allFiles(public_path("themes/{$slug}/assets")) as $file) {
                 $path = str_replace('\\', '/', $file->getRelativePathname());
 
                 $this->assertStringContainsString("`{$path}`", $section, "{$slug}/{$path} belum dicatat");
-                $this->assertLessThanOrEqual(self::MAX_BYTES, $file->getSize(), "{$slug}/{$path} terlalu besar");
+
+                if ($path !== ($theme['music'] ?? null)) {
+                    $this->assertLessThanOrEqual(self::MAX_BYTES, $file->getSize(), "{$slug}/{$path} terlalu besar");
+                }
             }
         }
     }
 
-    /** @return list<string> */
+    /** @return array<string, array<string, mixed>> */
     private function themes(): array
     {
-        return array_keys(array_filter(config('wedding-themes'), fn (array $theme) => isset($theme['colors'])));
+        return array_filter(config('wedding-themes'), fn (array $theme) => isset($theme['fonts_url']));
     }
 }

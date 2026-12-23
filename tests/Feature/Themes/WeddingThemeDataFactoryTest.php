@@ -26,6 +26,7 @@ class WeddingThemeDataFactoryTest extends TestCase
         $this->assertSame('Rina', $wedding->couple->first()->nickname);
         $this->assertSame('Andi', $wedding->couple->second()->nickname);
         $this->assertSame('Rina & Andi', $wedding->cover->title);
+        $this->assertSame('R&A', $wedding->couple->initials());
         $this->assertSame('#RinaAndi', $wedding->hashtag);
         $this->assertSame('Rina & Andi', $wedding->gift->recipient);
     }
@@ -101,6 +102,26 @@ class WeddingThemeDataFactoryTest extends TestCase
     {
         $this->assertSame('Q.S Ar-Rum : 21', $this->wedding()->quote->reference);
         $this->assertSame('', $this->wedding(['quran_ref' => ''])->quote->reference);
+    }
+
+    /** @return array<string, array{array<string, string>, bool}> */
+    public static function verses(): array
+    {
+        return [
+            'never filled in' => [[], true],
+            'the same verse, written differently' => [['quran_ref' => 'QS. Ar-Rūm: 21'], true],
+            'another verse' => [['quran_ref' => 'QS. An-Nisa: 1'], false],
+            'another verse of the same chapter' => [['quran_ref' => 'QS. Ar-Rum: 211'], false],
+            'no reference' => [['quran_ref' => ''], false],
+        ];
+    }
+
+    /** @param  array<string, string>  $styles */
+    #[DataProvider('verses')]
+    public function test_the_arabic_verse_appears_only_above_its_own_translation(array $styles, bool $shown): void
+    {
+        $this->assertSame($shown, $this->wedding($styles, theme: 'wedding-walasuji')->quote->arabic !== null);
+        $this->assertNull($this->wedding($styles, theme: 'royal-gold')->quote->arabic);
     }
 
     public function test_stories_skip_empty_rows_and_understand_the_old_format(): void
@@ -192,6 +213,24 @@ class WeddingThemeDataFactoryTest extends TestCase
         $this->assertSame('#AABBCC', $this->wedding(['text_color' => 'abc'])->appearance->textColor);
     }
 
+    public function test_the_primary_color_counts_only_where_the_theme_offers_it(): void
+    {
+        $chosen = ['custom_colors' => ['primary' => '#123456']];
+
+        $this->assertSame('#123456', $this->wedding([], $chosen, 'wedding-walasuji')->appearance->primaryColor);
+        $this->assertNull($this->wedding([], $chosen, 'royal-gold')->appearance->primaryColor);
+        $this->assertNull($this->wedding([], [], 'wedding-walasuji')->appearance->primaryColor);
+    }
+
+    public function test_each_theme_decides_which_sections_are_dark(): void
+    {
+        $this->assertTrue(ThemeManifest::for('royal-gold')->isDeep('countdown'));
+        $this->assertFalse(ThemeManifest::for('royal-gold')->isDeep('couple'));
+        $this->assertTrue(ThemeManifest::for('wedding-walasuji')->isDeep('couple'));
+        $this->assertFalse(ThemeManifest::for('wedding-walasuji')->isDeep('countdown'));
+        $this->assertFalse(ThemeManifest::for('crimson-botanical')->isDeep('gift'));
+    }
+
     public function test_unknown_theme_is_reported(): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -215,14 +254,14 @@ class WeddingThemeDataFactoryTest extends TestCase
      * @param  array<string, mixed>  $styles
      * @param  array<string, mixed>  $attributes
      */
-    private function wedding(array $styles = [], array $attributes = []): WeddingThemeData
+    private function wedding(array $styles = [], array $attributes = [], string $theme = self::THEME): WeddingThemeData
     {
-        return $this->make($this->invitation($styles, $attributes));
+        return $this->make($this->invitation($styles, $attributes), $theme);
     }
 
-    private function make(Invitation $invitation): WeddingThemeData
+    private function make(Invitation $invitation, string $theme = self::THEME): WeddingThemeData
     {
-        return app(WeddingThemeDataFactory::class)->make($invitation, ThemeManifest::for(self::THEME));
+        return app(WeddingThemeDataFactory::class)->make($invitation, ThemeManifest::for($theme));
     }
 
     /**

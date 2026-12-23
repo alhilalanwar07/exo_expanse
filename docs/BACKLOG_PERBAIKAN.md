@@ -17,9 +17,9 @@ Dokumen ini mencatat seluruh item perbaikan, perluasan fitur tema, dan pekerjaan
 
 ### Prioritas 1 — Tema yang Sudah Memiliki Markup Hashtag / Turut Mengundang
 Tinggal menyambungkan render tema ke flag `hashtag_enabled` & `turut_mengundang_enabled` serta konsistensi fallback seperti di `3d-silent-haven.blade.php`:
-- [ ] `resources/views/livewire/themes/3d-adat-bugis-02.blade.php` — sambungkan toggle `hashtag_enabled` & `turut_mengundang_enabled` + normalisasi `#` & urutan `name_order`
-- [ ] `resources/views/livewire/themes/crimson-botanical.blade.php` — sambungkan toggle `hashtag_enabled` & `turut_mengundang_enabled` + normalisasi `#` & urutan `name_order`
-- [ ] `resources/views/livewire/themes/wedding-walasuji.blade.php` — sambungkan toggle `turut_mengundang_enabled` & tambahkan slot `hashtag` opsional (`hashtag_enabled`)
+- [x] `resources/views/livewire/themes/3d-adat-bugis-02.blade.php` — sambungkan toggle `hashtag_enabled` & `turut_mengundang_enabled` + normalisasi `#` & urutan `name_order`
+- [x] `resources/views/livewire/themes/crimson-botanical.blade.php` — sambungkan toggle `hashtag_enabled` & `turut_mengundang_enabled` + normalisasi `#` & urutan `name_order`
+- [x] `resources/views/livewire/themes/wedding-walasuji.blade.php` — sambungkan toggle `turut_mengundang_enabled` & tambahkan slot `hashtag` opsional (`hashtag_enabled`)
 
 ### Prioritas 2 — Tema Wedding Lainnya (Tambahkan Section Turut Mengundang & Hashtag Opsional)
 Tambahkan dukungan tampilan opsional Hashtag & Turut Mengundang (mengikuti palet & tipografi masing-masing tema):

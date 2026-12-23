@@ -17,7 +17,8 @@ export function clipboard() {
     let timer = null;
 
     return {
-        toast: '',
+        toastShow: false,
+        toastMessage: '',
 
         async copy(text, message) {
             const copied = await navigator.clipboard?.writeText(text).then(() => true, () => false)
@@ -27,9 +28,10 @@ export function clipboard() {
         },
 
         notify(message) {
-            this.toast = message;
+            this.toastMessage = message;
+            this.toastShow = true;
             clearTimeout(timer);
-            timer = setTimeout(() => { this.toast = ''; }, TOAST_DURATION);
+            timer = setTimeout(() => { this.toastShow = false; }, TOAST_DURATION);
         },
     };
 }

@@ -77,7 +77,7 @@ class WeddingThemeRenderingTest extends TestCase
     public function test_color_picked_by_the_customer_is_kept(): void
     {
         $this->openInvitation('wedding-walasuji', ['custom_colors' => ['primary' => '#123456']])
-            ->assertSee('--wl-crimson-deep: #123456', false);
+            ->assertSee('--theme-primary:#123456', false);
     }
 
     /** @param  array<string, mixed>  $attributes */

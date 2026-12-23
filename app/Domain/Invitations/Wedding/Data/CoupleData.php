@@ -29,6 +29,11 @@ final readonly class CoupleData
         ));
     }
 
+    public function initials(): string
+    {
+        return mb_substr($this->first()->nickname, 0, 1).'&'.mb_substr($this->second()->nickname, 0, 1);
+    }
+
     public function nicknames(): string
     {
         return $this->first()->nickname.' & '.$this->second()->nickname;

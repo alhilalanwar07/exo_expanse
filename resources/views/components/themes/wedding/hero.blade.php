@@ -1,6 +1,6 @@
-@props(['couple', 'subtitle', 'date' => null, 'hashtag' => null])
+@props(['couple', 'subtitle', 'date' => null, 'hashtag' => null, 'deep' => false])
 
-<section id="hero" {{ $attributes->class('wt-hero') }}>
+<section id="hero" {{ $attributes->class(['wt-hero', 'wt-section--deep' => $deep]) }}>
     {{ $slot }}
 
     <div class="wt-hero__content">

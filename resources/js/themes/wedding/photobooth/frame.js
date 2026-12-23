@@ -5,6 +5,12 @@ const INK = '#FFFDF8';
 const SHADE = '18, 12, 6';
 const FONT_TIMEOUT = 2500;
 
+/** Waits for the web fonts, but never so long that the frame stays empty. */
+export const loadFonts = (...fonts) => Promise.race([
+    Promise.all(fonts.map(([font, text]) => document.fonts.load(font, text))).catch(() => {}),
+    new Promise((resolve) => { setTimeout(resolve, FONT_TIMEOUT); }),
+]);
+
 export const loadImage = (url) => new Promise((resolve) => {
     const image = new Image();
     image.onload = () => resolve(image);
@@ -25,8 +31,8 @@ export function drawCovering(ctx, source, width, height, mirrored = false) {
     ctx.restore();
 }
 
-/** Turns a single-color ornament into one painted with the theme's foil. */
-function gild(ornament, size, { foilDark, accent, foilLight }) {
+/** Paints a single-color ornament in the theme's metal, shaded from light to dark. */
+function gild(ornament, size, metal) {
     const canvas = document.createElement('canvas');
     canvas.width = size;
     canvas.height = size;
@@ -36,16 +42,19 @@ function gild(ornament, size, { foilDark, accent, foilLight }) {
     ctx.globalCompositeOperation = 'source-in';
 
     const foil = ctx.createLinearGradient(0, 0, size, size);
-    foil.addColorStop(0, foilLight);
-    foil.addColorStop(0.45, accent);
-    foil.addColorStop(1, foilDark);
+    foil.addColorStop(0, 'rgba(255, 255, 255, 0.4)');
+    foil.addColorStop(0.45, 'rgba(255, 255, 255, 0)');
+    foil.addColorStop(1, 'rgba(0, 0, 0, 0.3)');
+    ctx.fillStyle = metal;
+    ctx.fillRect(0, 0, size, size);
+    ctx.globalCompositeOperation = 'source-atop';
     ctx.fillStyle = foil;
     ctx.fillRect(0, 0, size, size);
 
     return canvas;
 }
 
-function writeFitted(ctx, text, family, y, { size, smallest, width }) {
+export function writeFitted(ctx, text, family, y, { size, smallest, width }) {
     ctx.font = `${size}px ${family}`;
     const fitted = Math.max(smallest, Math.min(size, size * (width / ctx.measureText(text).width)));
     ctx.font = `${fitted}px ${family}`;
@@ -66,28 +75,18 @@ export function createFrame({ subtitle, title, date, hashtag, cornerUrl, customF
         const token = (name) => getComputedStyle(element).getPropertyValue(`--theme-${name}`).trim();
 
         return {
-            accent: token('accent'),
-            foilDark: token('foil-dark'),
-            foilLight: token('foil-light'),
+            metal: token('photo-accent'),
             script: token('font-script'),
             text: token('font-heading'),
         };
     };
-
-    const loadFonts = () => Promise.race([
-        Promise.all([
-            document.fonts.load(`120px ${style.script}`, title),
-            document.fonts.load(`56px ${style.text}`, subtitle + date),
-        ]).catch(() => {}),
-        new Promise((resolve) => { setTimeout(resolve, FONT_TIMEOUT); }),
-    ]);
 
     const load = async (element) => {
         style = readStyle(element);
         [corner, custom] = await Promise.all([
             cornerUrl ? loadImage(cornerUrl) : null,
             customFrame ? loadImage(customFrame) : null,
-            loadFonts(),
+            loadFonts([`120px ${style.script}`, title], [`56px ${style.text}`, subtitle + date]),
         ]);
     };
 
@@ -95,7 +94,7 @@ export function createFrame({ subtitle, title, date, hashtag, cornerUrl, customF
         if (!corner) return;
 
         const size = 300;
-        const gilded = gild(corner, size, style);
+        const gilded = gild(corner, size, style.metal);
         [[0, 1, 1], [WIDTH, -1, 1], [0, 1, -1], [WIDTH, -1, -1]].forEach(([x, flipX, flipY]) => {
             ctx.save();
             ctx.translate(x, flipY === 1 ? 0 : HEIGHT);
@@ -112,7 +111,7 @@ export function createFrame({ subtitle, title, date, hashtag, cornerUrl, customF
         ctx.fillStyle = shade;
         ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-        ctx.strokeStyle = style.accent;
+        ctx.strokeStyle = style.metal;
         [[36, 6], [52, 2]].forEach(([inset, thickness]) => {
             ctx.lineWidth = thickness;
             ctx.strokeRect(inset, inset, WIDTH - inset * 2, HEIGHT - inset * 2);

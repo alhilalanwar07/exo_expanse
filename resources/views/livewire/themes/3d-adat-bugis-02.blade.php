@@ -311,7 +311,7 @@
                     padding: 0 28px !important;
                     gap: 14px !important;
                     box-sizing: border-box;
-                    background-image: url('{{ asset('themes/3d-adat-bugis-02/assets/BACKGROUND-FIXED.jpg') }}') !important;
+                    background-image: var(--theme-bg-photo, url('{{ asset('themes/3d-adat-bugis-02/assets/BACKGROUND-FIXED.jpg') }}')) !important;
                     background-size: cover !important;
                     background-position: bottom center !important;
                     background-repeat: no-repeat !important;
@@ -849,6 +849,8 @@
                 white-space: nowrap;
             }
         </style>
+
+        @vite('resources/css/themes/3d-adat-bugis-02.css')
     @endpush
 
     @push('alpine-components')
@@ -918,551 +920,7 @@
         </style>
         <!-- Lottie runtime & Alpine controller loaded in body before Livewire initializes Alpine (keeps <head> under 64 KB for WhatsApp OG parser) -->
         <script src="{{ asset('themes/3d-adat-bugis-02/assets/lottie.min.js') }}" defer></script>
-        <script>
-            window.bugisTheme = function (targetTimestamp, config = {}) {
-                return {
-                    isOpened: false,
-                    coverBtnVisible: false,
-                    heroTextVisible: false,
-                    isPlaying: false,
-                    userPausedMusic: false,
-                    pendingMusicUnlock: false,
-                    menuCollapsed: true,
-                    autoScrolling: false,
-                    scrollSpeed: 1,
-                    scrollProgress: 0,
-                    autoScrollFrame: null,
-                    wakeLockSentinel: null,
-                    wakeLockActive: false,
-                    hasAutoScrolledOnce: false,
-                    heroFallbackTimer: null,
-                    autoScrollFallbackTimer: null,
-                    lightboxOpen: false,
-                    lightboxImg: '',
-                    toastShow: false,
-                    toastMessage: '',
-                    toastTimer: null,
-                    days: 0,
-                    hours: 0,
-                    minutes: 0,
-                    seconds: 0,
-                    targetTime: Number(targetTimestamp || 0) * 1000,
-                    lottieRetries: 0,
-
-                    init() {
-                        if (!this.isOpened) {
-                            document.body.classList.add('stop-scrolling');
-                        }
-
-                        this.updateCountdown();
-                        setInterval(() => this.updateCountdown(), 1000);
-
-                        setTimeout(() => {
-                            this.coverBtnVisible = true;
-                            this.revealElementsIn(document.getElementById('cover'));
-                        }, 200);
-
-                        this.initObservers();
-                        this.initLotties();
-                        this.initVideoReplay();
-                        this.initScrollListeners();
-
-                        const song = document.getElementById('song');
-                        if (song && !song.dataset.iosSynced) {
-                            song.dataset.iosSynced = '1';
-                            song.addEventListener('play', () => {
-                                this.isPlaying = true;
-                                this.pendingMusicUnlock = false;
-                            });
-                            song.addEventListener('pause', () => {
-                                this.isPlaying = false;
-                            });
-                        }
-
-                        const warmHeroMedia = () => {
-                            const heroVideo = document.getElementById('heroVideo');
-                            if (heroVideo && heroVideo.preload === 'none') {
-                                heroVideo.preload = 'metadata';
-                            }
-                            const songEl = document.getElementById('song');
-                            if (songEl && songEl.preload === 'none') {
-                                songEl.preload = 'metadata';
-                            }
-                        };
-                        if (document.readyState === 'complete') {
-                            setTimeout(warmHeroMedia, 300);
-                        } else {
-                            window.addEventListener('load', warmHeroMedia, { once: true });
-                        }
-                    },
-
-                    openInvitation() {
-                        if (this.isOpened) return;
-                        this.isOpened = true;
-                        document.body.classList.remove('stop-scrolling');
-
-                        this.playMusic();
-
-                        const heroVideo = document.getElementById('heroVideo');
-                        if (heroVideo) {
-                            heroVideo.muted = true;
-                            heroVideo.defaultMuted = true;
-                            heroVideo.playsInline = true;
-                            heroVideo.preload = 'auto';
-                            heroVideo.loop = false;
-                            if (heroVideo.readyState >= 1) {
-                                heroVideo.currentTime = 0;
-                            }
-                            heroVideo.play().then(() => {
-                                const songEl = document.getElementById('song');
-                                if (songEl && songEl.paused && !this.userPausedMusic) {
-                                    this.playMusic();
-                                }
-                            }).catch(() => { });
-                        }
-
-                        // Reveal hero text synchronized with 3D motion reveal (~9.5s) or fallback
-                        clearTimeout(this.heroFallbackTimer);
-                        this.heroFallbackTimer = setTimeout(() => {
-                            this.revealHeroText();
-                        }, 9500);
-
-                        // Safety fallback to start auto-scroll after video duration (~20.5s)
-                        clearTimeout(this.autoScrollFallbackTimer);
-                        this.autoScrollFallbackTimer = setTimeout(() => {
-                            this.triggerInitialAutoScroll();
-                        }, 20500);
-
-                        this.scrollTo('.motionSection', 'instant');
-                    },
-
-                    revealHeroText() {
-                        if (this.heroTextVisible) return;
-                        this.heroTextVisible = true;
-                        this.$nextTick(() => {
-                            this.revealElementsIn(document.querySelector('.motionText'));
-                        });
-                    },
-
-                    triggerInitialAutoScroll() {
-                        if (!this.isOpened || this.hasAutoScrolledOnce) return;
-                        this.hasAutoScrolledOnce = true;
-                        if (!this.autoScrolling) {
-                            this.autoScrolling = true;
-                            this.startScroll();
-                            this.showToast('Auto scroll aktif');
-                        }
-                    },
-
-                    revealElementsIn(container) {
-                        if (!container) return;
-                        container.querySelectorAll('.elementor-invisible').forEach((el) => {
-                            this.animateElement(el);
-                        });
-                    },
-
-                    animateElement(el) {
-                        if (!el || !el.classList.contains('elementor-invisible')) return;
-                        let anim = 'fadeInUp';
-                        let delay = 0;
-                        try {
-                            const raw = el.getAttribute('data-settings');
-                            if (raw) {
-                                const cfg = JSON.parse(raw);
-                                anim = cfg._animation || cfg._animation_mobile || 'fadeInUp';
-                                delay = parseInt(cfg._animation_delay || 0, 10) || 0;
-                            }
-                        } catch (e) { }
-
-                        setTimeout(() => {
-                            el.classList.remove('elementor-invisible');
-                            el.classList.add('animated', anim);
-                        }, delay);
-                    },
-
-                    initObservers() {
-                        // Elementor entrance animations (defer #cover to initial timer and .motionText to revealHeroText)
-                        const animTargets = Array.from(document.querySelectorAll('.elementor-invisible')).filter(
-                            (el) => !el.closest('.motionText') && !el.closest('#cover')
-                        );
-                        if ('IntersectionObserver' in window) {
-                            const animObserver = new IntersectionObserver((entries) => {
-                                entries.forEach((entry) => {
-                                    if (entry.isIntersecting) {
-                                        this.animateElement(entry.target);
-                                        animObserver.unobserve(entry.target);
-                                    }
-                                });
-                            }, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
-
-                            animTargets.forEach((el) => animObserver.observe(el));
-                        } else {
-                            animTargets.forEach((el) => this.animateElement(el));
-                        }
-
-                        // Jet Timeline items & progress line
-                        const timelineItems = Array.from(document.querySelectorAll('#story .jet-timeline-item'));
-                        const progressEl = document.querySelector('#story .jet-timeline__line-progress');
-                        if (timelineItems.length > 0 && 'IntersectionObserver' in window) {
-                            const tlObserver = new IntersectionObserver((entries) => {
-                                entries.forEach((entry) => {
-                                    if (entry.isIntersecting) {
-                                        entry.target.classList.add('is--show', 'is--active');
-                                        if (progressEl) {
-                                            const activeCount = timelineItems.filter((item) => item.classList.contains('is--active')).length;
-                                            const pct = Math.min(100, Math.round((activeCount / timelineItems.length) * 100));
-                                            progressEl.style.height = pct + '%';
-                                        }
-                                    }
-                                });
-                            }, { threshold: 0.18 });
-
-                            timelineItems.forEach((item) => tlObserver.observe(item));
-                        } else {
-                            timelineItems.forEach((item) => item.classList.add('is--show', 'is--active'));
-                            if (progressEl) progressEl.style.height = '100%';
-                        }
-                    },
-
-                    initLotties() {
-                        if (typeof window.lottie === 'undefined') {
-                            if (this.lottieRetries < 40) {
-                                this.lottieRetries++;
-                                setTimeout(() => this.initLotties(), 150);
-                            }
-                            return;
-                        }
-
-                        const rootEl = this.$root.closest('.bugis-theme-root') || document.querySelector('.bugis-theme-root');
-                        const fallbackJsonUrl = (rootEl && rootEl.dataset.lottieUrl) ? rootEl.dataset.lottieUrl : (config.lottieUrl || '');
-
-                        document.querySelectorAll('.elementor-widget-lottie .e-lottie__animation').forEach((target) => {
-                            if (target.dataset.lottieLoaded === '1') return;
-                            const widget = target.closest('.elementor-widget-lottie');
-                            let jsonUrl = widget?.dataset?.lottieUrl || fallbackJsonUrl;
-                            if (!jsonUrl) return;
-
-                            target.dataset.lottieLoaded = '1';
-                            target.innerHTML = '';
-                            try {
-                                window.lottie.loadAnimation({
-                                    container: target,
-                                    renderer: 'svg',
-                                    loop: true,
-                                    autoplay: true,
-                                    path: jsonUrl,
-                                });
-                            } catch (e) { }
-                        });
-                    },
-
-                    initVideoReplay() {
-                        const heroVideo = document.getElementById('heroVideo');
-                        const heroSection = document.querySelector('.motionSection');
-                        if (!heroVideo || !heroSection) return;
-
-                        heroVideo.loop = false;
-
-                        heroVideo.addEventListener('timeupdate', () => {
-                            if (heroVideo.currentTime >= 9.2 && !this.heroTextVisible) {
-                                this.revealHeroText();
-                            }
-                            if (heroVideo.duration && heroVideo.currentTime >= (heroVideo.duration - 0.35)) {
-                                this.triggerInitialAutoScroll();
-                            }
-                        });
-
-                        heroVideo.addEventListener('ended', () => {
-                            this.revealHeroText();
-                            this.triggerInitialAutoScroll();
-                        });
-
-                        let hasLeftHero = false;
-                        if ('IntersectionObserver' in window) {
-                            const videoObserver = new IntersectionObserver((entries) => {
-                                entries.forEach((entry) => {
-                                    if (!entry.isIntersecting) {
-                                        hasLeftHero = true;
-                                        heroVideo.pause();
-                                    } else if (hasLeftHero && this.isOpened) {
-                                        hasLeftHero = false;
-                                        heroVideo.currentTime = 0;
-                                        heroVideo.play().catch(() => { });
-                                    }
-                                });
-                            }, { threshold: 0.25 });
-
-                            videoObserver.observe(heroSection);
-                        }
-                    },
-
-                    initScrollListeners() {
-                        const updateProgress = () => {
-                            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-                            if (docHeight <= 0) {
-                                this.scrollProgress = 0;
-                                return;
-                            }
-                            this.scrollProgress = Math.min(100, Math.max(0, Math.round((window.scrollY / docHeight) * 100)));
-                        };
-
-                        window.addEventListener('scroll', updateProgress, { passive: true });
-                        updateProgress();
-
-                        const cancelAutoOnInteract = (e) => {
-                            if (!this.autoScrolling) return;
-                            if (e.target && e.target.closest && (e.target.closest('.zipill-panel') || e.target.closest('.bugis-bottom-dock'))) {
-                                return;
-                            }
-                            this.autoScrolling = false;
-                            this.stopScroll();
-                        };
-
-                        window.addEventListener('wheel', cancelAutoOnInteract, { passive: true });
-                        window.addEventListener('touchstart', cancelAutoOnInteract, { passive: true });
-                        window.addEventListener('keydown', cancelAutoOnInteract, { passive: true });
-
-                        document.addEventListener('visibilitychange', () => {
-                            if (document.visibilityState === 'visible' && this.autoScrolling) {
-                                this.requestWakeLock();
-                            }
-                        });
-                        window.addEventListener('pagehide', () => this.releaseWakeLock());
-                    },
-
-                    playMusic() {
-                        const audio = document.getElementById('song');
-                        if (!audio) return;
-
-                        this.userPausedMusic = false;
-                        if (audio.preload !== 'auto') {
-                            audio.preload = 'auto';
-                        }
-                        if (audio.readyState === 0 && !audio.currentSrc && audio.src) {
-                            audio.load();
-                        }
-
-                        try {
-                            const playPromise = audio.play();
-                            if (playPromise && typeof playPromise.then === 'function') {
-                                playPromise.then(() => {
-                                    this.isPlaying = true;
-                                    this.pendingMusicUnlock = false;
-                                }).catch(() => {
-                                    this.isPlaying = false;
-                                    this.armIosAudioUnlock();
-                                });
-                            } else {
-                                this.isPlaying = !audio.paused;
-                            }
-                        } catch (e) {
-                            this.isPlaying = false;
-                            this.armIosAudioUnlock();
-                        }
-                    },
-
-                    armIosAudioUnlock() {
-                        if (this.pendingMusicUnlock || this.userPausedMusic) return;
-                        this.pendingMusicUnlock = true;
-
-                        const cleanup = () => {
-                            window.removeEventListener('touchend', tryUnlock, true);
-                            window.removeEventListener('click', tryUnlock, true);
-                        };
-
-                        const tryUnlock = () => {
-                            if (this.userPausedMusic) {
-                                this.pendingMusicUnlock = false;
-                                cleanup();
-                                return;
-                            }
-                            const audio = document.getElementById('song');
-                            if (!audio) {
-                                this.pendingMusicUnlock = false;
-                                cleanup();
-                                return;
-                            }
-                            if (audio.preload !== 'auto') {
-                                audio.preload = 'auto';
-                            }
-                            if (audio.readyState === 0 && !audio.currentSrc && audio.src) {
-                                audio.load();
-                            }
-                            try {
-                                const p = audio.play();
-                                if (p && typeof p.then === 'function') {
-                                    p.then(() => {
-                                        this.isPlaying = true;
-                                        this.pendingMusicUnlock = false;
-                                        cleanup();
-                                    }).catch(() => { });
-                                }
-                            } catch (e) { }
-                        };
-
-                        window.addEventListener('touchend', tryUnlock, { capture: true, passive: true });
-                        window.addEventListener('click', tryUnlock, { capture: true, passive: true });
-                    },
-
-                    pauseMusic() {
-                        this.userPausedMusic = true;
-                        this.pendingMusicUnlock = false;
-                        const audio = document.getElementById('song');
-                        if (audio) {
-                            audio.pause();
-                            this.isPlaying = false;
-                        }
-                    },
-
-                    toggleMusic() {
-                        if (this.isPlaying) {
-                            this.pauseMusic();
-                        } else {
-                            this.playMusic();
-                        }
-                    },
-
-                    toggleMenu() {
-                        this.menuCollapsed = !this.menuCollapsed;
-                    },
-
-                    scrollTo(selector, behavior = 'smooth') {
-                        const el = document.querySelector(selector);
-                        if (el) {
-                            el.scrollIntoView({ behavior, block: 'start' });
-                        }
-                    },
-
-                    toggleAutoScroll() {
-                        this.autoScrolling = !this.autoScrolling;
-                        if (this.autoScrolling) {
-                            this.startScroll();
-                        } else {
-                            this.stopScroll();
-                        }
-                    },
-
-                    async requestWakeLock() {
-                        if (!this.autoScrolling || !('wakeLock' in navigator) || !navigator.wakeLock) return;
-                        if (this.wakeLockSentinel && !this.wakeLockSentinel.released) return;
-
-                        try {
-                            const sentinel = await navigator.wakeLock.request('screen');
-                            if (!this.autoScrolling) {
-                                sentinel.release().catch(() => { });
-                                return;
-                            }
-                            this.wakeLockSentinel = sentinel;
-                            this.wakeLockActive = true;
-                            sentinel.addEventListener('release', () => {
-                                if (this.wakeLockSentinel === sentinel) {
-                                    this.wakeLockSentinel = null;
-                                    this.wakeLockActive = false;
-                                }
-                            });
-                        } catch (e) { }
-                    },
-
-                    releaseWakeLock() {
-                        const sentinel = this.wakeLockSentinel;
-                        this.wakeLockSentinel = null;
-                        this.wakeLockActive = false;
-                        if (sentinel && !sentinel.released) {
-                            sentinel.release().catch(() => { });
-                        }
-                    },
-
-                    startScroll() {
-                        if (this.autoScrollFrame) {
-                            cancelAnimationFrame(this.autoScrollFrame);
-                            this.autoScrollFrame = null;
-                        }
-                        this.requestWakeLock();
-                        const step = () => {
-                            if (!this.autoScrolling) return;
-                            const distance = 1.2 * this.scrollSpeed;
-                            window.scrollBy({ top: distance, behavior: 'instant' });
-                            if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 8) {
-                                this.autoScrolling = false;
-                                this.stopScroll();
-                                return;
-                            }
-                            this.autoScrollFrame = requestAnimationFrame(step);
-                        };
-                        this.autoScrollFrame = requestAnimationFrame(step);
-                    },
-
-                    stopScroll() {
-                        if (this.autoScrollFrame) {
-                            cancelAnimationFrame(this.autoScrollFrame);
-                            this.autoScrollFrame = null;
-                        }
-                        this.releaseWakeLock();
-                    },
-
-                    cycleScrollSpeed() {
-                        this.scrollSpeed = this.scrollSpeed >= 3 ? 1 : this.scrollSpeed + 1;
-                    },
-
-                    openLightbox(url) {
-                        this.lightboxImg = url;
-                        this.lightboxOpen = true;
-                    },
-
-                    copyToClipboard(text) {
-                        if (!text) return;
-                        if (navigator.clipboard && navigator.clipboard.writeText) {
-                            navigator.clipboard.writeText(text).then(() => {
-                                this.showToast('Berhasil disalin: ' + text);
-                            }).catch(() => this.fallbackCopy(text));
-                        } else {
-                            this.fallbackCopy(text);
-                        }
-                    },
-
-                    fallbackCopy(text) {
-                        try {
-                            const ta = document.createElement('textarea');
-                            ta.value = text;
-                            ta.style.position = 'fixed';
-                            ta.style.opacity = '0';
-                            document.body.appendChild(ta);
-                            ta.select();
-                            document.execCommand('copy');
-                            ta.remove();
-                            this.showToast('Berhasil disalin: ' + text);
-                        } catch (e) {
-                            this.showToast('Gagal menyalin');
-                        }
-                    },
-
-                    showToast(msg) {
-                        this.toastMessage = msg;
-                        this.toastShow = true;
-                        clearTimeout(this.toastTimer);
-                        this.toastTimer = setTimeout(() => {
-                            this.toastShow = false;
-                        }, 2500);
-                    },
-
-                    updateCountdown() {
-                        const now = Date.now();
-                        const distance = this.targetTime - now;
-                        if (distance <= 0) {
-                            this.days = 0;
-                            this.hours = 0;
-                            this.minutes = 0;
-                            this.seconds = 0;
-                            return;
-                        }
-                        this.days = Math.floor(distance / (1000 * 60 * 60 * 24));
-                        this.hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                        this.minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                        this.seconds = Math.floor((distance % (1000 * 60)) / 1000);
-                    }
-                };
-            };
-        </script>
+        @vite('resources/js/themes/wedding/motion/index.js')
     @endpush
 @endonce
 
@@ -1471,7 +929,11 @@
     $displayDate = $wedding->date?->format('d . m . Y') ?? '03 . 02 . 2027';
 @endphp
 
-<div class="bugis-theme-root elementor-kit-7 elementor-page-346" data-lottie-url="{{ $wedding->theme->asset('animation_lnbjd092-1-1-1.json') }}"
+<div @class([
+        'bugis-theme-root elementor-kit-7 elementor-page-346',
+        'bugis-custom-text' => $wedding->appearance->textColor,
+        'bugis-custom-bg' => $wedding->appearance->backgroundUrl,
+    ]) style="{{ $wedding->cssVariables() }}"
     x-data="bugisTheme({{ $wedding->countdown->timestamp }})">
 
     <!-- Elementor Page Wrapper -->
@@ -1517,7 +979,7 @@
                 <div id="cover" :class="{ 'cover-hidden': isOpened }"
                     class="has_eae_slider elementor-element elementor-element-f9feda1 e-con-full cover e-flex e-con e-child"
                     data-e-type="container" data-element_type="container" data-id="f9feda1">
-                    <div class="has_eae_slider elementor-element elementor-element-132bad9a e-con-full e-flex e-con e-child"
+                    <div class="has_eae_slider elementor-element elementor-element-132bad9a bugis-ink e-con-full e-flex e-con e-child"
                         data-e-type="container" data-element_type="container" data-id="132bad9a">
                         <div class="elementor-element elementor-element-2f225040 animated-slow elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"zoomIn"}' data-widget_type="heading.default">
@@ -1575,7 +1037,7 @@
                         </video>
                     </div>
                     <div :class="{ 'motionText--visible': heroTextVisible }"
-                        class="has_eae_slider elementor-element elementor-element-1aa90ea9 e-con-full motionText e-flex e-con e-child"
+                        class="has_eae_slider elementor-element elementor-element-1aa90ea9 bugis-ink e-con-full motionText e-flex e-con e-child"
                         data-e-type="container" data-element_type="container" data-id="1aa90ea9">
                         <div class="elementor-element elementor-element-761cee93 elementor-absolute elementor-align-center elementor-widget elementor-widget-lottie"
                             data-lottie-url="{{ $wedding->theme->asset('animation_lnbjd092-1-1-1.json') }}" data-widget_type="lottie.default" wire:ignore>
@@ -1646,7 +1108,7 @@
                                 </div>
                             </div>
                         @endif
-                        <div class="elementor-element elementor-element-29338a02 elementor-widget elementor-widget-heading"
+                        <div class="elementor-element elementor-element-29338a02 bugis-gold elementor-widget elementor-widget-heading"
                             data-widget_type="heading.default">
                             <p class="elementor-heading-title elementor-size-default">{{ $wedding->quote->title }}</p>
                         </div>
@@ -1690,7 +1152,7 @@
                                 </div>
                             </div>
                         @endif
-                        <div class="elementor-element elementor-element-1ed755bd custom-font-nama-pendek elementor-widget elementor-widget-heading"
+                        <div class="elementor-element elementor-element-1ed755bd bugis-gold custom-font-nama-pendek elementor-widget elementor-widget-heading"
                             data-widget_type="heading.default">
                             <p class="elementor-heading-title elementor-size-default">{{ $wedding->couple->first()->nickname }}</p>
                         </div>
@@ -1744,7 +1206,7 @@
                                 </div>
                             </div>
                         @endif
-                        <div class="elementor-element elementor-element-74ac10ba custom-font-nama-pendek elementor-widget elementor-widget-heading"
+                        <div class="elementor-element elementor-element-74ac10ba bugis-gold custom-font-nama-pendek elementor-widget elementor-widget-heading"
                             data-widget_type="heading.default">
                             <p class="elementor-heading-title elementor-size-default">{{ $wedding->couple->second()->nickname }}</p>
                         </div>
@@ -1786,7 +1248,7 @@
                     @if($wedding->events->akad)
                         <div class="has_eae_slider elementor-element elementor-element-58f2f6ac e-con-full e-flex e-con e-child"
                             data-e-type="container" data-element_type="container" data-id="58f2f6ac">
-                            <div class="has_eae_slider elementor-element elementor-element-28543923 e-con-full e-flex e-con e-child"
+                            <div class="has_eae_slider elementor-element elementor-element-28543923 bugis-ink e-con-full e-flex e-con e-child"
                                 data-e-type="container" data-element_type="container" data-id="28543923">
                                 <div class="elementor-element elementor-element-53867c96 elementor-invisible elementor-widget elementor-widget-image"
                                     data-settings='{"_animation":"fadeInDown","_animation_delay":100,"_animation_mobile":"fadeInDown"}'
@@ -1860,7 +1322,7 @@
                     @endif
 
                     @if($wedding->events->resepsi)
-                        <div class="has_eae_slider elementor-element elementor-element-16ca673e e-con-full wdsdv-enabled--yes e-flex e-con e-child"
+                        <div class="has_eae_slider elementor-element elementor-element-16ca673e bugis-ink e-con-full wdsdv-enabled--yes e-flex e-con e-child"
                             data-e-type="container" data-element_type="container" data-id="16ca673e">
                             <div class="elementor-element elementor-element-515998fd elementor-invisible elementor-widget elementor-widget-image"
                                 data-settings='{"_animation":"fadeInDown","_animation_delay":100,"_animation_mobile":"fadeInDown"}'
@@ -1933,7 +1395,7 @@
                     @endif
 
                     @if($wedding->events->unduhMantu)
-                        <div class="has_eae_slider elementor-element elementor-element-4a4571fe e-con-full wdsdv-enabled--yes e-flex e-con e-child"
+                        <div class="has_eae_slider elementor-element elementor-element-4a4571fe bugis-ink e-con-full wdsdv-enabled--yes e-flex e-con e-child"
                             data-e-type="container" data-element_type="container" data-id="4a4571fe">
                             <div class="elementor-element elementor-element-6c1bcce6 elementor-invisible elementor-widget elementor-widget-image"
                                 data-settings='{"_animation":"fadeInDown","_animation_delay":100,"_animation_mobile":"fadeInDown"}'
@@ -2006,7 +1468,7 @@
                     @endif
 
                     @if($wedding->events->streamingUrl)
-                        <div class="has_eae_slider elementor-element elementor-element-431cd505 e-con-full wdsdv-enabled--yes e-flex e-con e-child"
+                        <div class="has_eae_slider elementor-element elementor-element-431cd505 bugis-ink e-con-full wdsdv-enabled--yes e-flex e-con e-child"
                             data-e-type="container" data-element_type="container" data-id="431cd505">
                             <div class="elementor-element elementor-element-21d93487 elementor-invisible elementor-widget elementor-widget-heading"
                                 data-settings='{"_animation":"zoomIn","_animation_delay":300}'
@@ -2042,7 +1504,7 @@
                     <div id="countdown"
                         class="has_eae_slider elementor-element elementor-element-7741f858 e-con-full e-flex e-con e-child"
                         data-e-type="container" data-element_type="container" data-id="7741f858">
-                        <div class="has_eae_slider elementor-element elementor-element-42ca87c3 e-con-full e-flex e-con e-child"
+                        <div class="has_eae_slider elementor-element elementor-element-42ca87c3 bugis-ink e-con-full e-flex e-con e-child"
                             data-e-type="container" data-element_type="container" data-id="42ca87c3">
                             <div class="elementor-element elementor-element-5a9f45e9 elementor-invisible elementor-widget elementor-widget-heading"
                                 data-settings='{"_animation":"zoomIn","_animation_delay":300}'
@@ -2174,11 +1636,11 @@
                         data-e-type="container" data-element_type="container" data-id="2838b78c">
                         <div class="has_eae_slider elementor-element elementor-element-1d47a666 e-con-full e-flex e-con e-child"
                             data-e-type="container" data-element_type="container" data-id="1d47a666">
-                            <div class="elementor-element elementor-element-3314bf86 elementor-widget elementor-widget-heading"
+                            <div class="elementor-element elementor-element-3314bf86 bugis-ink elementor-widget elementor-widget-heading"
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">Love Story</p>
                             </div>
-                            <div class="elementor-element elementor-element-24abdce5 elementor-invisible elementor-widget elementor-widget-heading"
+                            <div class="elementor-element elementor-element-24abdce5 bugis-ink elementor-invisible elementor-widget elementor-widget-heading"
                                 data-settings='{"_animation":"fadeInUp","_animation_mobile":"fadeInDown","_animation_delay":250}'
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">Every love story is beautiful, but
@@ -2255,7 +1717,7 @@
                         data-e-type="container" data-element_type="container" data-id="3057ba0d">
                         <div class="has_eae_slider elementor-element elementor-element-273fc174 e-con-full e-flex e-con e-child"
                             data-e-type="container" data-element_type="container" data-id="273fc174">
-                            <div class="elementor-element elementor-element-79776c1 elementor-widget elementor-widget-heading"
+                            <div class="elementor-element elementor-element-79776c1 bugis-gold elementor-widget elementor-widget-heading"
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">Wedding Gift</p>
                             </div>
@@ -2271,7 +1733,7 @@
                                 data-e-type="container" data-element_type="container" data-id="774c3988">
                                 <!-- Gift Physical Address Card (62ae0d81) -->
                                 @if($wedding->gift->address !== '')
-                                    <div class="has_eae_slider elementor-element elementor-element-62ae0d81 e-con-full wdsdv-enabled--yes e-flex e-con e-child"
+                                    <div class="has_eae_slider elementor-element elementor-element-62ae0d81 bugis-ink e-con-full wdsdv-enabled--yes e-flex e-con e-child"
                                         data-e-type="container" data-element_type="container" data-id="62ae0d81">
                                         <div class="has_eae_slider elementor-element elementor-element-34d256a e-con-full e-flex e-con e-child"
                                             data-e-type="container" data-element_type="container" data-id="34d256a">
@@ -2323,7 +1785,7 @@
 
                                 <!-- Dynamic Bank Account Cards (2b1d7932) -->
                                 @foreach($wedding->gift->accounts as $bIdx => $account)
-                                    <div class="has_eae_slider elementor-element elementor-element-2b1d7932 e-con-full wdsdv-enabled--yes e-flex e-con e-child"
+                                    <div class="has_eae_slider elementor-element elementor-element-2b1d7932 bugis-ink e-con-full wdsdv-enabled--yes e-flex e-con e-child"
                                         data-e-type="container" data-element_type="container" data-id="2b1d7932"
                                         wire:key="bank-{{ $bIdx }}">
                                         <div class="has_eae_slider elementor-element elementor-element-73d2be4c e-con-full e-flex e-con e-child"
@@ -2393,10 +1855,10 @@
                 <div class="has_eae_slider elementor-element elementor-element-7f6afcc1 e-con-full wdsdv-enabled--yes e-flex e-con e-child"
                     data-e-type="container" data-element_type="container" data-id="7f6afcc1">
                     <!-- Turut Mengundang Card (512fd482) -->
-                    @if($wedding->showTurutMengundang)
+                    @if($wedding->showTurutMengundang && ($wedding->turutMengundang || $wedding->couple->withParents() !== []))
                         <div class="has_eae_slider elementor-element elementor-element-512fd482 e-con-full wdsdv-enabled--yes e-flex e-con e-child"
                             data-e-type="container" data-element_type="container" data-id="512fd482">
-                            <div class="elementor-element elementor-element-7923ce75 elementor-widget elementor-widget-heading"
+                            <div class="elementor-element elementor-element-7923ce75 bugis-gold elementor-widget elementor-widget-heading"
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">Turut Mengundang</p>
                             </div>
@@ -2413,10 +1875,12 @@
                                 @if($wedding->turutMengundang)
                                     {!! nl2br(e($wedding->turutMengundang)) !!}
                                 @else
-                                    <strong>Keluarga Besar Mempelai Wanita</strong><br />
-                                    {{ $wedding->couple->bride->parents ?: 'Bpk. Lorem & Ibu Lorema' }}<br /><br />
-                                    <strong>Keluarga Besar Mempelai Pria</strong><br />
-                                    {{ $wedding->couple->groom->parents ?: 'Bpk. Lorem & Ibu Lorema' }}
+                                    @foreach ($wedding->couple->withParents() as $person)
+                                        <p>
+                                            <strong>Keluarga Besar {{ $person->isBride ? 'Mempelai Wanita' : 'Mempelai Pria' }}</strong><br />
+                                            {{ $person->parents }}
+                                        </p>
+                                    @endforeach
                                 @endif
                             </div>
                         </div>
@@ -2430,7 +1894,7 @@
                         data-e-type="container" data-element_type="container" data-id="2f42a54">
                         <div class="has_eae_slider elementor-element elementor-element-49f6526d e-con-full e-flex e-con e-child"
                             data-e-type="container" data-element_type="container" data-id="49f6526d">
-                            <div class="elementor-element elementor-element-4d0fea9f elementor-widget elementor-widget-heading"
+                            <div class="elementor-element elementor-element-4d0fea9f bugis-gold elementor-widget elementor-widget-heading"
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">Best Wishes</p>
                             </div>
@@ -2601,7 +2065,7 @@
                 <!-- 15. Closing Section (626ff90) -->
                 <div class="has_eae_slider elementor-element elementor-element-626ff90 e-con-full e-flex e-con e-child"
                     data-e-type="container" data-element_type="container" data-id="626ff90">
-                    <div class="has_eae_slider elementor-element elementor-element-226bfae8 e-con-full e-flex e-con e-child"
+                    <div class="has_eae_slider elementor-element elementor-element-226bfae8 bugis-ink e-con-full e-flex e-con e-child"
                         data-e-type="container" data-element_type="container" data-id="226bfae8">
                         <div class="elementor-element elementor-element-7f03092c elementor-absolute elementor-align-center elementor-widget elementor-widget-lottie"
                             data-lottie-url="{{ $wedding->theme->asset('animation_lnbjd092-1-1-1.json') }}" data-widget_type="lottie.default" wire:ignore>
@@ -2678,6 +2142,16 @@
     <!-- Right-Edge Luxury Control Pill (matching pill.css .zipill-panel.zipill-luxury) -->
     <div class="zipill-panel zipill-luxury zipill-live" data-side="right" role="group" aria-label="Kontrol undangan"
         x-show="isOpened" x-transition.opacity style="display: none;">
+        @if($wedding->photobooth->enabled)
+            <!-- Photobooth -->
+            <button type="button" class="zipill-button" data-action="camera" data-tooltip="Photobooth"
+                @click="stopAutoScroll(); $dispatch('open-photobooth')" title="Photobooth" aria-label="Buka photobooth">
+                <svg class="zipill-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 8h3l2-3h6l2 3h3v11H4z"></path>
+                    <circle cx="12" cy="13" r="3.5"></circle>
+                </svg>
+            </button>
+        @endif
         <!-- Toggle Menu Dock -->
         <button type="button" class="zipill-button" @click="toggleMenu()" :aria-pressed="!menuCollapsed"
             :title="menuCollapsed ? 'Buka Menu Navigasi' : 'Tutup Menu Navigasi'" aria-label="Menu Navigasi">
@@ -2721,6 +2195,15 @@
             <span class="zipill-status-dot" aria-hidden="true"></span>
         </button>
     </div>
+
+    @if($wedding->photobooth->enabled)
+        {{-- Outside the Elementor page, whose rules would repaint its buttons --}}
+        <template x-teleport="body">
+            <div class="bugis-booth" style="{{ $wedding->cssVariables() }}">
+                <x-themes.wedding.photobooth :$wedding />
+            </div>
+        </template>
+    @endif
 
     <!-- Responsive Bottom Navigation Dock (Collapsed to Side by Default) -->
     <div class="bugis-bottom-dock" x-show="isOpened && !menuCollapsed"

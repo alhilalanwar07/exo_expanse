@@ -11,6 +11,9 @@ use InvalidArgumentException;
  */
 final readonly class ThemeManifest
 {
+    /** Sections in the dark colors, unless a theme lists its own. The cover is always dark. */
+    private const DEEP_SECTIONS = ['countdown', 'gift'];
+
     /** @param  array<string, mixed>  $config */
     public function __construct(public string $slug, private array $config) {}
 
@@ -36,6 +39,27 @@ final readonly class ThemeManifest
     public function greeting(): ?string
     {
         return $this->config['greeting'] ?? null;
+    }
+
+    /**
+     * The Arabic text of Ar-Rum 21, for themes that show it above the translation.
+     */
+    public function arabicVerse(): ?string
+    {
+        return $this->config['arabic_verse'] ?? null;
+    }
+
+    public function isDeep(string $section): bool
+    {
+        return in_array($section, $this->config['deep_sections'] ?? self::DEEP_SECTIONS, true);
+    }
+
+    /**
+     * Whether "Warna Utama" from the Builder repaints this theme's headings and buttons.
+     */
+    public function usesChosenPrimary(): bool
+    {
+        return $this->config['chosen_primary'] ?? false;
     }
 
     public function musicUrl(): ?string

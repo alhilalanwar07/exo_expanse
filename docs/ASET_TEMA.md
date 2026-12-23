@@ -48,6 +48,50 @@ diredam, lalu disimpan sebagai WebP.
 
 `thumbnail.webp`: screenshot sampul tema ini sendiri.
 
+## crimson-botanical (Flora Merah Marun)
+
+Desain dan sebagian besar aset tema ini sudah ada sebelum catatan ini dibuat (commit `10f0538`).
+
+**Asal dan lisensinya belum diketahui, perlu dipastikan pemilik proyek:**
+
+| Berkas | Isi |
+|---|---|
+| `floral-tl.png`, `floral-tr.png`, `floral-bl.png`, `floral-br.png` | Bunga cat air di empat sudut |
+| `parchment.webp` | Kertas perkamen, dari `parchment-bg.jpg` yang lama (hanya diubah ke WebP) |
+| `atm-chip.png` | Chip kartu |
+| `bg-music.mp3` | Musik bawaan |
+| `default-groom.svg`, `default-bride.svg`, `default-cover.svg` | Gambar demo |
+| `default-gallery-1.svg`, `default-gallery-2.svg`, `default-gallery-3.svg` | Gambar demo galeri |
+
+`bank-bca.png` dan `bank-bri.png` adalah logo merek milik bank masing-masing, hanya untuk menandai rekening.
+
+**Buatan sendiri**, digambar ulang dari bentuk yang dulu ditulis di view: `arch-crest.svg`, `arch-garland.svg`,
+`divider.svg`, `heart.svg`, `petals.svg`.
+
+`thumbnail.jpg`: gambar katalog lama.
+
+## wedding-walasuji (Pernikahan Walasuji)
+
+Semua ilustrasi berupa SVG yang ditulis untuk tema ini (commit `1556fbe`), dan berkasnya tidak memuat sumber lain.
+Letak dan ukuran tiap berkas ada di `public/themes/wedding-walasuji/ASSET_SLOTS.md`.
+
+- Sampul dan pembuka: `cover-hero-bg.svg`, `walasuji-gate-pillar.svg`, `canopy-arch-top.svg`,
+  `floral-crest-bottom.svg`, `hero-border-frame.svg`, `bosara-emblem.svg`, `phinisi-hero-ship.svg`,
+  `phinisi-horizon-silhouette.svg`
+- Latar dan kartu: `bg-lippa-sabbe-tile.svg`, `card-songket-grid.svg`, `card-corner-drape.svg`,
+  `card-corner-drape-end.svg` (yang sebelumnya, diputar 180°), `card-diamond-jewel.svg`,
+  `divider-lippa-sabbe-ribbon.svg`
+- Mempelai: `mempelai-sea-backdrop.svg`, `section-mandala-cap.svg`, `walasuji-diamond-frame.svg`
+- Gambar demo: `default-couple-groom.svg`, `default-couple-bride.svg`, `default-gallery-1.svg`,
+  `default-gallery-2.svg`, `default-gallery-3.svg`
+
+`thumbnail.jpg`: gambar katalog lama.
+
+## 3d-adat-bugis-02 (3D Adat Bugis)
+
+Hanya `sulapa-eppa-corner.svg` yang tercatat: sudut bingkai photobooth bermotif sulapa eppa, buatan sendiri. Aset lain di
+tema ini berasal dari ekspor Elementor, dan lisensinya perlu dipastikan pemilik proyek.
+
 ## Tema draf
 
 Ke-15 tema di bawah ini baru berupa draf. Asetnya sudah ada di repo, tetapi belum dipakai undangan pelanggan.
