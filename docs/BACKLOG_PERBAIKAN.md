@@ -30,14 +30,14 @@ Tambahkan dukungan tampilan opsional Hashtag & Turut Mengundang (mengikuti palet
 - [ ] `resources/views/livewire/themes/hantam-lurus.blade.php`
 - [x] `resources/views/livewire/themes/islamic-gold.blade.php`
 - [x] `resources/views/livewire/themes/javanese-heritage.blade.php`
-- [ ] `resources/views/livewire/themes/luxury-gold.blade.php`
+- [x] `resources/views/livewire/themes/luxury-gold.blade.php`
 - [ ] `resources/views/livewire/themes/modern-elegance.blade.php`
-- [ ] `resources/views/livewire/themes/mystical-forest.blade.php`
+- [x] `resources/views/livewire/themes/mystical-forest.blade.php`
 - [x] `resources/views/livewire/themes/royal-gold.blade.php`
 - [x] `resources/views/livewire/themes/rustic-sage.blade.php`
-- [ ] `resources/views/livewire/themes/sage-elegant.blade.php`
+- [x] `resources/views/livewire/themes/sage-elegant.blade.php`
 - [x] `resources/views/livewire/themes/sage-garden.blade.php`
-- [ ] `resources/views/livewire/themes/sapphire-dreams.blade.php`
+- [x] `resources/views/livewire/themes/sapphire-dreams.blade.php`
 - [ ] `resources/views/livewire/themes/special-03.blade.php`
 - [x] `resources/views/livewire/themes/white-blossom.blade.php`
 

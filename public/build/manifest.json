@@ -4,7 +4,7 @@
     "name": "music"
   },
   "resources/css/app.css": {
-    "file": "assets/app-Y35lZQtw.css",
+    "file": "assets/app-cUw0mGM6.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -85,7 +85,7 @@
     ]
   },
   "resources/css/themes/luxury-gold.css": {
-    "file": "assets/luxury-gold-DsHjUIgR.css",
+    "file": "assets/luxury-gold-DV38WDYy.css",
     "src": "resources/css/themes/luxury-gold.css",
     "isEntry": true,
     "name": "luxury-gold",
@@ -103,7 +103,7 @@
     ]
   },
   "resources/css/themes/mystical-forest.css": {
-    "file": "assets/mystical-forest-kjwPC9nq.css",
+    "file": "assets/mystical-forest-aA64SMa7.css",
     "src": "resources/css/themes/mystical-forest.css",
     "isEntry": true,
     "name": "mystical-forest",
@@ -130,7 +130,7 @@
     ]
   },
   "resources/css/themes/sage-elegant.css": {
-    "file": "assets/sage-elegant-CNYqLpYp.css",
+    "file": "assets/sage-elegant-BEIxZgyg.css",
     "src": "resources/css/themes/sage-elegant.css",
     "isEntry": true,
     "name": "sage-elegant",
@@ -148,7 +148,7 @@
     ]
   },
   "resources/css/themes/sapphire-dreams.css": {
-    "file": "assets/sapphire-dreams--0YnJn5-.css",
+    "file": "assets/sapphire-dreams-C7aVl4Qj.css",
     "src": "resources/css/themes/sapphire-dreams.css",
     "isEntry": true,
     "name": "sapphire-dreams",

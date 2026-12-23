@@ -94,9 +94,8 @@ tema ini berasal dari ekspor Elementor, dan lisensinya perlu dipastikan pemilik 
 
 ## Tema dengan desain baru
 
-Keterangan ini berlaku untuk ke-15 tema di bawah. Yang sudah dipakai undangan pelanggan: Romansa Bunga, Taman Hijau,
-Bunga Putih, Hijau Pedesaan, Agung Bali, Pusaka Jawa, Adat Bone, dan Emas Islami. Selebihnya masih draf; asetnya sudah
-ada di repo, tetapi belum tampil di undangan.
+Keterangan ini berlaku untuk ke-15 tema di bawah. Yang belum dipakai undangan pelanggan hanya Anggun Modern, Spesial 03,
+dan Hantam Lurus: masih draf, asetnya sudah ada di repo, tetapi belum tampil di undangan.
 
 - **Foto demo:** Unsplash, [Unsplash License](https://unsplash.com/license), dengan bentuk URL sumber yang sama seperti
   Emas Kerajaan. Semua foto dipotong ulang, warnanya diolah ke palet tema seperti tertulis di tiap bagian, lalu disimpan
@@ -312,6 +311,8 @@ Olahan warna foto: bayangan ke hijau malam, terang ke hijau kekuningan.
 | `daun.svg` | Buatan sendiri | Tirai daun |
 | `setapak.svg` | Buatan sendiri | Jalan setapak |
 
+`thumbnail.webp`: gambar katalog, screenshot sampul tema ini sendiri.
+
 ## sapphire-dreams (Mimpi Safir)
 
 Olahan warna foto: bayangan ke biru malam, terang ke putih kebiruan.
@@ -334,6 +335,8 @@ Olahan warna foto: bayangan ke biru malam, terang ke putih kebiruan.
 | `langit.svg` | Buatan sendiri | Taburan bintang |
 | `kilau.svg` | Buatan sendiri | Bintang bersinar |
 
+`thumbnail.webp`: gambar katalog, screenshot sampul tema ini sendiri.
+
 ## sage-elegant (Lembayung Anggun)
 
 Olahan warna foto: bayangan ke ungu tua, terang ke putih lembayung.
@@ -354,6 +357,8 @@ Olahan warna foto: bayangan ke ungu tua, terang ke putih lembayung.
 | `judul.svg` | Buatan sendiri | Kupu-kupu dan ranting |
 | `wisteria.svg` | Buatan sendiri | Juntaian wisteria |
 | `kupu.svg` | Buatan sendiri | Kupu-kupu |
+
+`thumbnail.webp`: gambar katalog, screenshot sampul tema ini sendiri.
 
 ## luxury-gold (Emas Mewah)
 
@@ -376,6 +381,8 @@ Olahan warna foto: warna dipudarkan, bayangan ke abu arang.
 | `kipas.svg` | Buatan sendiri | Pola kipas |
 | `bingkai.svg` | Buatan sendiri | Bingkai bersudut undak |
 | `marmer.webp` | Buatan sendiri | Tekstur marmer dari derau acak |
+
+`thumbnail.webp`: gambar katalog, screenshot sampul tema ini sendiri.
 
 ## modern-elegance (Anggun Modern)
 
