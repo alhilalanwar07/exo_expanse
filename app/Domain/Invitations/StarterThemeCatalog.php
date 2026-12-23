@@ -17,7 +17,7 @@ class StarterThemeCatalog
     {
         return [
             [
-                'name' => 'Aqiqah Serenity',
+                'name' => 'Aqiqah Teduh',
                 'slug' => 'aqiqah-serenity',
                 'invitation_type' => InvitationType::AQIQAH->value,
                 'view_file' => 'themes.aqiqah-serenity',
@@ -42,7 +42,7 @@ class StarterThemeCatalog
                 'overlay_opacity' => 35,
             ],
             [
-                'name' => 'Khitan Royal Emerald',
+                'name' => 'Khitan Zamrud Kerajaan',
                 'slug' => 'khitan-royal-emerald',
                 'invitation_type' => InvitationType::KHITAN->value,
                 'view_file' => 'themes.khitan-royal-emerald',
@@ -67,7 +67,7 @@ class StarterThemeCatalog
                 'overlay_opacity' => 45,
             ],
             [
-                'name' => 'Birthday Lumière',
+                'name' => 'Ulang Tahun Berkilau',
                 'slug' => 'birthday-lumiere',
                 'invitation_type' => InvitationType::BIRTHDAY->value,
                 'view_file' => 'themes.birthday-lumiere',
@@ -92,7 +92,7 @@ class StarterThemeCatalog
                 'overlay_opacity' => 30,
             ],
             [
-                'name' => 'Graduation Prestige',
+                'name' => 'Wisuda Gemilang',
                 'slug' => 'graduation-prestige',
                 'invitation_type' => InvitationType::GRADUATION->value,
                 'view_file' => 'themes.graduation-prestige',

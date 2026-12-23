@@ -42,7 +42,7 @@ Tambahkan dukungan tampilan opsional Hashtag & Turut Mengundang (mengikuti palet
 - [ ] `resources/views/livewire/themes/white-blossom.blade.php`
 
 ### Catatan Pembersihan Setelah Semua Tema Wedding Mendukung
-- [ ] Perbarui teks bantuan di `resources/views/livewire/pages/invitation/builder.blade.php` (hilangkan keterangan *"aktif di tema percontohan 3D Silent Haven"* setelah seluruh tema Wedding mendukung penuh).
+- [ ] Perbarui teks bantuan di `resources/views/livewire/pages/invitation/builder.blade.php` (hilangkan keterangan *"aktif di tema percontohan 3D Naungan Hening"* setelah seluruh tema Wedding mendukung penuh).
 
 ---
 
@@ -60,5 +60,5 @@ Peluncuran bertahap **5 → 7 jenis acara aktif** tanpa migrasi database:
 ---
 
 ## 3. Ide / Catatan Perbaikan Berikutnya
-- [ ] Perluas opsi **Warna Tulisan** (`custom_styles.text_color`) dan **Foto Background** (`custom_styles.background_image`) dari pilot `3d-silent-haven.blade.php` ke tema Wedding lain, lalu hilangkan keterangan *"aktif di tema 3D Silent Haven"* di Builder.
+- [ ] Perluas opsi **Warna Tulisan** (`custom_styles.text_color`) dan **Foto Background** (`custom_styles.background_image`) dari pilot `3d-silent-haven.blade.php` ke tema Wedding lain, lalu hilangkan keterangan *"aktif di tema 3D Naungan Hening"* di Builder.
 - [ ] *(Tambahkan item baru di sini setiap kali ada ide perbaikan tema, UX Builder, atau fitur baru yang ditunda untuk iterasi berikutnya.)*

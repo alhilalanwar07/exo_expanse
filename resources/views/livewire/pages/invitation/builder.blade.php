@@ -1231,7 +1231,7 @@
                                     @php $selectedThemeSlug = optional($this->themes->firstWhere('id', $this->theme_id))->slug; @endphp
                                     @if($selectedThemeSlug && str_contains($selectedThemeSlug, 'silent-haven'))
                                         <p class="text-xs text-amber-700 bg-amber-50 dark:bg-amber-900/30 dark:text-amber-200 px-3 py-2 rounded-lg">
-                                            Tema 3D Silent Haven tidak memakai Warna Utama. Untuk mengganti warna tulisan, gunakan <strong>Warna Tulisan</strong> di bawah ini.
+                                            Tema 3D Naungan Hening tidak memakai Warna Utama. Untuk mengganti warna tulisan, gunakan <strong>Warna Tulisan</strong> di bawah ini.
                                         </p>
                                     @endif
                                     <!-- Warna Tulisan (Opsional) -->
@@ -1240,7 +1240,7 @@
                                             <span class="text-2xl">🎨</span>
                                             <div>
                                                 <p class="font-medium text-slate-700 dark:text-slate-200">Warna Tulisan</p>
-                                                <p class="text-xs text-slate-500 dark:text-slate-400">Ganti warna semua tulisan di undangan (aktif di tema 3D Silent Haven). Pilih "Bawaan Tema" untuk kembali ke warna asli.</p>
+                                                <p class="text-xs text-slate-500 dark:text-slate-400">Ganti warna semua tulisan di undangan (aktif di tema 3D Naungan Hening). Pilih "Bawaan Tema" untuk kembali ke warna asli.</p>
                                             </div>
                                         </div>
                                         <div class="flex flex-wrap items-center gap-2 sm:ml-12">
@@ -1445,7 +1445,7 @@
                                             <span class="text-2xl">🏷️</span>
                                             <div>
                                                 <p class="font-medium text-slate-700 dark:text-slate-200">Hashtag Pernikahan</p>
-                                                <p class="text-xs text-slate-500 dark:text-slate-400">Pilih Ada atau Tiada untuk menampilkan hashtag khusus (aktif di tema percontohan 3D Silent Haven)</p>
+                                                <p class="text-xs text-slate-500 dark:text-slate-400">Pilih Ada atau Tiada untuk menampilkan hashtag khusus (aktif di tema percontohan 3D Naungan Hening)</p>
                                             </div>
                                         </div>
                                         <div class="flex items-center gap-2.5 shrink-0">
@@ -1480,7 +1480,7 @@
                                             <span class="text-2xl">🤝</span>
                                             <div>
                                                 <p class="font-medium text-slate-700 dark:text-slate-200">Bagian Turut Mengundang</p>
-                                                <p class="text-xs text-slate-500 dark:text-slate-400">Pilih Ada atau Tiada untuk menampilkan daftar keluarga/pihak turut mengundang (aktif di tema percontohan 3D Silent Haven)</p>
+                                                <p class="text-xs text-slate-500 dark:text-slate-400">Pilih Ada atau Tiada untuk menampilkan daftar keluarga/pihak turut mengundang (aktif di tema percontohan 3D Naungan Hening)</p>
                                             </div>
                                         </div>
                                         <div class="flex items-center gap-2.5 shrink-0">
@@ -1515,7 +1515,7 @@
                                             <span class="text-2xl">📸</span>
                                             <div>
                                                 <p class="font-medium text-slate-700 dark:text-slate-200">Photobooth Tamu</p>
-                                                <p class="text-xs text-slate-500 dark:text-slate-400">Tamu bisa berfoto dengan bingkai undangan (nama & tanggal) lewat tombol kamera, lalu menyimpan atau membagikan hasilnya (aktif di tema 3D Silent Haven)</p>
+                                                <p class="text-xs text-slate-500 dark:text-slate-400">Tamu bisa berfoto dengan bingkai undangan (nama & tanggal) lewat tombol kamera, lalu menyimpan atau membagikan hasilnya (aktif di tema 3D Naungan Hening)</p>
                                             </div>
                                         </div>
                                         <div class="flex items-center gap-2.5 shrink-0">
@@ -1578,7 +1578,7 @@
                                             <span class="text-2xl">🌄</span>
                                             <div>
                                                 <p class="font-medium text-slate-700 dark:text-slate-200">Foto Background</p>
-                                                <p class="text-xs text-slate-500 dark:text-slate-400">Foto yang tampil di latar belakang undangan, di belakang semua bagian (aktif di tema 3D Silent Haven). Kosongkan untuk memakai latar bawaan tema.</p>
+                                                <p class="text-xs text-slate-500 dark:text-slate-400">Foto yang tampil di latar belakang undangan, di belakang semua bagian (aktif di tema 3D Naungan Hening). Kosongkan untuk memakai latar bawaan tema.</p>
                                             </div>
                                         </div>
                                         <div class="sm:ml-12">
