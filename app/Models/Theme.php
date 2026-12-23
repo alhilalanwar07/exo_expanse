@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Domain\Invitations\Wedding\ThemeManifest;
 use App\Enums\InvitationType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Theme extends Model
 {
@@ -96,17 +99,34 @@ class Theme extends Model
      */
     public function getProtectedThumbnailAttribute(): ?string
     {
-        if (! $this->thumbnail_url) {
+        $path = $this->catalogImage();
+
+        if ($path === null) {
             return null;
         }
 
         // Storage-based uploads: strip /storage/ prefix and use img_url()
-        if (str_starts_with($this->thumbnail_url, '/storage/')) {
-            return img_url(str_replace('/storage/', '', $this->thumbnail_url));
+        if (str_starts_with($path, '/storage/')) {
+            return img_url(Str::after($path, '/storage/'));
         }
 
         // Static public assets (e.g. /images/themes/...) — serve as-is
-        return asset($this->thumbnail_url);
+        return asset($path);
+    }
+
+    /**
+     * Path of the picture in the catalog. An upload whose file is gone gives way to the
+     * picture that ships with the theme.
+     */
+    public function catalogImage(): ?string
+    {
+        $path = $this->thumbnail_url ?: null;
+
+        if ($path !== null && (! str_starts_with($path, '/storage/') || Storage::disk('public')->exists(Str::after($path, '/storage/')))) {
+            return $path;
+        }
+
+        return array_key_exists($this->slug, config('wedding-themes')) ? ThemeManifest::for($this->slug)->thumbnailUrl() : null;
     }
 
     // ==================

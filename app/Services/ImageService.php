@@ -228,25 +228,10 @@ class ImageService
             }
 
             $normalized = preg_replace('#^/?storage/#', '', ltrim($rawStorage, '/'));
-            if ($normalized !== '') {
-                $url = static::ogUrl($normalized);
-                $width = null;
-                $height = null;
 
-                if (Storage::disk('public')->exists($normalized)) {
-                    $cached = $this->getOgJpegCachePath($normalized, Storage::disk('public')->path($normalized));
-                    if ($cached && ($info = @getimagesize($cached))) {
-                        $width = $info[0] ?? null;
-                        $height = $info[1] ?? null;
-                    }
-                }
-
-                return [
-                    'url' => $url,
-                    'type' => 'image/jpeg',
-                    'width' => $width,
-                    'height' => $height,
-                ];
+            // A photo whose file is gone gives way to the picture of the theme
+            if ($normalized !== '' && Storage::disk('public')->exists($normalized)) {
+                return $this->ogJpegMetadata($normalized);
             }
         }
 
@@ -277,6 +262,11 @@ class ImageService
                 $rel = $silentHavenCoverRel;
             }
 
+            // Not every app that shows link previews can read WebP
+            if (str_ends_with(strtolower($rel), '.webp') && static::locate($rel) !== null) {
+                return $this->ogJpegMetadata($rel);
+            }
+
             if (is_file(public_path($rel))) {
                 $info = @getimagesize(public_path($rel));
 
@@ -297,6 +287,32 @@ class ImageService
             'type' => is_array($info) ? ($info['mime'] ?? 'image/jpeg') : 'image/jpeg',
             'width' => is_array($info) ? ($info[0] ?? null) : null,
             'height' => is_array($info) ? ($info[1] ?? null) : null,
+        ];
+    }
+
+    /**
+     * File of an image on the public disk or of one that ships with a theme, or null when there is none.
+     */
+    public static function locate(string $path): ?string
+    {
+        if (Storage::disk('public')->exists($path)) {
+            return Storage::disk('public')->path($path);
+        }
+
+        return str_starts_with($path, 'themes/') && is_file(public_path($path)) ? public_path($path) : null;
+    }
+
+    /** @return array{url:string,type:string,width:int|null,height:int|null} */
+    private function ogJpegMetadata(string $path): array
+    {
+        $jpeg = $this->getOgJpegCachePath($path, (string) static::locate($path));
+        $size = $jpeg ? @getimagesize($jpeg) : false;
+
+        return [
+            'url' => static::ogUrl($path),
+            'type' => 'image/jpeg',
+            'width' => $size[0] ?? null,
+            'height' => $size[1] ?? null,
         ];
     }
 

@@ -18,7 +18,7 @@
 >
     {{-- Preview Thumbnail --}}
     <a href="{{ $demoUrl }}" class="relative aspect-[3/4] bg-stone-100 dark:bg-stone-900 overflow-hidden block focus:outline-none">
-        @if($theme->thumbnail_url)
+        @if($theme->protected_thumbnail)
             <img
                 src="{{ $theme->protected_thumbnail }}"
                 alt="Preview tema {{ $theme->name }} ({{ $themeType->label() }})"

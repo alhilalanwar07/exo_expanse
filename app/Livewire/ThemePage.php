@@ -46,7 +46,7 @@ class ThemePage extends Component
         // Determine OG Image: User's Cover Image -> Theme's Thumbnail -> Default
         $ogMeta = app(ImageService::class)->resolveOgImageMetadata(
             $this->invitation->cover_image,
-            $this->invitation->theme?->thumbnail_url
+            $this->invitation->theme?->catalogImage()
         );
 
         $guestName = trim((string) request('kpd', request('to', '')));

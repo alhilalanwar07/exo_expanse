@@ -3,8 +3,10 @@
 namespace Tests\Feature\Themes;
 
 use App\Models\Theme;
+use App\Services\ImageService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\Storage;
 
 class SyncWeddingThemesTest extends TestCase
 {
@@ -36,6 +38,26 @@ class SyncWeddingThemesTest extends TestCase
         $this->artisan('themes:sync-wedding');
         $this->assertSame('/lama.jpg', $unchanged->refresh()->thumbnail_url);
         $this->assertDatabaseCount('themes', 2);
+    }
+
+    public function test_a_lost_upload_gives_way_to_the_picture_that_ships_with_the_theme(): void
+    {
+        $upload = Storage::fake('public');
+        $upload->put('themes/ada.webp', 'gambar');
+
+        $this->assertSame(asset(self::THUMBNAIL), $this->theme('royal-gold', ['thumbnail_url' => '/storage/themes/hilang.webp'])->protected_thumbnail);
+        $this->assertSame(img_url('themes/ada.webp'), $this->theme('adat-bone', ['thumbnail_url' => '/storage/themes/ada.webp'])->protected_thumbnail);
+        $this->assertNull($this->theme('tema-buatan-admin', ['thumbnail_url' => '/storage/themes/hilang.webp'])->protected_thumbnail);
+    }
+
+    public function test_a_shared_link_shows_the_theme_when_the_cover_photo_is_gone(): void
+    {
+        Storage::fake('public');
+
+        $preview = app(ImageService::class)->resolveOgImageMetadata('covers/hilang.jpg', self::THUMBNAIL);
+
+        $this->assertSame(['image/jpeg', 600, 900], [$preview['type'], $preview['width'], $preview['height']]);
+        $this->get($preview['url'])->assertOk()->assertHeader('Content-Type', 'image/jpeg');
     }
 
     /** @param  array<string, mixed>  $attributes */

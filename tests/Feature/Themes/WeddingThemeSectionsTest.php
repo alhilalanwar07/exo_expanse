@@ -8,6 +8,7 @@ use App\Livewire\Themes\WeddingTheme;
 use App\Models\Invitation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -105,6 +106,8 @@ class WeddingThemeSectionsTest extends TestCase
     {
         // Clear enough to need no adjustment, even with a photo behind textured paper
         $color = Palette::isReadable('#3B2A20', $this->manifest($theme)->colors()['bg']) ? '#3B2A20' : '#FFF6E8';
+
+        Storage::fake('public')->put('bg/kain.jpg', 'foto');
 
         $this->render($theme, ['text_color' => $color, 'background_image' => 'bg/kain.jpg'])
             ->assertSee('--theme-text:'.$color, false)
