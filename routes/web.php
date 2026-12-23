@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\Admin\DatabaseMigrationController as AdminDatabaseMigrationController;
+use App\Http\Controllers\AgentResourceController;
 use App\Http\Controllers\Api\MobileAccessController;
 use App\Http\Controllers\ImageController;
 use App\Http\Controllers\SiswakkriController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\ThemeDeploymentController;
 use App\Http\Middleware\IsAdmin;
+use App\Http\Middleware\ServeHomepageToAgents;
 use App\Livewire\Admin\AnalyticsDashboard as AdminAnalyticsDashboard;
 use App\Livewire\Admin\ArticleForm as AdminArticleForm;
 use App\Livewire\Admin\ArticleManagement as AdminArticleManagement;
@@ -43,10 +45,20 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Public Routes
-Route::get('/', Welcome::class)->name('home');
+Route::get('/', Welcome::class)->name('home')->middleware(ServeHomepageToAgents::class);
+Route::view('/about', 'pages.about')->name('about');
+Route::view('/contact', 'pages.contact')->name('contact');
+Route::view('/terms', 'pages.terms')->name('terms');
+Route::view('/privacy', 'pages.privacy')->name('privacy');
 Route::view('/form-sosmed', 'tools.social-account-form')->name('social-form');
 Route::post('/form-sosmed', [SiswakkriController::class, 'store'])->name('social-form.store');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/llms.txt', [AgentResourceController::class, 'llms'])
+    ->withoutMiddleware(['web'])
+    ->name('llms');
+Route::get('/.well-known/mcp/server-card.json', [AgentResourceController::class, 'mcpServerCard'])
+    ->withoutMiddleware(['web'])
+    ->name('mcp.server-card');
 Route::get('/img/{token}.{ext}', [ImageController::class, 'show'])
     ->where('token', '[A-Za-z0-9_-]+')
     ->whereIn('ext', ['mp3', 'wav', 'ogg', 'm4a', 'aac', 'webm'])

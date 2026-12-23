@@ -264,6 +264,8 @@ class Welcome extends Component
 
     public function render()
     {
-        return view('livewire.pages.welcome');
+        return view('livewire.pages.welcome')->layoutData([
+            'canonicalUrl' => site_url(),
+        ]);
     }
 }

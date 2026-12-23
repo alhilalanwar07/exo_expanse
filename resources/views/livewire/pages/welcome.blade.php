@@ -3,6 +3,20 @@
     x-init="window.addEventListener('scroll', () => scrolled = window.scrollY > 40)"
     class="min-h-screen bg-[#FAF8F5] dark:bg-[#0E0D10] text-stone-900 dark:text-stone-100 selection:bg-rose-500/20 selection:text-rose-900 dark:selection:text-rose-200 transition-colors duration-300"
 >
+    @push('seo')
+    <script type="application/ld+json">
+    {!! json_encode(\App\Support\StructuredData::homepage(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}
+    </script>
+
+    {{-- Read by resources/js/webmcp.js --}}
+    <script type="application/json" id="webmcp-tools">
+    {!! json_encode([
+        'endpoint' => route('mcp', [], false),
+        'tools' => \App\Mcp\Servers\ExoInviteServer::toolDefinitions(),
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}
+    </script>
+    @endpush
+
     {{-- Sticky Editorial Navigation --}}
     <header
         id="welcome-nav"
@@ -547,19 +561,11 @@
                 </div>
 
                 <div class="grid md:grid-cols-3 gap-6 lg:gap-8">
-                    @php
-                        $steps = [
-                            ['01', 'Pilih Jenis Acara & Tema', 'Tentukan jenis undangan (Pernikahan, Ulang Tahun, Aqiqah, Khitanan, atau Wisuda) lalu pilih desain tema yang paling sesuai.'],
-                            ['02', 'Lengkapi Detail Acara', 'Isi profil, jadwal sesi acara, titik Google Maps, galeri foto, hingga rekening tanda kasih lewat builder yang rapi.'],
-                            ['03', 'Sebar & Pantau RSVP', 'Generate link personal dengan nama tamu, kirim lewat WhatsApp atau Instagram, dan pantau ucapan secara real-time.'],
-                        ];
-                    @endphp
-
-                    @foreach($steps as $step)
+                    @foreach(\App\Support\HomepageContent::steps() as $step)
                         <div class="rounded-3xl bg-white dark:bg-[#17151B] border border-stone-200/80 dark:border-white/10 p-7 shadow-sm dark:shadow-black/25">
-                            <div class="text-xs font-bold tracking-[0.2em] text-rose-600 dark:text-rose-400 mb-4">LANGKAH {{ $step[0] }}</div>
-                            <h3 class="text-xl font-bold text-stone-900 dark:text-white mb-2.5">{{ $step[1] }}</h3>
-                            <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">{{ $step[2] }}</p>
+                            <div class="text-xs font-bold tracking-[0.2em] text-rose-600 dark:text-rose-400 mb-4">LANGKAH {{ sprintf('%02d', $loop->iteration) }}</div>
+                            <h3 class="text-xl font-bold text-stone-900 dark:text-white mb-2.5">{{ $step['title'] }}</h3>
+                            <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">{{ $step['description'] }}</p>
                         </div>
                     @endforeach
                 </div>
@@ -583,26 +589,15 @@
                 </div>
 
                 <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    @php
-                        $features = [
-                            ['Form Adaptif per Acara', 'Field data otomatis menyesuaikan Pernikahan, Ulang Tahun, Aqiqah, Khitanan, hingga Wisuda lengkap dengan detail khas tiap acara.', 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'],
-                            ['RSVP & Buku Doa Digital', 'Tamu bisa mengonfirmasi kehadiran dan menuliskan doa restu langsung dari halaman undangan.', 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
-                            ['Sebar Nama Tamu Personal', 'Hasilkan link khusus per tamu dan template pesan WhatsApp yang ramah untuk setiap jenis acara.', 'M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z'],
-                            ['Integrasi Google Maps', 'Navigasi langsung ke lokasi acara untuk 1 hingga 2 sesi berbeda agar tamu tidak tersesat.', 'M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z'],
-                            ['Countdown & Galeri Foto', 'Hitung mundur otomatis menuju hari H disertai galeri foto responsif dan musik latar opsional.', 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
-                            ['Amplop & Tanda Kasih', 'Tampilkan nomor rekening atau e-wallet dengan tombol salin sekali klik untuk kemudahan tamu.', 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z'],
-                        ];
-                    @endphp
-
-                    @foreach($features as $feature)
+                    @foreach(\App\Support\HomepageContent::features() as $feature)
                         <div class="p-7 rounded-2xl bg-[#FAF8F5] dark:bg-[#17151B] border border-stone-200/80 dark:border-white/10 hover:border-stone-300 dark:hover:border-white/20 transition-colors">
                             <div class="w-11 h-11 rounded-xl bg-white dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 flex items-center justify-center text-rose-600 dark:text-rose-400 mb-5 shadow-xs">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="{{ $feature[2] }}"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="{{ $feature['icon'] }}"/>
                                 </svg>
                             </div>
-                            <h3 class="text-lg font-bold text-stone-900 dark:text-white mb-2">{{ $feature[0] }}</h3>
-                            <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">{{ $feature[1] }}</p>
+                            <h3 class="text-lg font-bold text-stone-900 dark:text-white mb-2">{{ $feature['title'] }}</h3>
+                            <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">{{ $feature['description'] }}</p>
                         </div>
                     @endforeach
                 </div>
@@ -685,40 +680,11 @@
                     </p>
                 </div>
 
-                @php
-                    $faqs = [
-                        [
-                            'q' => 'Jenis acara apa saja yang didukung ExoInvite saat ini?',
-                            'a' => 'Saat ini tersedia 5 jenis undangan aktif dengan formulir dan tema khusus masing-masing: Pernikahan, Ulang Tahun (gaya Elegant & Playful), Aqiqah, Khitanan, serta Wisuda / Ujian.',
-                        ],
-                        [
-                            'q' => 'Apakah saya bisa mencoba tampilan undangan sebelum mendaftar?',
-                            'a' => 'Tentu! Klik menu Live Demo di bagian atas atau pilih salah satu tombol Live Demo di halaman ini untuk mencoba langsung tampilan asli undangan di layar HP maupun desktop.',
-                        ],
-                        [
-                            'q' => 'Apakah isi undangan masih bisa diedit setelah dipublikasikan?',
-                            'a' => 'Ya, Anda bisa memperbarui detail jadwal, lokasi Google Maps, foto galeri, hingga mengganti tema kapan saja melalui Dashboard — tautan undangan yang sudah dibagikan otomatis menampilkan versi terbaru.',
-                        ],
-                        [
-                            'q' => 'Bagaimana cara mengirim undangan dengan nama tamu berbeda-beda?',
-                            'a' => 'Gunakan fitur Sebar Undangan di Dashboard. Cukup masukkan daftar nama tamu, pilih gaya template pesan, lalu klik Generate Link Personal untuk mengirim ke WhatsApp atau salin pesan untuk DM Instagram.',
-                        ],
-                        [
-                            'q' => 'Apakah tamu perlu menginstal aplikasi untuk membuka undangan?',
-                            'a' => 'Tidak perlu. Seluruh undangan terbuka langsung lewat browser HP (Chrome, Safari, maupun browser bawaan WhatsApp) dengan cepat dan tetap rapi di segala ukuran layar.',
-                        ],
-                        [
-                            'q' => 'Apakah sudah termasuk RSVP, buku doa, dan amplop/kado digital?',
-                            'a' => 'Ya! Setiap jenis undangan mendukung konfirmasi kehadiran (RSVP), ucapan doa real-time, integrasi Google Maps & Simpan Kalender, galeri foto lightbox, musik latar, serta kartu rekening/e-wallet digital opsional.',
-                        ],
-                    ];
-                @endphp
-
                 <div
                     x-data="{ openFaq: 0 }"
                     class="divide-y divide-stone-200 dark:divide-white/10 border-y border-stone-200 dark:border-white/10"
                 >
-                    @foreach($faqs as $idx => $faq)
+                    @foreach(\App\Support\HomepageContent::faqs() as $idx => $faq)
                         <div class="py-5">
                             <button
                                 type="button"
@@ -797,6 +763,7 @@
                     <p class="text-sm text-stone-400 leading-relaxed">
                         Platform undangan digital elegan untuk Pernikahan, Ulang Tahun, Aqiqah, Khitanan, dan Wisuda. Siap dibagikan ke seluruh tamu dengan mudah.
                     </p>
+                    <a href="mailto:{{ config('site.contact_email') }}" class="mt-4 inline-block text-sm hover:text-white transition-colors">{{ config('site.contact_email') }}</a>
                 </div>
 
                 <div>
@@ -840,6 +807,7 @@
 
             <div class="pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-stone-500">
                 <div>© {{ date('Y') }} ExoInvite. All rights reserved.</div>
+                <x-public.site-links />
                 <div>Dirancang untuk momen spesial keluarga Indonesia</div>
             </div>
         </div>
