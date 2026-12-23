@@ -1,4 +1,4 @@
-@props(['metadata' => null])
+@props(['metadata' => null, 'analytics' => true])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
 <head>
@@ -73,6 +73,7 @@
     <!-- Livewire Styles (Required for functionality) -->
     @livewireStyles
 
+    @if ($analytics)
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-28Z85B43HF"></script>
     <script>
@@ -82,6 +83,7 @@
 
     gtag('config', 'G-28Z85B43HF');
     </script>
+    @endif
     
     <!-- Critical Inline Styles -->
     <style>

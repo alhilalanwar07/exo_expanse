@@ -6,8 +6,8 @@ use App\Domain\Invitations\Wedding\Support\Palette;
 use InvalidArgumentException;
 
 /**
- * What a theme brings along besides its Blade view: assets and demo content.
- * Defined per theme in config/wedding-themes.php.
+ * What a theme brings along besides its Blade view: assets and demo content. Defined per theme
+ * in config/wedding-themes.php, or by CustomTheme for a theme made in the Theme Builder.
  */
 final readonly class ThemeManifest
 {
@@ -61,6 +61,14 @@ final readonly class ThemeManifest
     public function isDeep(string $section): bool
     {
         return in_array($section, $this->config['deep_sections'] ?? self::DEEP_SECTIONS, true);
+    }
+
+    /**
+     * Whether the theme leaves this section out, whatever the couple filled in.
+     */
+    public function hides(string $section): bool
+    {
+        return in_array($section, $this->config['hidden_sections'] ?? [], true);
     }
 
     /**
@@ -125,6 +133,23 @@ final readonly class ThemeManifest
     public function ornaments(): array
     {
         return array_map($this->asset(...), $this->config['ornaments'] ?? []);
+    }
+
+    /** @return array<string, string> Name => value of CSS variables that only this theme uses */
+    public function tokens(): array
+    {
+        return $this->config['tokens'] ?? [];
+    }
+
+    /** @return array<string, string> Position (tl, tr, bl, br, left, right) => URL of an uploaded picture */
+    public function frameImages(): array
+    {
+        return $this->config['frame_images'] ?? [];
+    }
+
+    public function customCss(): ?string
+    {
+        return $this->config['custom_css'] ?? null;
     }
 
     /**

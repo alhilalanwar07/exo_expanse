@@ -1,0 +1,189 @@
+/*
+ * Themes made in the Theme Builder. Quiet on purpose: colors, fonts, corners, buttons and
+ * pictures are the admin's, so the layout has to carry any combination of them. Besides the
+ * usual tokens, CustomTheme sets --theme-radius, -button-radius, -column, -heading-size and
+ * -cover-shade.
+ */
+@import './core.css';
+
+.wt {
+    --wt-column: var(--theme-column);
+    --wt-radius: min(var(--theme-radius), 1.5rem);
+}
+
+.wt-button {
+    border-radius: var(--theme-button-radius);
+}
+
+.wt-toolbar,
+.wt-form__success {
+    border-radius: max(var(--theme-button-radius), var(--wt-radius));
+}
+
+/* Pictures the admin uploaded, sized to leave the words room */
+.wt-frame-images {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.wt-frame-images > img {
+    position: absolute;
+    max-width: 42%;
+    max-height: 28%;
+}
+
+.wt-frame-images > :is(.is-tl, .is-tr) {
+    top: 0;
+}
+
+.wt-frame-images > :is(.is-bl, .is-br) {
+    bottom: 0;
+}
+
+.wt-frame-images > :is(.is-tl, .is-bl, .is-left) {
+    left: 0;
+}
+
+.wt-frame-images > :is(.is-tr, .is-br, .is-right) {
+    right: 0;
+}
+
+.wt-frame-images > :is(.is-left, .is-right) {
+    top: 0;
+    width: auto;
+    height: 100%;
+    max-width: 12%;
+    max-height: none;
+}
+
+/* The guest's name and the button stand between the lower corners of the cover */
+.wt-cover .wt-frame-images > :is(.is-bl, .is-br) {
+    max-width: 25%;
+    max-height: 14%;
+}
+
+/* Cover: the photo fills the screen and the words stand on solid color below it */
+.wt-cover__board {
+    isolation: isolate;
+}
+
+.wt-cover__content {
+    width: 100%;
+}
+
+.wt-cover__content > :not(.wt-cover__photo) {
+    position: relative;
+    max-width: min(100%, var(--wt-column));
+}
+
+.wt-cover__content:has(.wt-cover__photo) {
+    gap: 0.75rem;
+    margin-bottom: 0;
+    padding-top: 9rem;
+    padding-bottom: max(2.5rem, env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, var(--theme-deep) 8.5rem);
+}
+
+.wt-cover__photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+}
+
+.wt-cover__board:has(.wt-cover__photo)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--theme-deep);
+    opacity: var(--theme-cover-shade);
+}
+
+.wt-cover__names {
+    color: var(--theme-heading);
+}
+
+.wt-cover__guest {
+    margin-block: 0.5rem 0.75rem;
+}
+
+.wt-cover__photo ~ .wt-cover__guest .wt-cover__guest-name {
+    font-size: 1.375rem;
+}
+
+/* Hero */
+.wt-hero__subtitle,
+.wt-hero__date {
+    font-family: var(--theme-font-heading);
+    font-size: 1.1875rem;
+}
+
+.wt-hero__names {
+    margin-block: 0.75rem 1rem;
+}
+
+/* Sections */
+.wt-title {
+    font-size: min(var(--theme-heading-size), 11 * var(--wt-unit));
+}
+
+/* Several of the fonts on offer for headings are too ornate for a paragraph */
+.wt-quote__verse {
+    font-family: var(--theme-font-body);
+    font-size: 1.0625rem;
+    line-height: 1.8;
+}
+
+.wt-photo {
+    border-radius: var(--wt-radius);
+}
+
+.wt-person__photo {
+    border-radius: var(--theme-radius);
+}
+
+.wt-person + .wt-couple__and {
+    margin-block: 0.5rem;
+}
+
+.wt-gallery__video,
+.wt-gallery__grid > a {
+    border-radius: var(--wt-radius);
+}
+
+.wt-event__date {
+    padding-block: 0.5rem;
+    border-block: 1px solid var(--theme-border);
+}
+
+/* The date is the thing guests come back for */
+.wt-event__day {
+    color: var(--theme-primary);
+}
+
+.wt-story__chapter {
+    text-align: start;
+}
+
+.wt-story__date {
+    font-weight: 600;
+}
+
+/* Phones held sideways have no room for the photo, so the words take the middle */
+@media (max-height: 30rem) {
+    .wt-cover__content:has(.wt-cover__photo) {
+        margin-block: auto;
+        padding-block: 1.5rem;
+        background: none;
+    }
+}
+
+@media (min-width: 64rem) {
+    .wt {
+        --wt-panel: clamp(24rem, var(--theme-column), 50vw);
+    }
+}

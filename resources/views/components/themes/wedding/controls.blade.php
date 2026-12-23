@@ -10,7 +10,7 @@
         'story' => $wedding->stories !== [] ? 'Kisah kami' : null,
         'gift' => $wedding->gift->enabled ? 'Tanda kasih' : null,
         'rsvp' => $wedding->showRsvp ? 'Kehadiran dan ucapan' : null,
-    ]);
+    ], fn (?string $label, string $id) => $label !== null && ! $wedding->theme->hides($id), ARRAY_FILTER_USE_BOTH);
 @endphp
 
 <div class="wt-controls" data-keeps-scrolling wire:ignore x-cloak x-show="isOpen" x-transition.opacity>

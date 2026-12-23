@@ -1,4 +1,4 @@
-@props(['couple', 'subtitle', 'date' => null, 'hashtag' => null, 'deep' => false])
+@props(['couple', 'subtitle', 'date' => null, 'hashtag' => null, 'deep' => false, 'next' => 'quote'])
 
 <section id="hero" {{ $attributes->class(['wt-hero', 'wt-section--deep' => $deep]) }}>
     {{ $slot }}
@@ -21,7 +21,7 @@
         @endif
     </div>
 
-    <button type="button" class="wt-hero__next" x-on:click="goTo('quote')" aria-label="Lanjut ke halaman berikutnya">
+    <button type="button" class="wt-hero__next" x-on:click="goTo('{{ $next }}')" aria-label="Lanjut ke halaman berikutnya">
         <x-themes.wedding.icon name="chevron-down" />
     </button>
 </section>

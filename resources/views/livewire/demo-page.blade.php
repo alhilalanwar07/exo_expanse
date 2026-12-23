@@ -22,18 +22,6 @@
         }
     "
 >
-    @push('fonts')
-        @if(!empty($this->googleFontsUrl))
-            <link rel="stylesheet" href="{{ $this->googleFontsUrl }}">
-        @endif
-    @endpush
-
-    @push('styles')
-        <style>
-            {!! $this->themeCssVariables !!}
-        </style>
-    @endpush
-
     @unless($isEmbedded)
         {{-- Editorial Type-Aware Demo Bar --}}
         <header

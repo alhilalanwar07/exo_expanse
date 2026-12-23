@@ -74,6 +74,17 @@ class WeddingThemeRenderingTest extends TestCase
         $this->assertStringNotContainsStringIgnoringCase(WeddingTypeDefinition::DEFAULT_PRIMARY_COLOR, $html);
     }
 
+    #[DataProvider('weddingThemes')]
+    public function test_colors_and_fonts_cannot_break_out_of_the_stylesheet(string $slug): void
+    {
+        $payload = 'red;}</style><script>window.__xss=1</script>';
+
+        $this->openInvitation($slug, [
+            'custom_colors' => ['primary' => $payload],
+            'custom_fonts' => ['heading' => $payload, 'body' => $payload],
+        ])->assertDontSee('<script>window.__xss=1</script>', false);
+    }
+
     public function test_color_picked_by_the_customer_is_kept(): void
     {
         $this->openInvitation('wedding-walasuji', ['custom_colors' => ['primary' => '#123456']])

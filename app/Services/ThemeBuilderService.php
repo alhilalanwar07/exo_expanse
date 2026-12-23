@@ -167,6 +167,7 @@ class ThemeBuilderService
             'Italiana' => 'serif',
 
             // Sans-serif Fonts
+            'Inter' => 'sans-serif',
             'Montserrat' => 'sans-serif',
             'Roboto' => 'sans-serif',
             'Lato' => 'sans-serif',

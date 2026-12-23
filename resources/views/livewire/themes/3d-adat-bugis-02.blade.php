@@ -68,6 +68,7 @@
             /* Tailwind Preflight Compatibility Fixes for Elementor */
             html,
             body {
+                --font-body: 'Poppins', sans-serif;
                 margin: 0;
                 padding: 0;
                 background-color: #460505;
