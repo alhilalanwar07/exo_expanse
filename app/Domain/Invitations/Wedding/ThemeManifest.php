@@ -42,6 +42,15 @@ final readonly class ThemeManifest
     }
 
     /**
+     * Words of the theme's own tradition, for text that the couple left as it was. The roles are
+     * listed in config/wedding-themes.php.
+     */
+    public function words(string $role): ?string
+    {
+        return $this->config['words'][$role] ?? null;
+    }
+
+    /**
      * The Arabic text of Ar-Rum 21, for themes that show it above the translation.
      */
     public function arabicVerse(): ?string

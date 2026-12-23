@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Themes;
 
+use App\Domain\Invitations\Wedding\Support\Palette;
+use App\Domain\Invitations\Wedding\ThemeManifest;
 use App\Livewire\Themes\WeddingTheme;
 use App\Models\Invitation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -60,7 +62,7 @@ class WeddingThemeSectionsTest extends TestCase
             'Undangan Pernikahan', 'Andi dan Rina', '#AndiRinaSelamanya',
             'Ayat pilihan kami', 'Baris satu<br />', 'QS. An-Nisa: 1',
             'Dengan penuh syukur kami mengundang Anda.', 'Putra Kedua Dari', 'Bpk. Hasan', 'instagram.com/andi',
-            'id="countdown"', 'Akad nikah', 'Resepsi', 'Unduh mantu', 'Gedung Serbaguna', 'https://stream.example/x',
+            'id="countdown"', $this->akadTitle($theme), 'Resepsi', 'Unduh mantu', 'Gedung Serbaguna', 'https://stream.example/x',
             'Bertemu', 'Di kampus', '1234 5678 90', 'Ibu Rina', 'Jl. Kado No. 7',
             'id="rsvp"', 'Keluarga besar Makassar',
         ], false);
@@ -77,7 +79,7 @@ class WeddingThemeSectionsTest extends TestCase
             'turut_mengundang_enabled' => false,
         ], ['love_story' => null, 'enable_gift' => false, 'enable_rsvp' => false, 'enable_wishes' => false]);
 
-        $page->assertSee('Akad nikah');
+        $page->assertSee($this->akadTitle($theme));
 
         foreach (['id="countdown"', 'id="gallery"', 'id="story"', 'id="gift"', 'id="rsvp"', 'Resepsi', 'Photobooth', 'Turut mengundang'] as $absent) {
             $page->assertDontSee($absent, false);
@@ -101,11 +103,23 @@ class WeddingThemeSectionsTest extends TestCase
     #[DataProvider('themes')]
     public function test_chosen_color_and_background_photo_reach_the_page(string $theme): void
     {
-        // Dark enough to need no adjustment, even with a photo behind textured paper
-        $this->render($theme, ['text_color' => '#3B2A20', 'background_image' => 'bg/kain.jpg'])
-            ->assertSee('--theme-text:#3B2A20', false)
+        // Clear enough to need no adjustment, even with a photo behind textured paper
+        $color = Palette::isReadable('#3B2A20', $this->manifest($theme)->colors()['bg']) ? '#3B2A20' : '#FFF6E8';
+
+        $this->render($theme, ['text_color' => $color, 'background_image' => 'bg/kain.jpg'])
+            ->assertSee('--theme-text:'.$color, false)
             ->assertSee('wt--photo-bg', false)
             ->assertSee(e('--theme-bg-photo:url("'.img_url('bg/kain.jpg').'")'), false);
+    }
+
+    private function akadTitle(string $theme): string
+    {
+        return $this->manifest($theme)->words('akad') ?? 'Akad nikah';
+    }
+
+    private function manifest(string $theme): ThemeManifest
+    {
+        return ThemeManifest::for(Str::after($theme, 'themes.'));
     }
 
     /**

@@ -292,11 +292,11 @@ class Builder extends Component
     ];
 
     // Messages & Quote
-    public string $welcome_message = 'Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami.';
+    public string $welcome_message = WeddingTypeDefinition::DEFAULT_WELCOME;
 
     public string $quote_title = 'WE FOUND LOVE';
 
-    public string $quran_verse = 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.';
+    public string $quran_verse = WeddingTypeDefinition::DEFAULT_VERSE;
 
     public string $quran_ref = 'Q.S Ar-Rum : 21';
 

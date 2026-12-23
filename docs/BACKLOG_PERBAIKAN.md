@@ -23,13 +23,13 @@ Tinggal menyambungkan render tema ke flag `hashtag_enabled` & `turut_mengundang_
 
 ### Prioritas 2 — Tema Wedding Lainnya (Tambahkan Section Turut Mengundang & Hashtag Opsional)
 Tambahkan dukungan tampilan opsional Hashtag & Turut Mengundang (mengikuti palet & tipografi masing-masing tema):
-- [ ] `resources/views/livewire/themes/adat-bone.blade.php`
-- [ ] `resources/views/livewire/themes/agung-bali.blade.php`
+- [x] `resources/views/livewire/themes/adat-bone.blade.php`
+- [x] `resources/views/livewire/themes/agung-bali.blade.php`
 - [x] `resources/views/livewire/themes/floral-romance.blade.php`
 - [ ] `resources/views/livewire/themes/generic.blade.php`
 - [ ] `resources/views/livewire/themes/hantam-lurus.blade.php`
-- [ ] `resources/views/livewire/themes/islamic-gold.blade.php`
-- [ ] `resources/views/livewire/themes/javanese-heritage.blade.php`
+- [x] `resources/views/livewire/themes/islamic-gold.blade.php`
+- [x] `resources/views/livewire/themes/javanese-heritage.blade.php`
 - [ ] `resources/views/livewire/themes/luxury-gold.blade.php`
 - [ ] `resources/views/livewire/themes/modern-elegance.blade.php`
 - [ ] `resources/views/livewire/themes/mystical-forest.blade.php`
@@ -43,6 +43,7 @@ Tambahkan dukungan tampilan opsional Hashtag & Turut Mengundang (mengikuti palet
 
 ### Catatan Pembersihan Setelah Semua Tema Wedding Mendukung
 - [ ] Perbarui teks bantuan di `resources/views/livewire/pages/invitation/builder.blade.php` (hilangkan keterangan *"aktif di tema percontohan 3D Naungan Hening"* setelah seluruh tema Wedding mendukung penuh).
+- [ ] Tampilkan di Builder bahwa Agung Bali mengganti teks bawaan yang belum diubah (sapaan, ayat, "The Wedding of") dengan kalimatnya sendiri; daftarnya di `words` pada `config/wedding-themes.php`.
 
 ---
 

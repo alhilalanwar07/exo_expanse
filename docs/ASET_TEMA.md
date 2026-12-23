@@ -95,7 +95,8 @@ tema ini berasal dari ekspor Elementor, dan lisensinya perlu dipastikan pemilik 
 ## Tema dengan desain baru
 
 Keterangan ini berlaku untuk ke-15 tema di bawah. Yang sudah dipakai undangan pelanggan: Romansa Bunga, Taman Hijau,
-Bunga Putih, dan Hijau Pedesaan. Selebihnya masih draf; asetnya sudah ada di repo, tetapi belum tampil di undangan.
+Bunga Putih, Hijau Pedesaan, Agung Bali, Pusaka Jawa, Adat Bone, dan Emas Islami. Selebihnya masih draf; asetnya sudah
+ada di repo, tetapi belum tampil di undangan.
 
 - **Foto demo:** Unsplash, [Unsplash License](https://unsplash.com/license), dengan bentuk URL sumber yang sama seperti
   Emas Kerajaan. Semua foto dipotong ulang, warnanya diolah ke palet tema seperti tertulis di tiap bagian, lalu disimpan
@@ -218,6 +219,8 @@ Olahan warna foto: bayangan ke cokelat bata, terang ke jingga muda.
 | `candi.svg` | Buatan sendiri | Separuh candi bentar |
 | `bata.svg` | Buatan sendiri | Pola bata |
 
+`thumbnail.webp`: gambar katalog, screenshot sampul tema ini sendiri.
+
 ## javanese-heritage (Pusaka Jawa)
 
 Olahan warna foto: warna dipudarkan ke cokelat sogan.
@@ -241,6 +244,8 @@ Olahan warna foto: warna dipudarkan ke cokelat sogan.
 | `gunungan-tepi.svg` | Buatan sendiri | Garis tepi gunungan |
 | `truntum.svg` | Buatan sendiri | Digambar mengikuti pola batik truntum |
 
+`thumbnail.webp`: gambar katalog, screenshot sampul tema ini sendiri.
+
 ## adat-bone (Adat Bone)
 
 Olahan warna foto: bayangan ke marun tua, terang ke krem.
@@ -260,6 +265,8 @@ Olahan warna foto: bayangan ke marun tua, terang ke krem.
 |---|---|---|
 | `anyaman.svg` | Buatan sendiri | Digambar mengikuti anyaman songkok recca |
 | `pita.svg` | Buatan sendiri | Deret wajik |
+
+`thumbnail.webp`: gambar katalog, screenshot sampul tema ini sendiri.
 
 ## islamic-gold (Emas Islami)
 
@@ -281,6 +288,8 @@ Olahan warna foto: warna dipudarkan, terang ke emas muda.
 | `judul.svg` | Buatan sendiri | Bintang delapan dan garis |
 | `girih.svg` | Buatan sendiri | Pola geometri girih |
 | `bintang.svg` | Buatan sendiri | Bintang delapan |
+
+`thumbnail.webp`: gambar katalog, screenshot sampul tema ini sendiri.
 
 ## mystical-forest (Pesona Rimba)
 

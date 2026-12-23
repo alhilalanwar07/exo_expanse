@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Themes;
 
+use App\Domain\Invitations\Definitions\WeddingTypeDefinition;
 use App\Domain\Invitations\Wedding\ThemeManifest;
 use App\Domain\Invitations\Wedding\WeddingThemeData;
 use App\Domain\Invitations\Wedding\WeddingThemeDataFactory;
@@ -122,6 +123,44 @@ class WeddingThemeDataFactoryTest extends TestCase
     {
         $this->assertSame($shown, $this->wedding($styles, theme: 'wedding-walasuji')->quote->arabic !== null);
         $this->assertNull($this->wedding($styles, theme: 'royal-gold')->quote->arabic);
+    }
+
+    /** @return array<string, array{array<string, string>}> */
+    public static function untouchedTexts(): array
+    {
+        $filledIn = ['cover_subtitle' => 'The Wedding of', 'welcome_message' => WeddingTypeDefinition::DEFAULT_WELCOME, 'quran_ref' => 'Q.S Ar-Rum : 21'];
+
+        return [
+            'never saved from the Builder' => [[]],
+            'saved as the Builder filled it in' => [[...$filledIn, 'quran_verse' => WeddingTypeDefinition::DEFAULT_VERSE]],
+            'saved with the older verse' => [[...$filledIn, 'quran_verse' => WeddingTypeDefinition::PREFILLED_TEXT['quran_verse'][1]]],
+        ];
+    }
+
+    /** @param  array<string, string>  $styles */
+    #[DataProvider('untouchedTexts')]
+    public function test_a_theme_with_its_own_tradition_replaces_text_nobody_wrote(array $styles): void
+    {
+        $bali = $this->wedding($styles, theme: 'agung-bali');
+
+        $this->assertSame('Pawiwahan', $bali->cover->subtitle);
+        $this->assertStringContainsString('Ida Sang Hyang Widhi Wasa', $bali->welcomeMessage);
+        $this->assertStringStartsWith('“Tetaplah kalian berdua', $bali->quote->verse);
+        $this->assertSame('Rg Weda X.85.42', $bali->quote->reference);
+        $this->assertStringNotContainsString('Widhi', $this->wedding($styles, theme: 'royal-gold')->welcomeMessage);
+    }
+
+    public function test_the_words_of_the_couple_win_over_those_of_the_theme(): void
+    {
+        $bali = $this->wedding([
+            'cover_subtitle' => 'Undangan', 'welcome_message' => 'Kami mengundang Anda.',
+            'quran_verse' => 'Cinta itu sabar.', 'quran_ref' => '',
+        ], theme: 'agung-bali');
+
+        $this->assertSame(
+            ['Undangan', 'Kami mengundang Anda.', 'Cinta itu sabar.', ''],
+            [$bali->cover->subtitle, $bali->welcomeMessage, $bali->quote->verse, $bali->quote->reference],
+        );
     }
 
     public function test_stories_skip_empty_rows_and_understand_the_old_format(): void

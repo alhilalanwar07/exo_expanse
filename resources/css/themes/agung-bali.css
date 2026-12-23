@@ -12,7 +12,8 @@
         0 100%, 0 3.6rem, 9% 3.6rem, 9% 2.4rem, 20% 2.4rem, 20% 1.2rem, 34% 1.2rem, 34% 0,
         66% 0, 66% 1.2rem, 80% 1.2rem, 80% 2.4rem, 91% 2.4rem, 91% 3.6rem, 100% 3.6rem, 100% 100%
     );
-    --ab-sky: radial-gradient(circle at 50% 34vh, #fff7e0 0 min(38 * var(--wt-unit), 21vh), rgb(255 247 224 / 0.45) calc(min(38 * var(--wt-unit), 21vh) + 1px) min(46 * var(--wt-unit), 25vh), transparent calc(min(46 * var(--wt-unit), 25vh) + 1px)), linear-gradient(#f3a63a, var(--theme-bg) 60%, var(--theme-surface));
+    --ab-sun: min(43 * var(--wt-unit), 23vh);
+    --ab-sky: radial-gradient(circle at 50% 34vh, #fff7e0 0 var(--ab-sun), rgb(255 247 224 / 0.45) calc(var(--ab-sun) + 1px) calc(1.14 * var(--ab-sun)), transparent calc(1.14 * var(--ab-sun) + 1px)), linear-gradient(#f3a63a, var(--theme-bg) 60%, var(--theme-surface));
 
     background: var(--theme-surface);
 }
@@ -21,7 +22,7 @@
 .wt-cover::before,
 .wt-cover::after {
     background:
-        var(--theme-ornament-gate) right bottom / auto 94% no-repeat,
+        var(--theme-ornament-gate) calc(100% + 1px) bottom / auto 94% no-repeat,
         radial-gradient(circle at 100% 24%, #fff7e0 0 8rem, rgb(255 236 190 / 0.5) 8.1rem 10.5rem, transparent 10.6rem),
         linear-gradient(#ef9a34, #f7cf8c 70%);
 }
@@ -112,6 +113,11 @@
 .wt-hero__date {
     font-size: 1.0625rem;
     font-weight: 700;
+}
+
+/* The display face has no lowercase, which tires the eye over a whole verse */
+.wt-quote__verse > p {
+    font-family: var(--theme-font-body);
 }
 
 /* Marigold garland under a title and along the top of dark sections */
