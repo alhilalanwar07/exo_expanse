@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\Themes;
 
+use App\Livewire\Themes\WeddingTheme;
 use App\Models\Invitation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Str;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -16,10 +18,18 @@ class WeddingThemeSectionsTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @return array<string, array{string}> Themes built with <x-themes.wedding.*> */
+    /** @return array<string, array{string}> Every theme that is live on <x-themes.wedding.invitation> */
     public static function themes(): array
     {
-        return ['royal-gold' => ['themes.royal-gold']];
+        $themes = [];
+
+        foreach (require __DIR__.'/../../../config/wedding-themes.php' as $slug => $config) {
+            if (isset($config['colors']) && is_subclass_of('App\\Livewire\\Themes\\'.Str::studly($slug), WeddingTheme::class)) {
+                $themes[$slug] = ["themes.{$slug}"];
+            }
+        }
+
+        return $themes;
     }
 
     #[DataProvider('themes')]

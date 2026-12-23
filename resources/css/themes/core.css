@@ -375,6 +375,21 @@
     }
 
     /* Couple */
+    .wt-couple__welcome {
+        display: grid;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .wt-couple__greeting {
+        color: var(--theme-heading);
+        font-family: var(--theme-font-heading);
+        font-size: 1.5rem;
+        font-weight: 600;
+        line-height: 1.35;
+        text-wrap: balance;
+    }
+
     .wt-person {
         display: flex;
         flex-direction: column;

@@ -14,6 +14,7 @@
 |
 | Khusus tema yang memakai komponen <x-themes.wedding.*>:
 |
+| greeting    Salam pembuka di bagian mempelai (opsional)
 | colors      Palet tema, menjadi variabel CSS --theme-<nama>. Pasangan teks dan
 |             latarnya dijaga >= 4,5:1 oleh WeddingThemePaletteTest
 | fonts       Keluarga font per peran: heading, body, script
@@ -74,6 +75,7 @@ return [
     ],
 
     'royal-gold' => [
+        'greeting' => 'Assalamu’alaikum Warahmatullahi Wabarakatuh',
         'colors' => [
             'bg' => '#FDF8F0',
             'surface' => '#FFFDF9',

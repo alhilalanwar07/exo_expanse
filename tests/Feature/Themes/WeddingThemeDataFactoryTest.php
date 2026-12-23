@@ -203,7 +203,7 @@ class WeddingThemeDataFactoryTest extends TestCase
     {
         foreach (config('wedding-themes') as $slug => $config) {
             $manifest = ThemeManifest::for($slug);
-            $config = Arr::except($config, ['colors', 'fonts', 'fonts_url']);
+            $config = Arr::only($config, ['music', 'bank_logos', 'ornaments', 'demo']);
 
             array_walk_recursive($config, function (string $path) use ($manifest) {
                 $this->assertFileExists($manifest->assetFile($path));

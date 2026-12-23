@@ -43,3 +43,7 @@ diredam, lalu disimpan sebagai WebP.
 | `ornamen/sudut.svg` | "Decorative Vine" oleh Merlin2525, [Openclipart 216893](https://openclipart.org/detail/216893), CC0 | Sulur dipotong, diputar, dan dicerminkan menjadi sudut, ditambah wajik dan titik |
 | `ornamen/hiasan.svg` | Sama seperti di atas | Sulur direbahkan, ditambah garis meruncing di kedua sisi |
 | `ornamen/kulit.webp` | Buatan sendiri (tekstur dari derau acak) | - |
+
+### Gambar katalog
+
+`thumbnail.webp`: screenshot sampul tema ini sendiri.
