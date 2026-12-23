@@ -1,0 +1,240 @@
+<?php
+
+namespace Tests\Feature\Themes;
+
+use App\Domain\Invitations\Wedding\ThemeManifest;
+use App\Domain\Invitations\Wedding\WeddingThemeData;
+use App\Domain\Invitations\Wedding\WeddingThemeDataFactory;
+use App\Models\Invitation;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\Storage;
+use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+class WeddingThemeDataFactoryTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const THEME = '3d-silent-haven';
+
+    public function test_name_order_drives_every_place_that_shows_both_names(): void
+    {
+        $wedding = $this->wedding(['name_order' => 'bride_first']);
+
+        $this->assertSame('Rina', $wedding->couple->first()->nickname);
+        $this->assertSame('Andi', $wedding->couple->second()->nickname);
+        $this->assertSame('Rina & Andi', $wedding->cover->title);
+        $this->assertSame('#RinaAndi', $wedding->hashtag);
+        $this->assertSame('Rina & Andi', $wedding->gift->recipient);
+    }
+
+    /** @return array<string, array{string, bool, bool}> */
+    public static function eventTypes(): array
+    {
+        return [
+            'both' => ['both', true, true],
+            'akad only' => ['akad_only', true, false],
+            'resepsi only' => ['resepsi_only', false, true],
+        ];
+    }
+
+    #[DataProvider('eventTypes')]
+    public function test_event_type_decides_which_events_are_shown(string $type, bool $akad, bool $resepsi): void
+    {
+        $events = $this->wedding(['event_type' => $type])->events;
+
+        $this->assertSame($akad, $events->akad !== null);
+        $this->assertSame($resepsi, $events->resepsi !== null);
+    }
+
+    public function test_an_event_without_any_detail_is_hidden(): void
+    {
+        $empty = ['resepsi_date' => null, 'resepsi_venue' => null, 'resepsi_maps_link' => null];
+
+        $this->assertNull($this->wedding(['event_type' => 'both'], $empty)->events->resepsi);
+        $this->assertNotNull($this->wedding([], $empty)->events->resepsi, 'Undangan lama tanpa event_type');
+    }
+
+    public function test_optional_events_appear_only_when_filled_in(): void
+    {
+        $this->assertNull($this->wedding()->events->unduhMantu);
+        $this->assertNull($this->wedding()->events->streamingUrl);
+
+        $events = $this->wedding([
+            'unduh_mantu_date' => '2027-03-01',
+            'unduh_mantu_time' => '10:00',
+            'streaming_link' => 'https://stream.example/x',
+        ])->events;
+
+        $this->assertSame('Senin', $events->unduhMantu->dayName());
+        $this->assertSame('1 Maret 2027', $events->unduhMantu->longDate());
+        $this->assertSame('10:00 WIB - Selesai', $events->unduhMantu->time);
+        $this->assertSame('https://stream.example/x', $events->streamingUrl);
+    }
+
+    public function test_builder_switches_are_on_by_default_and_can_be_turned_off(): void
+    {
+        $default = $this->wedding();
+        $this->assertTrue($default->countdown->enabled);
+        $this->assertTrue($default->showTurutMengundang);
+        $this->assertTrue($default->photobooth->enabled);
+        $this->assertNotNull($default->hashtag);
+        $this->assertSame('Jl. Satu', $default->gift->address);
+
+        $off = $this->wedding([
+            'countdown_enabled' => false,
+            'turut_mengundang_enabled' => false,
+            'photobooth_enabled' => false,
+            'hashtag_enabled' => false,
+            'gift_address_enabled' => false,
+        ]);
+        $this->assertFalse($off->countdown->enabled);
+        $this->assertFalse($off->showTurutMengundang);
+        $this->assertFalse($off->photobooth->enabled);
+        $this->assertNull($off->hashtag);
+        $this->assertSame('', $off->gift->address);
+    }
+
+    public function test_a_cleared_quote_reference_stays_empty(): void
+    {
+        $this->assertSame('Q.S Ar-Rum : 21', $this->wedding()->quote->reference);
+        $this->assertSame('', $this->wedding(['quran_ref' => ''])->quote->reference);
+    }
+
+    public function test_stories_skip_empty_rows_and_understand_the_old_format(): void
+    {
+        $stories = $this->wedding([], ['love_story' => [
+            ['title' => 'Kenal', 'date' => '2020', 'story' => 'Teks lama', 'image' => 'story/a.jpg'],
+            ['title' => '', 'description' => ' ', 'date' => ''],
+        ]])->stories;
+
+        $this->assertCount(1, $stories);
+        $this->assertSame('Teks lama', $stories[0]->description);
+        $this->assertSame(img_url('story/a.jpg'), $stories[0]->photoUrl);
+    }
+
+    public function test_gallery_keeps_wide_photos_wide(): void
+    {
+        Storage::fake('public');
+        foreach (['wide.png' => [600, 200], 'tall.png' => [200, 300]] as $file => [$width, $height]) {
+            ob_start();
+            imagepng(imagecreatetruecolor($width, $height));
+            Storage::disk('public')->put($file, ob_get_clean());
+        }
+
+        $invitation = $this->invitation();
+        $invitation->photos()->createMany([['path' => 'wide.png', 'order' => 0], ['path' => 'tall.png', 'order' => 1]]);
+        [$wide, $tall] = $this->make($invitation)->gallery->photos;
+
+        $this->assertTrue($wide->isWide());
+        $this->assertSame(2.4, $wide->displayRatio());
+        $this->assertFalse($tall->isWide());
+    }
+
+    /** @return array<string, array{string, ?string}> */
+    public static function youtubeLinks(): array
+    {
+        $embed = 'https://www.youtube.com/embed/abcdefghijk?rel=0';
+
+        return [
+            'watch' => ['https://www.youtube.com/watch?v=abcdefghijk', $embed],
+            'short link' => ['https://youtu.be/abcdefghijk?si=x', $embed],
+            'shorts' => ['https://youtube.com/shorts/abcdefghijk', $embed],
+            'other site' => ['https://evil.example/embed/abcdefghijk', null],
+            'script' => ['javascript:alert(1)', null],
+        ];
+    }
+
+    #[DataProvider('youtubeLinks')]
+    public function test_only_youtube_links_are_embedded(string $link, ?string $expected): void
+    {
+        $gallery = $this->wedding(['youtube_url' => $link])->gallery;
+
+        $this->assertSame($expected, $gallery->youtubeUrl);
+        $this->assertSame($expected !== null, $gallery->isVisible());
+    }
+
+    public function test_bank_accounts_get_a_logo_or_a_branded_badge(): void
+    {
+        [$bca, $syariah, $mandiri, $other] = $this->wedding([], ['bank_accounts' => [
+            ['bank' => 'Bank BCA', 'account_number' => '1234567890', 'account_name' => 'Andi'],
+            ['bank' => 'BCA Syariah', 'account_number' => '1'],
+            ['bank' => 'Bank Mandiri', 'account_number' => '2'],
+            ['bank' => 'Bank Antah', 'account_number' => '3'],
+            ['bank' => '', 'account_number' => ''],
+        ]])->gift->accounts;
+
+        $this->assertStringContainsString('Bank_Central_Asia', $bca->logoUrl);
+        $this->assertSame('1234 5678 90', $bca->groupedNumber());
+        $this->assertStringContainsString('logo-bcas', $syariah->logoUrl);
+        $this->assertNull($mandiri->logoUrl);
+        $this->assertSame('mandiri', $mandiri->brand()->label);
+        $this->assertSame('Bank Antah', $other->brand()->label);
+    }
+
+    public function test_demo_photos_never_reach_a_customer_invitation(): void
+    {
+        $customer = $this->wedding();
+        $this->assertNull($customer->couple->groom->photoUrl);
+        $this->assertNull($customer->cover->photoUrl);
+        $this->assertSame([], $customer->gallery->photos);
+
+        $demo = $this->make($customer = (new Invitation)->typeDefinition()->buildDemoInvitation());
+        $this->assertNotNull($demo->couple->groom->photoUrl);
+        $this->assertNotSame([], $demo->gallery->photos);
+    }
+
+    public function test_invalid_text_color_falls_back_to_the_theme(): void
+    {
+        $this->assertNull($this->wedding(['text_color' => 'merah'])->appearance->textColor);
+        $this->assertSame('#AABBCC', $this->wedding(['text_color' => 'abc'])->appearance->textColor);
+    }
+
+    public function test_unknown_theme_is_reported(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        ThemeManifest::for('tidak-ada');
+    }
+
+    public function test_every_file_in_the_manifests_exists(): void
+    {
+        foreach (config('wedding-themes') as $slug => $config) {
+            $manifest = ThemeManifest::for($slug);
+
+            array_walk_recursive($config, function (string $path) use ($manifest) {
+                $this->assertFileExists($manifest->assetFile($path));
+            });
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $styles
+     * @param  array<string, mixed>  $attributes
+     */
+    private function wedding(array $styles = [], array $attributes = []): WeddingThemeData
+    {
+        return $this->make($this->invitation($styles, $attributes));
+    }
+
+    private function make(Invitation $invitation): WeddingThemeData
+    {
+        return app(WeddingThemeDataFactory::class)->make($invitation, ThemeManifest::for(self::THEME));
+    }
+
+    /**
+     * @param  array<string, mixed>  $styles
+     * @param  array<string, mixed>  $attributes
+     */
+    private function invitation(array $styles = [], array $attributes = []): Invitation
+    {
+        return Invitation::factory()->create([
+            'groom_nickname' => 'Andi',
+            'bride_nickname' => 'Rina',
+            'akad_address' => 'Jl. Satu',
+            'custom_styles' => $styles,
+            ...$attributes,
+        ]);
+    }
+}

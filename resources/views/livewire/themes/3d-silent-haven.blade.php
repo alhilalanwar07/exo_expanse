@@ -2015,465 +2015,50 @@
 @endonce
 
 @php
-    $assetBase = 'themes/3d-silent-haven/assets/';
-    $isDemoMode = !$invitation->exists;
-    $styles = $invitation->custom_styles ?? [];
-    $eventType = $invitation->event_type ?? ($styles['event_type'] ?? 'both');
-    $nameOrder = $styles['name_order'] ?? 'groom_first';
-
-    // Couple data & ordering
-    $groomNick = $invitation->groom_nickname ?: 'Diky';
-    $groomFull = $invitation->groom_name ?: 'M. Diky Alhafizh';
-    $brideNick = $invitation->bride_nickname ?: 'Yuni';
-    $brideFull = $invitation->bride_name ?: 'Tri Wahyuni';
-
-    $formatParents = function (?string $father, ?string $mother, string $defaultFather = 'Nama Ayah', string $defaultMother = 'Nama Ibu'): string {
-        $f = trim((string) $father);
-        $m = trim((string) $mother);
-        if ($f === '' && $m === '') {
-            return 'Bpk. ' . $defaultFather . ' & Ibu ' . $defaultMother;
-        }
-        $fFormatted = $f !== '' ? (preg_match('/^(bpk|bapak|h\.|hj\.|prof\.|dr\.)/i', $f) ? $f : 'Bpk. ' . $f) : '';
-        $mFormatted = $m !== '' ? (preg_match('/^(ibu|ny\.|hj\.|prof\.|dr\.)/i', $m) ? $m : 'Ibu ' . $m) : '';
-        return collect([$fFormatted, $mFormatted])->filter()->implode(' & ');
-    };
-
-    $groomParents = $formatParents($invitation->groom_father, $invitation->groom_mother, 'Lorem', 'Lorema');
-    $brideParents = $formatParents($invitation->bride_father, $invitation->bride_mother, 'Lorem', 'Lorema');
-
-    $groomIgRaw = ltrim(trim((string) ($invitation->instagram_groom ?? '')), '@');
-    $brideIgRaw = ltrim(trim((string) ($invitation->instagram_bride ?? '')), '@');
-
-    $groomPhotoUrl = $invitation->groom_photo
-        ? img_url($invitation->groom_photo)
-        : ($isDemoMode ? asset($assetBase . 'img/IMG_0172.jpg') : null);
-    $bridePhotoUrl = $invitation->bride_photo
-        ? img_url($invitation->bride_photo)
-        : ($isDemoMode ? asset($assetBase . 'img/IMG_0246.jpg') : null);
-
-    $groomChildLabel = trim((string) ($styles['groom_child_order'] ?? '')) !== ''
-        ? trim((string) $styles['groom_child_order'])
-        : 'Putra Pertama Dari';
-    $brideChildLabel = trim((string) ($styles['bride_child_order'] ?? '')) !== ''
-        ? trim((string) $styles['bride_child_order'])
-        : 'Putri Pertama Dari';
-
-    if ($nameOrder === 'bride_first') {
-        $firstPerson = [
-            'nick' => $brideNick,
-            'full' => $brideFull,
-            'photo' => $bridePhotoUrl,
-            'childLabel' => $brideChildLabel,
-            'parents' => $brideParents,
-            'ig' => $brideIgRaw,
-            'spanClass' => 'wds-jfb-typography-meta-_nama_lengkap_wanita',
-            'imgClass' => 'attachment-full size-full wp-image-1991',
-        ];
-        $secondPerson = [
-            'nick' => $groomNick,
-            'full' => $groomFull,
-            'photo' => $groomPhotoUrl,
-            'childLabel' => $groomChildLabel,
-            'parents' => $groomParents,
-            'ig' => $groomIgRaw,
-            'spanClass' => 'wds-jfb-typography-meta-_nama_lengkap_pria',
-            'imgClass' => 'attachment-full size-full wp-image-1992',
-        ];
-        $firstNick = $brideNick;
-        $secondNick = $groomNick;
-    } else {
-        $firstPerson = [
-            'nick' => $groomNick,
-            'full' => $groomFull,
-            'photo' => $groomPhotoUrl,
-            'childLabel' => $groomChildLabel,
-            'parents' => $groomParents,
-            'ig' => $groomIgRaw,
-            'spanClass' => 'wds-jfb-typography-meta-_nama_lengkap_pria',
-            'imgClass' => 'attachment-full size-full wp-image-1992',
-        ];
-        $secondPerson = [
-            'nick' => $brideNick,
-            'full' => $brideFull,
-            'photo' => $bridePhotoUrl,
-            'childLabel' => $brideChildLabel,
-            'parents' => $brideParents,
-            'ig' => $brideIgRaw,
-            'spanClass' => 'wds-jfb-typography-meta-_nama_lengkap_wanita',
-            'imgClass' => 'attachment-full size-full wp-image-1991',
-        ];
-        $firstNick = $groomNick;
-        $secondNick = $brideNick;
-    }
-
-    $coverSubtitle = !empty($styles['cover_subtitle']) ? $styles['cover_subtitle'] : 'The Wedding Of';
-    $coupleTitle = !empty($styles['cover_title']) ? $styles['cover_title'] : ($firstNick . ' & ' . $secondNick);
-    $coverPhotoUrl = $invitation->cover_image
-        ? img_url($invitation->cover_image)
-        : ($isDemoMode ? asset($assetBase . 'img/IMG_9903-1.jpg') : null);
-    $showHashtag = array_key_exists('hashtag_enabled', $styles) ? (bool) $styles['hashtag_enabled'] : true;
-    $defaultHashtag = '#' . (preg_replace('/[^A-Za-z0-9]/', '', $firstNick . $secondNick) ?: 'WeddingDay');
-    $rawHashtag = trim((string) ($styles['hashtag'] ?? $invitation->hashtag ?? ''));
-    $hashtag = $rawHashtag !== '' ? (str_starts_with($rawHashtag, '#') ? $rawHashtag : '#' . $rawHashtag) : $defaultHashtag;
-    $showTurutMengundang = array_key_exists('turut_mengundang_enabled', $styles) ? (bool) $styles['turut_mengundang_enabled'] : true;
-    $turutMengundangText = trim((string) ($styles['turut_mengundang'] ?? ''));
-
-    // Dates, countdown & calendar
-    $mainDateObj = $invitation->event_date;
-    if (!$mainDateObj && !empty($styles['event_date'])) {
-        try {
-            $mainDateObj = \Carbon\Carbon::parse($styles['event_date']);
-        } catch (\Throwable $e) {
-        }
-    }
-    if (!$mainDateObj) {
-        if ($eventType === 'resepsi_only') {
-            $mainDateObj = $invitation->resepsi_date ? \Carbon\Carbon::parse($invitation->resepsi_date) : null;
-        } else {
-            $mainDateObj = $invitation->akad_date
-                ? \Carbon\Carbon::parse($invitation->akad_date)
-                : ($invitation->resepsi_date ? \Carbon\Carbon::parse($invitation->resepsi_date) : null);
-        }
-    }
-    $displayDate = $mainDateObj ? $mainDateObj->format('d . m . Y') : '15 . 09 . 2026';
-
-    $targetTimestamp = $invitation->countdownTimestamp();
-
-    $mainAddress = ($eventType === 'resepsi_only')
-        ? ($invitation->resepsi_address ?? $invitation->resepsi_venue ?? '')
-        : ($invitation->akad_address ?? $invitation->akad_venue ?? $invitation->resepsi_address ?? '');
-
-    $googleCalendarUrl = 'https://www.google.com/calendar/render?' . http_build_query([
-        'action' => 'TEMPLATE',
-        'text' => 'Pernikahan ' . $coupleTitle,
-        'dates' => $invitation->googleCalendarDates('primary', 4),
-        'details' => 'Undangan Pernikahan ' . $groomFull . ' & ' . $brideFull,
-        'location' => $mainAddress,
-    ]);
-
-    $formatEventTime = fn (?string $time, string $fallback = '08:00'): string => $invitation->formatCustomTime($time, $fallback, true);
-
-    // Music
-    $musicRaw = $invitation->background_music;
-    if (!empty($musicRaw)) {
-        $musicSrc = str_starts_with($musicRaw, 'http')
-            ? $musicRaw
-            : img_url($musicRaw);
-    } else {
-        $musicSrc = asset($assetBase . 'media/Arsy-Widianto-Tiara-Andini-Terindah-Di-Dunia.mp3');
-    }
-    $musicExt = strtolower(pathinfo((string) parse_url($musicSrc, PHP_URL_PATH), PATHINFO_EXTENSION));
-    $musicMime = match ($musicExt) {
-        'wav' => 'audio/wav',
-        'ogg' => 'audio/ogg',
-        'm4a' => 'audio/mp4',
-        'aac' => 'audio/aac',
-        'webm' => 'audio/webm',
-        default => 'audio/mpeg',
-    };
-
-    // Event & Feature Visibility
-    $showAkad = in_array($eventType, ['akad_only', 'both']) && ($invitation->akad_date || $invitation->akad_venue || $invitation->akad_maps_link || !isset($styles['event_type']));
-    $showResepsi = in_array($eventType, ['resepsi_only', 'both']) && ($invitation->resepsi_date || $invitation->resepsi_venue || $invitation->resepsi_maps_link || !isset($styles['event_type']));
-    $unduhDate = $styles['unduh_mantu_date'] ?? $invitation->unduh_mantu_date ?? null;
-    $unduhVenue = $styles['unduh_mantu_venue'] ?? $invitation->unduh_mantu_venue ?? null;
-    $showUnduhMantu = !empty($unduhDate) || !empty($unduhVenue);
-    $streamingLink = $styles['streaming_link'] ?? $invitation->streaming_link ?? null;
-    $showStreaming = !empty($streamingLink);
-
-    $showCountdown = (bool) ($styles['countdown_enabled'] ?? true);
-    $showGallery = (bool) ($invitation->enable_gallery ?? true);
-    $showGift = (bool) ($invitation->enable_gift ?? !empty($invitation->bank_accounts));
-    $showRsvp = (bool) (($invitation->enable_rsvp ?? true) || ($invitation->enable_wishes ?? true));
-
-    // Text blocks
-    $welcomeMessage = !empty($styles['welcome_message'])
-        ? $styles['welcome_message']
-        : 'Dengan memohon rahmat dan ridho Allah Swt. kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan putra-putri kami:';
-    $quoteVerse = trim((string) ($styles['quran_verse'] ?? '')) !== ''
-        ? $styles['quran_verse']
-        : '“Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.”';
-    $quranRef = array_key_exists('quran_ref', $styles)
-        ? trim((string) ($styles['quran_ref'] ?? ''))
-        : 'Q.S Ar-Rum : 21';
-
-    // Gallery & Optional Photos
-    $uploadedPhotos = $invitation->relationLoaded('photos') ? $invitation->photos : $invitation->photos()->get();
-    $demoGalleryFiles = [
-        'img/IMG_0065.jpg',
-        'img/IMG_0085.jpg',
-        'img/IMG_0098.jpg',
-        'img/IMG_0110.jpg',
-        'img/IMG_0146.jpg',
-        'img/IMG_0160.jpg',
-        'img/IMG_0172-6f8f52.jpg',
-        'img/IMG_0198.jpg',
-        'img/IMG_0250-b5823b.jpg',
-        'img/IMG_0261.jpg',
-    ];
-    if ($uploadedPhotos->count() > 0) {
-        $galleryPhotos = $uploadedPhotos->map(fn ($p) => img_url($p->path))->values()->all();
-    } elseif ($isDemoMode) {
-        $galleryPhotos = array_map(fn ($f) => asset($assetBase . $f), $demoGalleryFiles);
-    } else {
-        $galleryPhotos = [];
-    }
-    // Gallery collage: keep each photo's own proportion (wide photos span the full row)
-    $readImageRatio = function (?string $absolutePath): ?float {
-        if (!$absolutePath || !is_file($absolutePath)) {
-            return null;
-        }
-        try {
-            return \Illuminate\Support\Facades\Cache::rememberForever(
-                'img-ratio:' . md5($absolutePath . '|' . filemtime($absolutePath)),
-                function () use ($absolutePath) {
-                    $size = @getimagesize($absolutePath);
-
-                    return ($size && $size[1] > 0) ? round($size[0] / $size[1], 4) : null;
-                }
-            );
-        } catch (\Throwable $e) {
-            return null;
-        }
-    };
-    if ($uploadedPhotos->count() > 0) {
-        $galleryRatios = $uploadedPhotos->map(fn ($p) => $readImageRatio(\Illuminate\Support\Facades\Storage::disk('public')->path($p->path)))->values()->all();
-    } elseif ($isDemoMode) {
-        $galleryRatios = array_map(fn ($f) => $readImageRatio(public_path($assetBase . $f)), $demoGalleryFiles);
-    } else {
-        $galleryRatios = [];
-    }
-    $galleryItems = [];
-    foreach ($galleryPhotos as $gIdx => $gUrl) {
-        $ratio = $galleryRatios[$gIdx] ?? null;
-        $galleryItems[] = [
-            'url' => $gUrl,
-            'wide' => $ratio !== null && $ratio >= 1.2,
-            'ratio' => $ratio !== null ? max(1.2, min(2.4, $ratio)) : null,
-        ];
-    }
-    $showGallery = $showGallery && (count($galleryPhotos) > 0 || !empty($styles['youtube_url']));
-
-    $youtubeEmbedUrl = null;
-    $youtubeRaw = trim((string) ($styles['youtube_url'] ?? ''));
-    if ($youtubeRaw !== '') {
-        if (preg_match('~(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{6,15})~', $youtubeRaw, $ytMatch)) {
-            $youtubeEmbedUrl = 'https://www.youtube.com/embed/' . $ytMatch[1] . '?rel=0';
-        } elseif (str_starts_with($youtubeRaw, 'https://www.youtube.com/embed/') || str_starts_with($youtubeRaw, 'https://www.youtube-nocookie.com/embed/')) {
-            $youtubeEmbedUrl = $youtubeRaw;
-        }
-    }
-
-    $quoteImageRaw = $styles['quote_image'] ?? null;
-    $quotePhotoUrl = !empty($quoteImageRaw)
-        ? img_url($quoteImageRaw)
-        : ($isDemoMode ? asset($assetBase . 'img/IMG_0250.jpg') : null);
-
-    $closingImageRaw = $styles['closing_image'] ?? null;
-    $closingPhotoUrl = !empty($closingImageRaw)
-        ? img_url($closingImageRaw)
-        : ($isDemoMode ? asset($assetBase . 'img/IMG_9928-1.jpg') : null);
-
-    // Love Story
-    $defaultStories = [
-        [
-            'date' => '2023',
-            'title' => 'Awal yang Gak Disangka',
-            'description' => 'Semua berawal dari hal sederhana—entah itu chat random, ketemu tanpa sengaja, atau cuma “iseng kenal”. Tapi dari situ, perlahan tumbuh rasa yang gak pernah direncanakan.',
-            'image' => $isDemoMode ? asset($assetBase . 'img/IMG_9873-1.jpg') : null,
-        ],
-        [
-            'date' => '2024',
-            'title' => 'Makin Dekat, Makin Nyaman',
-            'description' => 'Hari-hari mulai diisi dengan cerita, tawa, dan perhatian kecil. Dari yang awalnya biasa aja, jadi tempat pulang paling nyaman.',
-            'image' => $isDemoMode ? asset($assetBase . 'img/IMG_9875.jpg') : null,
-        ],
-        [
-            'date' => '2025',
-            'title' => 'Melewati Segalanya Bareng',
-            'description' => 'Gak selalu mulus, ada beda pendapat, ada jarak, ada ujian. Tapi justru di situ, cinta makin kuat karena selalu pilih untuk bertahan.',
-            'image' => $isDemoMode ? asset($assetBase . 'img/IMG_9881.jpg') : null,
-        ],
-    ];
-    $filteredStories = (is_array($invitation->love_story) && !empty($invitation->love_story))
-        ? array_values(array_filter($invitation->love_story, function ($story) {
-            if (!is_array($story)) {
-                return false;
-            }
-            return trim((string) ($story['title'] ?? '')) !== ''
-                || trim((string) ($story['description'] ?? ($story['story'] ?? ''))) !== ''
-                || trim((string) ($story['date'] ?? '')) !== '';
-        }))
-        : [];
-    $rawStories = !empty($filteredStories)
-        ? $filteredStories
-        : ($isDemoMode ? $defaultStories : []);
-    $demoStoryFallback = [
-        asset($assetBase . 'img/IMG_9873-1.jpg'),
-        asset($assetBase . 'img/IMG_9875.jpg'),
-        asset($assetBase . 'img/IMG_9881.jpg'),
-    ];
-    $loveStories = collect($rawStories)->values()->map(function ($story, $idx) use ($galleryPhotos, $isDemoMode, $demoStoryFallback) {
-        $fallbackImg = count($galleryPhotos) > 0
-            ? $galleryPhotos[$idx % count($galleryPhotos)]
-            : ($isDemoMode ? $demoStoryFallback[$idx % count($demoStoryFallback)] : null);
-        $rawImg = $story['image'] ?? null;
-        $resolvedImg = null;
-        if (!empty($rawImg)) {
-            $resolvedImg = (str_starts_with($rawImg, 'http') || str_starts_with($rawImg, '/'))
-                ? $rawImg
-                : img_url($rawImg);
-        } elseif ($isDemoMode || count($galleryPhotos) > 0) {
-            $resolvedImg = $fallbackImg;
-        }
-        return [
-            'date' => $story['date'] ?? date('Y'),
-            'title' => $story['title'] ?? 'Momen Spesial',
-            'description' => $story['description'] ?? ($story['story'] ?? ''),
-            'image' => $resolvedImg,
-        ];
-    })->all();
-    $showLoveStory = count($loveStories) > 0;
-
-    // Wedding Gift Accounts
-    // Physical gift card: recipient & address set in the Builder, with defaults
-    $giftAddressEnabled = ! array_key_exists('gift_address_enabled', $styles) || (bool) $styles['gift_address_enabled'];
-    $giftAddress = trim((string) ($styles['gift_address'] ?? '')) ?: trim((string) $mainAddress);
-    $giftRecipient = trim((string) ($styles['gift_recipient'] ?? '')) ?: trim($firstNick . ' & ' . $secondNick, ' &');
-    if (! $giftAddressEnabled) {
-        $giftAddress = '';
-    }
-    $defaultBanks = [
-        ['bank' => 'BCA', 'account_number' => '1234567890', 'account_name' => $groomFull],
-        ['bank' => 'BNI', 'account_number' => '0987654321', 'account_name' => $brideFull],
-    ];
-    $bankAccounts = (!empty($invitation->bank_accounts) && is_array($invitation->bank_accounts))
-        ? array_values(array_filter($invitation->bank_accounts, fn ($acc) => !empty($acc['account_number']) || !empty($acc['bank'])))
-        : ($showGift && $isDemoMode ? $defaultBanks : []);
-
-    $resolveBankLogo = function (?string $bankName) use ($assetBase): ?string {
-        $b = strtolower(trim((string) $bankName));
-        if (str_contains($b, 'bca syariah') || $b === 'bcas') {
-            return asset($assetBase . 'img/logo-bcas-full-color-1.png');
-        }
-        if (str_contains($b, 'bca')) {
-            return asset($assetBase . 'img/1200px-Bank_Central_Asia.svg-1.png');
-        }
-        if (str_contains($b, 'bni')) {
-            return asset($assetBase . 'img/bank_bni-1.png');
-        }
-        if (str_contains($b, 'aceh')) {
-            return asset($assetBase . 'img/bank_bank-aceh-1.png');
-        }
-        return null;
-    };
-
-    // Banks without an image logo get a wordmark badge in the bank's own colors
-    $resolveBankBadge = function (?string $bankName): array {
-        $raw = trim((string) $bankName);
-        $b = strtolower($raw);
-        $brands = [
-            'bri' => ['label' => 'BRI', 'bg' => '#00529C', 'fg' => '#FFFFFF', 'accent' => '#F37021'],
-            'mandiri' => ['label' => 'mandiri', 'bg' => '#003D79', 'fg' => '#FFFFFF', 'accent' => '#FFB700'],
-            'bsi' => ['label' => 'BSI', 'bg' => '#00A39D', 'fg' => '#FFFFFF', 'accent' => '#F8AD3C'],
-            'syariah indonesia' => ['label' => 'BSI', 'bg' => '#00A39D', 'fg' => '#FFFFFF', 'accent' => '#F8AD3C'],
-            'btn' => ['label' => 'BTN', 'bg' => '#0057A8', 'fg' => '#FFFFFF', 'accent' => '#F7B500'],
-            'cimb' => ['label' => 'CIMB Niaga', 'bg' => '#7A0016', 'fg' => '#FFFFFF', 'accent' => '#FFFFFF'],
-            'permata' => ['label' => 'PermataBank', 'bg' => '#00843D', 'fg' => '#FFFFFF', 'accent' => '#C8102E'],
-            'danamon' => ['label' => 'Danamon', 'bg' => '#003F87', 'fg' => '#FFFFFF', 'accent' => '#F7A21B'],
-            'jago' => ['label' => 'Jago', 'bg' => '#FDB813', 'fg' => '#1C1C1C', 'accent' => '#1C1C1C'],
-            'seabank' => ['label' => 'SeaBank', 'bg' => '#EE4D2D', 'fg' => '#FFFFFF', 'accent' => '#FFFFFF'],
-            'dana' => ['label' => 'DANA', 'bg' => '#108EE9', 'fg' => '#FFFFFF', 'accent' => '#FFFFFF'],
-            'gopay' => ['label' => 'gopay', 'bg' => '#00AED6', 'fg' => '#FFFFFF', 'accent' => '#FFFFFF'],
-            'ovo' => ['label' => 'OVO', 'bg' => '#4C3494', 'fg' => '#FFFFFF', 'accent' => '#FFFFFF'],
-            'shopeepay' => ['label' => 'ShopeePay', 'bg' => '#EE4D2D', 'fg' => '#FFFFFF', 'accent' => '#FFFFFF'],
-        ];
-        foreach ($brands as $needle => $brand) {
-            if ($b === $needle || preg_match('/\\b' . preg_quote($needle, '/') . '\\b/', $b)) {
-                return $brand;
-            }
-        }
-
-        return ['label' => $raw !== '' ? $raw : 'BANK', 'bg' => '#645345', 'fg' => '#FFFFFF', 'accent' => '#AC873C'];
-    };
-
-    // Optional appearance overrides (Builder > Settings)
-    $customTextColor = \App\Domain\Invitations\Definitions\WeddingTypeDefinition::normalizeHexColor($styles['text_color'] ?? '');
-    // Flower & ornament tint: duotone gradient from a dark shade of the text color to a soft light tint
-    $ornamentTintTables = null;
-    if ($customTextColor !== '') {
-        $tintRgb = array_map('hexdec', str_split(ltrim($customTextColor, '#'), 2));
-        $tintStops = function (int $channel, float $whiteEnd): string {
-            $c = $channel / 255;
-            $dark = $c * 0.45;
-            $light = (0.92 * 251 + 0.08 * $channel) / 255;
-            $soft = ($c + $light) / 2;
-
-            return implode(' ', array_map(fn ($v) => number_format(min(1, max(0, $v)), 3, '.', ''), [$dark, $c, $soft, $light, $whiteEnd]));
-        };
-        $ornamentTintTables = [
-            'r' => $tintStops($tintRgb[0], 0.985),
-            'g' => $tintStops($tintRgb[1], 0.970),
-            'b' => $tintStops($tintRgb[2], 0.965),
-        ];
-    }
-    $backgroundImageRaw = trim((string) ($styles['background_image'] ?? ''));
-    $backgroundImageUrl = $backgroundImageRaw !== ''
-        ? ((str_starts_with($backgroundImageRaw, 'http') || str_starts_with($backgroundImageRaw, '/')) ? $backgroundImageRaw : img_url($backgroundImageRaw))
-        : null;
-
-    // Guest photobooth (Builder > Photobooth Tamu, on by default)
-    $photoboothEnabled = ! array_key_exists('photobooth_enabled', $styles) || (bool) $styles['photobooth_enabled'];
+    /** @var \App\Domain\Invitations\Wedding\WeddingThemeData $wedding */
+    $displayDate = $wedding->date?->format('d . m . Y') ?? '15 . 09 . 2026';
+    $ornamentTint = $wedding->appearance->ornamentTint();
     $photoboothConfig = [
-        'subtitle' => $coverSubtitle,
-        'title' => $coupleTitle,
+        'subtitle' => $wedding->cover->subtitle,
+        'title' => $wedding->cover->title,
         'date' => $displayDate,
-        'hashtag' => ($showHashtag && $hashtag !== '') ? $hashtag : '',
-        'tint' => $customTextColor,
-        'flowerA' => asset($assetBase . 'img/BUNGA-2.png'),
-        'flowerB' => asset($assetBase . 'img/BUNGA-3-e1769501488142.png'),
-        'filename' => 'photobooth-' . (\Illuminate\Support\Str::slug($coupleTitle) ?: 'undangan') . '.jpg',
-        // Builder > Bingkai Photobooth Sendiri (transparent PNG/WebP, served without watermark)
-        // Same-origin path so the canvas stays exportable even if APP_URL's host differs
-        'customFrame' => ! empty($styles['photobooth_frame']) ? (string) parse_url(img_url((string) $styles['photobooth_frame']), PHP_URL_PATH) : '',
+        'hashtag' => (string) $wedding->hashtag,
+        'tint' => (string) $wedding->appearance->textColor,
+        'flowerA' => $wedding->theme->asset('img/BUNGA-2.png'),
+        'flowerB' => $wedding->theme->asset('img/BUNGA-3-e1769501488142.png'),
+        'filename' => $wedding->photobooth->filename,
+        'customFrame' => (string) $wedding->photobooth->framePath,
     ];
-
-    $lottieJsonUrl = asset($assetBase . 'media/animation_lnbjd092-1-1-2.json');
-    $wishesList = $wishes ?? collect([]);
-    $wishesCount = $totalWishesCount ?? $wishesList->count();
-    $rsvpAttendingGuests = (int) ($attendingGuestsCount ?? $wishesList
-        ->filter(fn ($w) => in_array($w->attendance_status ?? null, ['confirmed', 'present'], true))
-        ->sum(fn ($w) => max(1, (int) ($w->pax ?? 1))));
 @endphp
 
 <div @class([
         'haven-theme-root elementor-kit-7 elementor-page-1556',
-        'haven-custom-text' => $customTextColor !== '',
-        'haven-custom-bg' => $backgroundImageUrl !== null,
-    ]) data-lottie-url="{{ $lottieJsonUrl }}"
-    x-data="silentHavenTheme({{ $targetTimestamp }})"
+        'haven-custom-text' => $wedding->appearance->textColor,
+        'haven-custom-bg' => $wedding->appearance->backgroundUrl,
+    ]) data-lottie-url="{{ $wedding->theme->asset('media/animation_lnbjd092-1-1-2.json') }}"
+    x-data="silentHavenTheme({{ $wedding->countdown->timestamp }})"
     x-on:photobooth-opened.window="if (autoScrolling) toggleAutoScroll()">
 
-    @if($ornamentTintTables)
+    @if($ornamentTint)
         <svg width="0" height="0" aria-hidden="true" focusable="false" style="position: absolute; width: 0; height: 0; overflow: hidden;">
             <filter id="havenOrnamentTint" color-interpolation-filters="sRGB">
                 <feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0" />
                 <feComponentTransfer>
-                    <feFuncR type="table" tableValues="{{ $ornamentTintTables['r'] }}" />
-                    <feFuncG type="table" tableValues="{{ $ornamentTintTables['g'] }}" />
-                    <feFuncB type="table" tableValues="{{ $ornamentTintTables['b'] }}" />
+                    <feFuncR type="table" tableValues="{{ $ornamentTint['r'] }}" />
+                    <feFuncG type="table" tableValues="{{ $ornamentTint['g'] }}" />
+                    <feFuncB type="table" tableValues="{{ $ornamentTint['b'] }}" />
                 </feComponentTransfer>
             </filter>
         </svg>
     @endif
 
-    @if($customTextColor !== '' || $backgroundImageUrl)
+    @if($wedding->appearance->textColor || $wedding->appearance->backgroundUrl)
         <style>
-            @if($customTextColor !== '')
+            @if($wedding->appearance->textColor)
             /* Custom text color (Builder > Warna Tulisan): recolor every text in the invitation body,
                while text on filled buttons / badges and on the cover & hero photo stays readable. */
             .haven-custom-text {
-                --haven-text-color: {{ $customTextColor }};
+                --haven-text-color: {{ $wedding->appearance->textColor }};
             }
 
             /* Flowers & ornaments follow the text color (duotone tint via #havenOrnamentTint) */
@@ -2527,10 +2112,10 @@
             }
             @endif
 
-            @if($backgroundImageUrl)
+            @if($wedding->appearance->backgroundUrl)
             /* Custom background photo (Builder > Foto Background) replaces the textured page background. */
             .haven-custom-bg {
-                --haven-bg-photo: url('{{ $backgroundImageUrl }}');
+                --haven-bg-photo: url('{{ $wedding->appearance->backgroundUrl }}');
             }
             .haven-custom-bg .elementor-1556 .elementor-element.elementor-element-67dd464f::before {
                 background-image: linear-gradient(rgba(255, 250, 244, 0.35), rgba(255, 250, 244, 0.35)), var(--haven-bg-photo) !important;
@@ -2558,8 +2143,8 @@
 
         <!-- Audio Element -->
         <div wire:ignore style="position: absolute; width: 0; height: 0; overflow: hidden; opacity: 0; pointer-events: none;" aria-hidden="true">
-            <audio id="song" loop preload="none" playsinline webkit-playsinline src="{{ $musicSrc }}">
-                <source src="{{ $musicSrc }}" type="{{ $musicMime }}">
+            <audio id="song" loop preload="none" playsinline webkit-playsinline src="{{ $wedding->music->url }}">
+                <source src="{{ $wedding->music->url }}" type="{{ $wedding->music->mimeType }}">
             </audio>
         </div>
 
@@ -2573,11 +2158,11 @@
                 data-e-type="container" data-element_type="container" data-id="3e09bcba">
                 <div class="elementor-element elementor-element-2f57f14f elementor-widget elementor-widget-heading"
                     data-e-type="widget" data-element_type="widget" data-id="2f57f14f" data-widget_type="heading.default">
-                    <p class="elementor-heading-title elementor-size-default">{{ $coverSubtitle }}</p>
+                    <p class="elementor-heading-title elementor-size-default">{{ $wedding->cover->subtitle }}</p>
                 </div>
                 <div class="elementor-element elementor-element-176a3dbc elementor-widget elementor-widget-heading"
                     data-e-type="widget" data-element_type="widget" data-id="176a3dbc" data-widget_type="heading.default">
-                    <h2 class="elementor-heading-title elementor-size-default haven-one-line">{{ $coupleTitle }}</h2>
+                    <h2 class="elementor-heading-title elementor-size-default haven-one-line">{{ $wedding->cover->title }}</h2>
                 </div>
                 <div class="elementor-element elementor-element-6217142a elementor-widget elementor-widget-heading"
                     data-e-type="widget" data-element_type="widget" data-id="6217142a" data-widget_type="heading.default">
@@ -2593,29 +2178,29 @@
                 <div id="cover" :class="{ 'cover-hidden': isOpened }"
                     class="has_eae_slider elementor-element elementor-element-58976065 e-con-full cover e-flex e-con e-child"
                     data-e-type="container" data-element_type="container" data-id="58976065">
-                    @if($ornamentTintTables)
+                    @if($ornamentTint)
                         <div class="haven-cover-tint-bg" aria-hidden="true"></div>
                     @endif
                     <div class="has_eae_slider elementor-element elementor-element-46b6893a e-con-full e-flex e-con e-child"
                         data-e-type="container" data-element_type="container" data-id="46b6893a">
                         <div class="elementor-element elementor-element-3b6b22a0 animated-slow elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"zoomIn"}' data-widget_type="heading.default">
-                            <h2 class="elementor-heading-title elementor-size-default">{{ $coverSubtitle }}</h2>
+                            <h2 class="elementor-heading-title elementor-size-default">{{ $wedding->cover->subtitle }}</h2>
                         </div>
                         <div class="elementor-element elementor-element-4ff5eb81 animated-slow custom-font-cover elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"zoomIn"}' data-widget_type="heading.default">
-                            <h2 class="elementor-heading-title elementor-size-default haven-one-line">{{ $coupleTitle }}</h2>
+                            <h2 class="elementor-heading-title elementor-size-default haven-one-line">{{ $wedding->cover->title }}</h2>
                         </div>
                         <div class="elementor-element haven-cover-date animated-slow elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"zoomIn"}' data-widget_type="heading.default">
                             <p class="elementor-heading-title elementor-size-default">{{ $displayDate }}</p>
                         </div>
-                        @if($coverPhotoUrl)
+                        @if($wedding->cover->photoUrl)
                             <div class="elementor-element elementor-element-60d49de4 animated-slow elementor-invisible elementor-widget elementor-widget-image"
                                 data-settings='{"_animation":"zoomIn"}' data-widget_type="image.default">
                                 <div class="haven-cover-frame">
-                                    <img alt="{{ $coupleTitle }}" class="attachment-large size-large wp-image-1996"
-                                        fetchpriority="high" decoding="async" src="{{ $coverPhotoUrl }}" />
+                                    <img alt="{{ $wedding->cover->title }}" class="attachment-large size-large wp-image-1996"
+                                        fetchpriority="high" decoding="async" src="{{ $wedding->cover->photoUrl }}" />
                                 </div>
                             </div>
                         @endif
@@ -2655,8 +2240,8 @@
                     data-e-type="container" data-element_type="container" data-id="4e1f5b2f">
                     <div class="elementor-background-video-container" wire:ignore>
                         <video class="elementor-background-video-hosted" id="heroVideo" muted playsinline preload="none"
-                            poster="{{ asset($assetBase . 'img/REFRENSI-6-FALLBACK.jpg') }}" role="presentation">
-                            <source src="{{ asset($assetBase . 'media/REFRENSI-6-MOTION.mp4') }}" type="video/mp4" />
+                            poster="{{ $wedding->theme->asset('img/REFRENSI-6-FALLBACK.jpg') }}" role="presentation">
+                            <source src="{{ $wedding->theme->asset('media/REFRENSI-6-MOTION.mp4') }}" type="video/mp4" />
                         </video>
                     </div>
                     <div :class="{ 'motionText--visible': heroTextVisible }"
@@ -2669,18 +2254,18 @@
                             </div>
                         </div>
                         <div class="elementor-element elementor-element-201c427b elementor-absolute animated-slow elementor-align-center elementor-widget elementor-widget-lottie"
-                            data-lottie-url="{{ $lottieJsonUrl }}" data-widget_type="lottie.default" wire:ignore>
+                            data-lottie-url="{{ $wedding->theme->asset('media/animation_lnbjd092-1-1-2.json') }}" data-widget_type="lottie.default" wire:ignore>
                             <div class="e-lottie__container">
                                 <div class="e-lottie__animation"></div>
                             </div>
                         </div>
                         <div class="elementor-element elementor-element-442ef6fe animated-slow elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"zoomIn"}' data-widget_type="heading.default">
-                            <h2 class="elementor-heading-title elementor-size-default">{{ $coverSubtitle }}</h2>
+                            <h2 class="elementor-heading-title elementor-size-default">{{ $wedding->cover->subtitle }}</h2>
                         </div>
                         <div class="elementor-element elementor-element-2b7d33e9 animated-slow wdsdv-enabled--yes custom-font-opening elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"zoomIn"}' data-widget_type="heading.default">
-                            <h1 class="elementor-heading-title elementor-size-default">{{ $firstNick }}</h1>
+                            <h1 class="elementor-heading-title elementor-size-default">{{ $wedding->couple->first()->nickname }}</h1>
                         </div>
                         <div class="elementor-element elementor-element-4a2cd2d0 animated-slow elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"zoomIn"}' data-widget_type="heading.default">
@@ -2688,16 +2273,16 @@
                         </div>
                         <div class="elementor-element elementor-element-16e0e800 animated-slow wdsdv-enabled--yes custom-font-opening elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"zoomIn"}' data-widget_type="heading.default">
-                            <h1 class="elementor-heading-title elementor-size-default">{{ $secondNick }}</h1>
+                            <h1 class="elementor-heading-title elementor-size-default">{{ $wedding->couple->second()->nickname }}</h1>
                         </div>
                         <div class="elementor-element elementor-element-419554f9 animated-slow elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"zoomIn"}' data-widget_type="heading.default">
                             <h1 class="elementor-heading-title elementor-size-default">{{ $displayDate }}</h1>
                         </div>
-                        @if($showHashtag && $hashtag !== '')
+                        @if($wedding->hashtag)
                             <div class="elementor-element elementor-element-3682fdda animated-slow elementor-invisible elementor-widget elementor-widget-heading"
                                 data-settings='{"_animation":"zoomIn"}' data-widget_type="heading.default">
-                                <h1 class="elementor-heading-title elementor-size-default">{{ $hashtag }}</h1>
+                                <h1 class="elementor-heading-title elementor-size-default">{{ $wedding->hashtag }}</h1>
                             </div>
                         @endif
                         <div class="elementor-element elementor-element-1c18e215 elementor-align-center elementor-mobile-align-center animated-slow elementor-invisible elementor-widget elementor-widget-button"
@@ -2717,25 +2302,25 @@
                 <div id="sc"
                     class="has_eae_slider elementor-element elementor-element-b4f49ae e-con-full e-flex e-con e-child"
                     data-e-type="container" data-element_type="container" data-id="b4f49ae">
-                    @if($quotePhotoUrl)
+                    @if($wedding->quote->photoUrl)
                         <div class="elementor-element elementor-element-49e6337 elementor-widget elementor-widget-image"
                             data-widget_type="image.default">
                             <div class="haven-quote-frame">
-                                <img alt="{{ $coupleTitle }}" class="attachment-full size-full wp-image-1997"
-                                    loading="lazy" decoding="async" src="{{ $quotePhotoUrl }}" />
+                                <img alt="{{ $wedding->cover->title }}" class="attachment-full size-full wp-image-1997"
+                                    loading="lazy" decoding="async" src="{{ $wedding->quote->photoUrl }}" />
                             </div>
                         </div>
                     @endif
                     <div class="elementor-element elementor-element-f097d69 elementor-invisible elementor-widget elementor-widget-text-editor"
                         data-settings='{"_animation":"fadeInUp","_animation_delay":300,"_animation_mobile":"fadeInDown"}'
                         data-widget_type="text-editor.default">
-                        {!! nl2br(e($quoteVerse)) !!}
+                        {!! nl2br(e($wedding->quote->verse)) !!}
                     </div>
-                    @if($quranRef !== '')
+                    @if($wedding->quote->reference !== '')
                         <div class="elementor-element elementor-element-14ac8b09 elementor-invisible elementor-widget elementor-widget-text-editor"
                             data-settings='{"_animation":"fadeInUp","_animation_delay":300}'
                             data-widget_type="text-editor.default">
-                            {{ $quranRef }}
+                            {{ $wedding->quote->reference }}
                         </div>
                     @endif
                     <div class="elementor-element elementor-element-623a8354 elementor-widget elementor-widget-spacer"
@@ -2756,7 +2341,7 @@
                             data-settings='{"_animation":"fadeInUp","_animation_delay":300,"_animation_mobile":"fadeInDown"}'
                             data-widget_type="heading.default">
                             <p class="elementor-heading-title elementor-size-default">Assalamualaikum Warahmatullaahi
-                                Wabarakaatuh <br />{{ $welcomeMessage }}</p>
+                                Wabarakaatuh <br />{{ $wedding->welcomeMessage }}</p>
                         </div>
                         <div class="elementor-element elementor-element-3843e21a elementor-widget elementor-widget-spacer"
                             data-widget_type="spacer.default">
@@ -2766,43 +2351,43 @@
                         </div>
 
                         <!-- Mempelai Pertama -->
-                        @if(!empty($firstPerson['photo']))
+                        @if($wedding->couple->first()->photoUrl)
                             <div class="elementor-element elementor-element-2781605e elementor-widget elementor-widget-image"
                                 data-widget_type="image.default">
                                 <div class="haven-couple-frame haven-couple-frame--start">
-                                    <img alt="{{ $firstPerson['full'] }}" class="{{ $firstPerson['imgClass'] }}"
-                                        loading="lazy" decoding="async" src="{{ $firstPerson['photo'] }}" />
+                                    <img alt="{{ $wedding->couple->first()->fullName }}" class="attachment-full size-full wp-image-{{ $wedding->couple->first()->isBride ? 1991 : 1992 }}"
+                                        loading="lazy" decoding="async" src="{{ $wedding->couple->first()->photoUrl }}" />
                                 </div>
                             </div>
                         @endif
                         <div class="elementor-element elementor-element-db4daf7 elementor-absolute box elementor-widget elementor-widget-image"
                             data-settings='{"_position":"absolute"}' data-widget_type="image.default">
                             <img alt="" class="attachment-large size-large wp-image-1553" width="526" height="857"
-                                loading="lazy" decoding="async" src="{{ asset($assetBase . 'img/BUNGA-2.png') }}" />
+                                loading="lazy" decoding="async" src="{{ $wedding->theme->asset('img/BUNGA-2.png') }}" />
                         </div>
                         <div class="elementor-element elementor-element-7b19be1f custom-font-nama-panjang elementor-widget elementor-widget-heading"
                             data-widget_type="heading.default">
                             <p class="elementor-heading-title elementor-size-default haven-one-line"><span
-                                    class="{{ $firstPerson['spanClass'] }}">{{ $firstPerson['full'] }}</span>@if(filled($firstPerson['nick']))<span class="haven-nickname"> ({{ $firstPerson['nick'] }})</span>@endif</p>
+                                    class="wds-jfb-typography-meta-_nama_lengkap_{{ $wedding->couple->first()->isBride ? 'wanita' : 'pria' }}">{{ $wedding->couple->first()->fullName }}</span>@if(filled($wedding->couple->first()->nickname))<span class="haven-nickname"> ({{ $wedding->couple->first()->nickname }})</span>@endif</p>
                         </div>
                         <div class="elementor-element elementor-element-34a391b0 elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"fadeInUp","_animation_delay":300,"_animation_mobile":"fadeInDown"}'
                             data-widget_type="heading.default">
-                            <p class="elementor-heading-title elementor-size-default">{{ $firstPerson['childLabel'] }}</p>
+                            <p class="elementor-heading-title elementor-size-default">{{ $wedding->couple->first()->childOrder }}</p>
                         </div>
                         <div class="elementor-element elementor-element-43f287b0 elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"fadeInUp","_animation_delay":300,"_animation_mobile":"fadeInDown"}'
                             data-widget_type="heading.default">
-                            <p class="elementor-heading-title elementor-size-default">{{ $firstPerson['parents'] }}</p>
+                            <p class="elementor-heading-title elementor-size-default">{{ $wedding->couple->first()->parents }}</p>
                         </div>
-                        @if(!empty($firstPerson['ig']))
+                        @if($wedding->couple->first()->instagram !== '')
                             <div class="elementor-element elementor-element-19e0a7d2 elementor-align-left animated-slow wdsdv-enabled--yes elementor-invisible elementor-widget elementor-widget-button"
                                 data-settings='{"_animation":"zoomIn"}' data-widget_type="button.default">
                                 <a class="elementor-button elementor-button-link elementor-size-md"
-                                    href="https://www.instagram.com/{{ $firstPerson['ig'] }}" target="_blank"
+                                    href="https://www.instagram.com/{{ $wedding->couple->first()->instagram }}" target="_blank"
                                     rel="noopener noreferrer">
                                     <span class="elementor-button-content-wrapper">
-                                        <span class="elementor-button-text">@ {{ $firstPerson['ig'] }}</span>
+                                        <span class="elementor-button-text">@ {{ $wedding->couple->first()->instagram }}</span>
                                     </span>
                                 </a>
                             </div>
@@ -2815,12 +2400,12 @@
                         </div>
 
                         <!-- Mempelai Kedua -->
-                        @if(!empty($secondPerson['photo']))
+                        @if($wedding->couple->second()->photoUrl)
                             <div class="elementor-element elementor-element-322da7a elementor-widget elementor-widget-image"
                                 data-widget_type="image.default">
                                 <div class="haven-couple-frame haven-couple-frame--end">
-                                    <img alt="{{ $secondPerson['full'] }}" class="{{ $secondPerson['imgClass'] }}"
-                                        loading="lazy" decoding="async" src="{{ $secondPerson['photo'] }}" />
+                                    <img alt="{{ $wedding->couple->second()->fullName }}" class="attachment-full size-full wp-image-{{ $wedding->couple->second()->isBride ? 1991 : 1992 }}"
+                                        loading="lazy" decoding="async" src="{{ $wedding->couple->second()->photoUrl }}" />
                                 </div>
                             </div>
                         @endif
@@ -2828,31 +2413,31 @@
                             data-settings='{"_position":"absolute"}' data-widget_type="image.default">
                             <img alt="" class="attachment-large size-large wp-image-1554" width="526" height="857"
                                 loading="lazy" decoding="async"
-                                src="{{ asset($assetBase . 'img/BUNGA-3-e1769501488142.png') }}" />
+                                src="{{ $wedding->theme->asset('img/BUNGA-3-e1769501488142.png') }}" />
                         </div>
                         <div class="elementor-element elementor-element-2241623b custom-font-nama-panjang elementor-widget elementor-widget-heading"
                             data-widget_type="heading.default">
                             <p class="elementor-heading-title elementor-size-default haven-one-line"><span
-                                    class="{{ $secondPerson['spanClass'] }}">{{ $secondPerson['full'] }}</span>@if(filled($secondPerson['nick']))<span class="haven-nickname"> ({{ $secondPerson['nick'] }})</span>@endif</p>
+                                    class="wds-jfb-typography-meta-_nama_lengkap_{{ $wedding->couple->second()->isBride ? 'wanita' : 'pria' }}">{{ $wedding->couple->second()->fullName }}</span>@if(filled($wedding->couple->second()->nickname))<span class="haven-nickname"> ({{ $wedding->couple->second()->nickname }})</span>@endif</p>
                         </div>
                         <div class="elementor-element elementor-element-6dbec4b9 elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"fadeInUp","_animation_delay":300,"_animation_mobile":"fadeInDown"}'
                             data-widget_type="heading.default">
-                            <p class="elementor-heading-title elementor-size-default">{{ $secondPerson['childLabel'] }}</p>
+                            <p class="elementor-heading-title elementor-size-default">{{ $wedding->couple->second()->childOrder }}</p>
                         </div>
                         <div class="elementor-element elementor-element-1a5ed421 elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"fadeInUp","_animation_delay":300,"_animation_mobile":"fadeInDown"}'
                             data-widget_type="heading.default">
-                            <p class="elementor-heading-title elementor-size-default">{{ $secondPerson['parents'] }}</p>
+                            <p class="elementor-heading-title elementor-size-default">{{ $wedding->couple->second()->parents }}</p>
                         </div>
-                        @if(!empty($secondPerson['ig']))
+                        @if($wedding->couple->second()->instagram !== '')
                             <div class="elementor-element elementor-element-625c1a35 elementor-align-right animated-slow wdsdv-enabled--yes elementor-invisible elementor-widget elementor-widget-button"
                                 data-settings='{"_animation":"zoomIn"}' data-widget_type="button.default">
                                 <a class="elementor-button elementor-button-link elementor-size-md"
-                                    href="https://www.instagram.com/{{ $secondPerson['ig'] }}" target="_blank"
+                                    href="https://www.instagram.com/{{ $wedding->couple->second()->instagram }}" target="_blank"
                                     rel="noopener noreferrer">
                                     <span class="elementor-button-content-wrapper">
-                                        <span class="elementor-button-text">@ {{ $secondPerson['ig'] }}</span>
+                                        <span class="elementor-button-text">@ {{ $wedding->couple->second()->instagram }}</span>
                                     </span>
                                 </a>
                             </div>
@@ -2861,7 +2446,7 @@
                 </div>
 
                 <!-- 6. Countdown Section (7ee8da43 / #countdown) -->
-                @if($showCountdown)
+                @if($wedding->countdown->enabled)
                     <div id="countdown"
                         class="has_eae_slider elementor-element elementor-element-7ee8da43 e-con-full e-flex e-con e-child"
                         data-e-type="container" data-element_type="container" data-id="7ee8da43">
@@ -2893,7 +2478,7 @@
                             <div class="elementor-widget-container">
                                 <div class="elementor-button-wrapper">
                                     <a class="elementor-button-link elementor-button elementor-size-xs"
-                                        href="{{ $googleCalendarUrl }}" rel="nofollow noopener noreferrer" role="button"
+                                        href="{{ $wedding->countdown->calendarUrl }}" rel="nofollow noopener noreferrer" role="button"
                                         target="_blank">
                                         <span class="elementor-button-content-wrapper wds-flexbox">
                                             <span class="elementor-button-icon elementor-align-icon-row">
@@ -2912,7 +2497,7 @@
                 <div id="events"
                     class="has_eae_slider elementor-element elementor-element-7bcea2a7 e-con-full e-flex e-con e-child"
                     data-e-type="container" data-element_type="container" data-id="7bcea2a7">
-                    @if($showAkad)
+                    @if($wedding->events->akad)
                         <div class="has_eae_slider elementor-element elementor-element-6f5ef6d6 e-con-full e-flex e-con e-child"
                             data-e-type="container" data-element_type="container" data-id="6f5ef6d6">
                             <div class="elementor-element elementor-element-94fcebe elementor-widget elementor-widget-heading"
@@ -2922,21 +2507,21 @@
                             <div class="elementor-element elementor-element-51bb25e8 elementor-widget elementor-widget-heading"
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">
-                                    {{ $invitation->akad_date ? \Carbon\Carbon::parse($invitation->akad_date)->locale('id')->isoFormat('dddd') : 'Senin' }}
+                                    {{ $wedding->events->akad->dayName() ?? 'Senin' }}
                                 </p>
                             </div>
                             <div class="elementor-element elementor-element-705624ee elementor-invisible elementor-widget elementor-widget-heading"
                                 data-settings='{"_animation":"zoomIn","_animation_delay":200}'
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">
-                                    {{ $invitation->akad_date ? \Carbon\Carbon::parse($invitation->akad_date)->locale('id')->isoFormat('D MMMM Y') : '10 Agustus 2026' }}
+                                    {{ $wedding->events->akad->longDate() ?? '10 Agustus 2026' }}
                                 </p>
                             </div>
                             <div class="elementor-element elementor-element-3e71ffc4 elementor-invisible elementor-widget elementor-widget-heading"
                                 data-settings='{"_animation":"fadeInUp","_animation_delay":300}'
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">
-                                    {{ $invitation->formatEventTime('akad', true) }}</p>
+                                    {{ $wedding->events->akad->time }}</p>
                             </div>
                             <div class="elementor-element elementor-element-15663c78 elementor-view-default elementor-invisible elementor-widget elementor-widget-icon"
                                 data-settings='{"_animation":"fadeInDown","_animation_delay":300}'
@@ -2951,20 +2536,20 @@
                                 data-settings='{"_animation":"fadeInUp","_animation_delay":300}'
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">
-                                    {{ $invitation->akad_venue ?: 'Kediaman Mempelai Wanita' }}</p>
+                                    {{ $wedding->events->akad->venue ?: 'Kediaman Mempelai Wanita' }}</p>
                             </div>
                             <div class="elementor-element elementor-element-3dd9420 animated-slow elementor-invisible elementor-widget elementor-widget-heading"
                                 data-settings='{"_animation":"fadeInUp"}'
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">
-                                    {{ $invitation->akad_address ?: 'Lokasi akan diinformasikan lebih lanjut.' }}</p>
+                                    {{ $wedding->events->akad->address ?: 'Lokasi akan diinformasikan lebih lanjut.' }}</p>
                             </div>
-                            @if(!empty($invitation->akad_maps_link))
+                            @if($wedding->events->akad->mapsUrl)
                                 <div class="elementor-element elementor-element-6a68be07 elementor-align-center wdsdv-enabled--yes elementor-invisible elementor-widget elementor-widget-button"
                                     data-settings='{"_animation":"fadeInUp","_animation_delay":300}'
                                     data-widget_type="button.default">
                                     <a class="elementor-button elementor-button-link elementor-size-xs"
-                                        href="{{ $invitation->akad_maps_link }}" target="_blank" rel="noopener noreferrer">
+                                        href="{{ $wedding->events->akad->mapsUrl }}" target="_blank" rel="noopener noreferrer">
                                         <span class="elementor-button-content-wrapper">
                                             <span class="elementor-button-icon">
                                                 <i aria-hidden="true" class="fas fa-map-marker-alt"></i>
@@ -2977,7 +2562,7 @@
                         </div>
                     @endif
 
-                    @if($showResepsi)
+                    @if($wedding->events->resepsi)
                         <div class="has_eae_slider elementor-element elementor-element-d4db82c e-con-full wdsdv-enabled--yes e-flex e-con e-child"
                             data-e-type="container" data-element_type="container" data-id="d4db82c">
                             <div class="elementor-element elementor-element-739d6fd5 elementor-widget elementor-widget-heading"
@@ -2987,21 +2572,21 @@
                             <div class="elementor-element elementor-element-5d70735a elementor-widget elementor-widget-heading"
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">
-                                    {{ $invitation->resepsi_date ? \Carbon\Carbon::parse($invitation->resepsi_date)->locale('id')->isoFormat('dddd') : 'Rabu' }}
+                                    {{ $wedding->events->resepsi->dayName() ?? 'Rabu' }}
                                 </p>
                             </div>
                             <div class="elementor-element elementor-element-4364971a elementor-invisible elementor-widget elementor-widget-heading"
                                 data-settings='{"_animation":"zoomIn","_animation_delay":200}'
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">
-                                    {{ $invitation->resepsi_date ? \Carbon\Carbon::parse($invitation->resepsi_date)->locale('id')->isoFormat('D MMMM Y') : '26 Agustus 2026' }}
+                                    {{ $wedding->events->resepsi->longDate() ?? '26 Agustus 2026' }}
                                 </p>
                             </div>
                             <div class="elementor-element elementor-element-103e2391 elementor-invisible elementor-widget elementor-widget-heading"
                                 data-settings='{"_animation":"fadeInUp","_animation_delay":300}'
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">
-                                    {{ $invitation->formatEventTime('resepsi', true) }}</p>
+                                    {{ $wedding->events->resepsi->time }}</p>
                             </div>
                             <div class="elementor-element elementor-element-1b7b6ebc elementor-view-default elementor-invisible elementor-widget elementor-widget-icon"
                                 data-settings='{"_animation":"fadeInDown","_animation_delay":300}'
@@ -3016,20 +2601,20 @@
                                 data-settings='{"_animation":"fadeInUp","_animation_delay":300}'
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">
-                                    {{ $invitation->resepsi_venue ?: 'Kediaman Mempelai Wanita' }}</p>
+                                    {{ $wedding->events->resepsi->venue ?: 'Kediaman Mempelai Wanita' }}</p>
                             </div>
                             <div class="elementor-element elementor-element-46337ce2 animated-slow elementor-invisible elementor-widget elementor-widget-heading"
                                 data-settings='{"_animation":"fadeInUp"}'
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">
-                                    {{ $invitation->resepsi_address ?: 'Lokasi akan diinformasikan lebih lanjut.' }}</p>
+                                    {{ $wedding->events->resepsi->address ?: 'Lokasi akan diinformasikan lebih lanjut.' }}</p>
                             </div>
-                            @if(!empty($invitation->resepsi_maps_link))
+                            @if($wedding->events->resepsi->mapsUrl)
                                 <div class="elementor-element elementor-element-137a310b elementor-align-center wdsdv-enabled--yes elementor-invisible elementor-widget elementor-widget-button"
                                     data-settings='{"_animation":"fadeInUp","_animation_delay":300}'
                                     data-widget_type="button.default">
                                     <a class="elementor-button elementor-button-link elementor-size-xs"
-                                        href="{{ $invitation->resepsi_maps_link }}" target="_blank" rel="noopener noreferrer">
+                                        href="{{ $wedding->events->resepsi->mapsUrl }}" target="_blank" rel="noopener noreferrer">
                                         <span class="elementor-button-content-wrapper">
                                             <span class="elementor-button-icon">
                                                 <i aria-hidden="true" class="fas fa-map-marker-alt"></i>
@@ -3042,31 +2627,31 @@
                         </div>
                     @endif
 
-                    @if($showUnduhMantu)
+                    @if($wedding->events->unduhMantu)
                         <div class="has_eae_slider elementor-element elementor-element-54c43c45 e-con-full wdsdv-enabled--yes e-flex e-con e-child"
                             data-e-type="container" data-element_type="container" data-id="54c43c45">
                             <div class="elementor-element elementor-element-30fc8a0e elementor-widget elementor-widget-heading"
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">Unduh Mantu</p>
                             </div>
-                            @if($unduhDate)
+                            @if($wedding->events->unduhMantu->date)
                                 <div class="elementor-element elementor-element-4a87de19 elementor-widget elementor-widget-heading"
                                     data-widget_type="heading.default">
                                     <p class="elementor-heading-title elementor-size-default">
-                                        {{ \Carbon\Carbon::parse($unduhDate)->locale('id')->isoFormat('dddd') }}</p>
+                                        {{ $wedding->events->unduhMantu->dayName() }}</p>
                                 </div>
                                 <div class="elementor-element elementor-element-6a8aa672 elementor-invisible elementor-widget elementor-widget-heading"
                                     data-settings='{"_animation":"zoomIn","_animation_delay":200}'
                                     data-widget_type="heading.default">
                                     <p class="elementor-heading-title elementor-size-default">
-                                        {{ \Carbon\Carbon::parse($unduhDate)->locale('id')->isoFormat('D MMMM Y') }}</p>
+                                        {{ $wedding->events->unduhMantu->longDate() }}</p>
                                 </div>
                             @endif
                             <div class="elementor-element elementor-element-52109521 elementor-invisible elementor-widget elementor-widget-heading"
                                 data-settings='{"_animation":"fadeInUp","_animation_delay":300}'
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">
-                                    {{ $formatEventTime($styles['unduh_mantu_time'] ?? null, '11:00') }}</p>
+                                    {{ $wedding->events->unduhMantu->time }}</p>
                             </div>
                             <div class="elementor-element elementor-element-74bea6f9 elementor-view-default elementor-invisible elementor-widget elementor-widget-icon"
                                 data-settings='{"_animation":"fadeInDown","_animation_delay":300}'
@@ -3081,20 +2666,20 @@
                                 data-settings='{"_animation":"fadeInUp","_animation_delay":300}'
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">
-                                    {{ $unduhVenue ?: 'Kediaman Mempelai Pria' }}</p>
+                                    {{ $wedding->events->unduhMantu->venue ?: 'Kediaman Mempelai Pria' }}</p>
                             </div>
                             <div class="elementor-element elementor-element-77f3f6f2 animated-slow elementor-invisible elementor-widget elementor-widget-heading"
                                 data-settings='{"_animation":"fadeInUp"}'
                                 data-widget_type="heading.default">
                                 <p class="elementor-heading-title elementor-size-default">
-                                    {{ $styles['unduh_mantu_address'] ?? $invitation->resepsi_address ?? '' }}</p>
+                                    {{ $wedding->events->unduhMantu->address }}</p>
                             </div>
-                            @if(!empty($styles['unduh_mantu_maps_link']))
+                            @if($wedding->events->unduhMantu->mapsUrl)
                                 <div class="elementor-element elementor-element-5f131faa elementor-align-center wdsdv-enabled--yes elementor-invisible elementor-widget elementor-widget-button"
                                     data-settings='{"_animation":"fadeInUp","_animation_delay":300}'
                                     data-widget_type="button.default">
                                     <a class="elementor-button elementor-button-link elementor-size-xs"
-                                        href="{{ $styles['unduh_mantu_maps_link'] }}" target="_blank" rel="noopener noreferrer">
+                                        href="{{ $wedding->events->unduhMantu->mapsUrl }}" target="_blank" rel="noopener noreferrer">
                                         <span class="elementor-button-content-wrapper">
                                             <span class="elementor-button-icon">
                                                 <i aria-hidden="true" class="fas fa-map-marker-alt"></i>
@@ -3107,7 +2692,7 @@
                         </div>
                     @endif
 
-                    @if($showStreaming)
+                    @if($wedding->events->streamingUrl)
                         <div class="has_eae_slider elementor-element elementor-element-244a73b5 e-con-full wdsdv-enabled--yes e-flex e-con e-child"
                             data-e-type="container" data-element_type="container" data-id="244a73b5">
                             <div class="elementor-element elementor-element-442667dd elementor-widget elementor-widget-heading"
@@ -3125,7 +2710,7 @@
                                 data-settings='{"_animation":"fadeInUp","_animation_delay":300}'
                                 data-widget_type="button.default">
                                 <a class="elementor-button elementor-button-link elementor-size-xs"
-                                    href="{{ $streamingLink }}" target="_blank" rel="noopener noreferrer">
+                                    href="{{ $wedding->events->streamingUrl }}" target="_blank" rel="noopener noreferrer">
                                     <span class="elementor-button-content-wrapper">
                                         <span class="elementor-button-icon">
                                             <i aria-hidden="true" class="fas fa-video"></i>
@@ -3139,7 +2724,7 @@
                 </div>
 
                 <!-- 8. Gallery Section (6235d156 / #gallery) -->
-                @if($showGallery)
+                @if($wedding->gallery->isVisible())
                     <div id="gallery"
                         class="has_eae_slider elementor-element elementor-element-6235d156 e-con-full wdsdv-enabled--yes e-flex e-con e-child"
                         data-e-type="container" data-element_type="container" data-id="6235d156">
@@ -3154,27 +2739,26 @@
                             <p class="elementor-heading-title elementor-size-default">Constantly, consistently, continually,
                                 You.</p>
                         </div>
-                        @if($youtubeEmbedUrl)
+                        @if($wedding->gallery->youtubeUrl)
                             <div class="elementor-element elementor-element-393f542e elementor-widget elementor-widget-video"
                                 data-widget_type="video.default">
                                 <div class="elementor-wrapper elementor-open-inline">
-                                    <iframe class="elementor-video" src="{{ $youtubeEmbedUrl }}" allowfullscreen
+                                    <iframe class="elementor-video" src="{{ $wedding->gallery->youtubeUrl }}" allowfullscreen
                                         loading="lazy"
                                         style="width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 6px;"></iframe>
                                 </div>
                             </div>
                         @endif
-                        @if(count($galleryPhotos) > 0)
+                        @if($wedding->gallery->photos !== [])
                             <div class="elementor-element elementor-element-5c8a64ce elementor-widget elementor-widget-gallery"
                                 data-widget_type="gallery.default">
                                 <div class="elementor-gallery__container">
-                                    @foreach($galleryItems as $gIdx => $galleryItem)
-                                        @php $photoUrl = $galleryItem['url']; @endphp
-                                        <a href="{{ $photoUrl }}" wire:key="gallery-{{ $gIdx }}"
-                                            @click.prevent="openLightbox('{{ $photoUrl }}')"
-                                            @class(['e-gallery-item elementor-gallery-item elementor-animated-content', 'is-wide' => $galleryItem['wide']])
-                                            @if($galleryItem['wide']) style="aspect-ratio: {{ $galleryItem['ratio'] }} / 1;" @endif>
-                                            <img src="{{ $photoUrl }}" alt="Galeri {{ $gIdx + 1 }}" loading="lazy" />
+                                    @foreach($wedding->gallery->photos as $gIdx => $photo)
+                                        <a href="{{ $photo->url }}" wire:key="gallery-{{ $gIdx }}"
+                                            @click.prevent="openLightbox('{{ $photo->url }}')"
+                                            @class(['e-gallery-item elementor-gallery-item elementor-animated-content', 'is-wide' => $photo->isWide()])
+                                            @if($photo->isWide()) style="aspect-ratio: {{ $photo->displayRatio() }} / 1;" @endif>
+                                            <img src="{{ $photo->url }}" alt="Galeri {{ $gIdx + 1 }}" loading="lazy" />
                                             <div class="elementor-gallery-item__overlay"></div>
                                         </a>
                                     @endforeach
@@ -3185,7 +2769,7 @@
                 @endif
 
                 <!-- 9. Love Story Section (6b406613 / #story) -->
-                @if($showLoveStory)
+                @if($wedding->stories !== [])
                     <div id="story"
                         class="has_eae_slider elementor-element elementor-element-6b406613 e-con-full wdsdv-enabled--yes e-flex e-con e-child"
                         data-e-type="container" data-element_type="container" data-id="6b406613">
@@ -3197,7 +2781,7 @@
                             data-settings='{"_animation":"fadeInRight","_animation_delay":200,"_animation_mobile":"rotateInDownRight","_position":"absolute"}'
                             data-widget_type="image.default">
                             <img alt="" class="attachment-full size-full wp-image-1555" width="526" height="857"
-                                loading="lazy" decoding="async" src="{{ asset($assetBase . 'img/BUNGA-4.png') }}" />
+                                loading="lazy" decoding="async" src="{{ $wedding->theme->asset('img/BUNGA-4.png') }}" />
                         </div>
                         <div class="elementor-element elementor-element-5f44c025 elementor-widget__width-initial elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"fadeInUp","_animation_mobile":"fadeInDown","_animation_delay":300}'
@@ -3214,27 +2798,27 @@
                                             <div class="jet-timeline__line-progress"></div>
                                         </div>
                                         <div class="jet-timeline-list">
-                                            @foreach($loveStories as $sIdx => $story)
+                                            @foreach($wedding->stories as $sIdx => $story)
                                                 <div class="jet-timeline-item jet-timeline-item--animated elementor-repeater-item-a1d724f-{{ $sIdx }} jet-timeline-item--image-inside is--show"
                                                     wire:key="story-{{ $sIdx }}">
                                                     <div class="timeline-item__card">
                                                         <div class="timeline-item__card-inner">
-                                                            @if(!empty($story['image']))
+                                                            @if($story->photoUrl)
                                                                 <div class="timeline-item__card-img">
-                                                                    <img alt="{{ $story['title'] }}"
+                                                                    <img alt="{{ $story->title }}"
                                                                         class="attachment-full size-full" loading="lazy"
                                                                         decoding="async" width="1280" height="1920"
-                                                                        src="{{ $story['image'] }}" />
+                                                                        src="{{ $story->photoUrl }}" />
                                                                 </div>
                                                             @endif
                                                             <div class="timeline-item__card-content">
                                                                 <div class="timeline-item__meta">
                                                                     <div class="timeline-item__meta-content">
-                                                                        {{ $story['date'] }}</div>
+                                                                        {{ $story->date }}</div>
                                                                 </div>
-                                                                <h5 class="timeline-item__card-title">{{ $story['title'] }}</h5>
+                                                                <h5 class="timeline-item__card-title">{{ $story->title }}</h5>
                                                                 <div class="timeline-item__card-desc">
-                                                                    {{ $story['description'] }}</div>
+                                                                    {{ $story->description }}</div>
                                                             </div>
                                                         </div>
                                                         <div class="timeline-item__card-arrow"></div>
@@ -3247,7 +2831,7 @@
                                                         </div>
                                                     </div>
                                                     <div class="timeline-item__meta">
-                                                        <div class="timeline-item__meta-content">{{ $story['date'] }}</div>
+                                                        <div class="timeline-item__meta-content">{{ $story->date }}</div>
                                                     </div>
                                                 </div>
                                             @endforeach
@@ -3260,7 +2844,7 @@
                 @endif
 
                 <!-- 10. Wedding Gift Section (6ca44354 / #gift) -->
-                @if($showGift)
+                @if($wedding->gift->enabled)
                     <div id="gift"
                         class="has_eae_slider elementor-element elementor-element-6ca44354 e-con-full e-flex e-con e-child"
                         data-e-type="container" data-element_type="container" data-id="6ca44354">
@@ -3288,7 +2872,7 @@
                             </div>
 
                             <!-- Gift Physical Address Card -->
-                            @if(!empty($giftAddress))
+                            @if($wedding->gift->address !== '')
                                 <div class="haven-bank-card haven-bank-card--address">
                                     <div class="haven-bank-card__top">
                                         <div class="haven-bank-card__logo haven-bank-card__logo--icon">
@@ -3298,12 +2882,12 @@
                                     </div>
                                     <div class="haven-bank-card__body">
                                         <p class="haven-bank-card__label">Nama Penerima</p>
-                                        <p class="haven-bank-card__name">{{ $giftRecipient }}</p>
+                                        <p class="haven-bank-card__name">{{ $wedding->gift->recipient }}</p>
                                         <p class="haven-bank-card__label">Alamat Penerima</p>
-                                        <p class="haven-bank-card__name haven-bank-card__address">{{ $giftAddress }}</p>
+                                        <p class="haven-bank-card__name haven-bank-card__address">{{ $wedding->gift->address }}</p>
                                     </div>
                                     <div class="haven-bank-card__actions">
-                                        <button type="button" @click.prevent="copyToClipboard(@js($giftAddress))"
+                                        <button type="button" @click.prevent="copyToClipboard(@js($wedding->gift->address))"
                                             class="elementor-button haven-bank-card__copy">
                                             <span class="elementor-button-content-wrapper">
                                                 <span><i aria-hidden="true" class="far fa-copy"></i></span>
@@ -3315,35 +2899,29 @@
                             @endif
 
                             <!-- Dynamic Bank Account Cards (282adc1c) -->
-                            @foreach($bankAccounts as $bIdx => $account)
-                                @php
-                                    $bankLogo = $resolveBankLogo($account['bank'] ?? '');
-                                    $bankBadge = $bankLogo ? null : $resolveBankBadge($account['bank'] ?? '');
-                                    $accNumber = (string) ($account['account_number'] ?? '');
-                                    $accNumberDisplay = trim(chunk_split(preg_replace('/\s+/', '', $accNumber), 4, ' '));
-                                    $accName = (string) ($account['account_name'] ?? $coupleTitle);
-                                @endphp
+                            @foreach($wedding->gift->accounts as $bIdx => $account)
                                 <div class="haven-bank-card" wire:key="bank-{{ $bIdx }}">
                                     <div class="haven-bank-card__top">
                                         <div class="haven-bank-card__logo">
-                                            @if($bankLogo)
-                                                <img alt="{{ $account['bank'] ?? 'Bank' }}" loading="lazy" src="{{ $bankLogo }}" />
+                                            @if($account->logoUrl)
+                                                <img alt="{{ $account->bank ?? 'Bank' }}" loading="lazy" src="{{ $account->logoUrl }}" />
                                             @else
+                                                @php $brand = $account->brand(); @endphp
                                                 <span class="haven-bank-wordmark"
-                                                    style="--bank-bg: {{ $bankBadge['bg'] }}; --bank-fg: {{ $bankBadge['fg'] }}; --bank-accent: {{ $bankBadge['accent'] }};">{{ $bankBadge['label'] }}</span>
+                                                    style="--bank-bg: {{ $brand->background }}; --bank-fg: {{ $brand->foreground }}; --bank-accent: {{ $brand->accent }};">{{ $brand->label }}</span>
                                             @endif
                                         </div>
                                         <span class="haven-bank-card__chip" aria-hidden="true"></span>
                                     </div>
                                     <div class="haven-bank-card__body">
                                         <p class="haven-bank-card__label">No. Rekening</p>
-                                        <p class="haven-bank-card__number">{{ $accNumberDisplay }}</p>
+                                        <p class="haven-bank-card__number">{{ $account->groupedNumber() }}</p>
                                         <p class="haven-bank-card__label">Atas Nama</p>
-                                        <p class="haven-bank-card__name">{{ $accName }}</p>
+                                        <p class="haven-bank-card__name">{{ $account->holder }}</p>
                                     </div>
-                                    @if($accNumber !== '')
+                                    @if($account->number !== '')
                                         <div class="haven-bank-card__actions">
-                                            <button type="button" @click.prevent="copyToClipboard(@js(preg_replace('/\s+/', '', $accNumber)))"
+                                            <button type="button" @click.prevent="copyToClipboard(@js($account->plainNumber()))"
                                                 class="elementor-button haven-bank-card__copy">
                                                 <span class="elementor-button-content-wrapper">
                                                     <span><i aria-hidden="true" class="far fa-copy"></i></span>
@@ -3359,7 +2937,7 @@
                 @endif
 
                 <!-- 11. Best Wishes / RSVP Section (62b59e6f / #rsvp) -->
-                @if($showRsvp)
+                @if($wedding->showRsvp)
                     <div id="rsvp"
                         class="has_eae_slider elementor-element elementor-element-62b59e6f e-con-full e-flex e-con e-child"
                         data-e-type="container" data-element_type="container" data-id="62b59e6f">
@@ -3384,11 +2962,11 @@
                                         <a href="#rsvp" @click.prevent
                                             class="saic-link saic-icon-link saic-icon-link-true">
                                             <i class="far fa-comments" style="margin-right: 6px; color: #AC873C;"></i>
-                                            <span style="font-weight: 600; color: #1F1813;">{{ $wishesCount }}</span>
+                                            <span style="font-weight: 600; color: #1F1813;">{{ $totalWishesCount }}</span>
                                             <span style="color: #1F1813;">Ucapan</span>
                                             <span style="margin: 0 8px; color: #C8BAAC;">|</span>
                                             <i class="fas fa-user-check" style="margin-right: 6px; color: #AC873C;"></i>
-                                            <span style="font-weight: 600; color: #1F1813;">{{ $rsvpAttendingGuests }}</span>
+                                            <span style="font-weight: 600; color: #1F1813;">{{ $attendingGuestsCount }}</span>
                                             <span style="color: #1F1813;">Tamu Hadir</span>
                                         </a>
                                     </div>
@@ -3463,7 +3041,7 @@
 
                                     <!-- Wishes Feed -->
                                     <ul class="saic-container-comments">
-                                        @forelse ($wishesList as $wish)
+                                        @forelse ($wishes as $wish)
                                             <li class="saic-item-comment" wire:key="wish-{{ $wish->id }}">
                                                 <div style="display: flex; align-items: flex-start; gap: 10px;">
                                                     <div
@@ -3516,7 +3094,7 @@
                     </div>
                 @endif
 
-                @if($showTurutMengundang)
+                @if($wedding->showTurutMengundang)
                     <!-- 12. Turut Mengundang Section (45bee847 -> 1327ef11) -->
                     <div class="has_eae_slider elementor-element elementor-element-45bee847 e-con-full e-flex e-con e-child"
                         data-e-type="container" data-element_type="container" data-id="45bee847">
@@ -3537,18 +3115,18 @@
                             <div class="elementor-element elementor-element-561d488e elementor-widget elementor-widget-text-editor"
                                 data-widget_type="text-editor.default"
                                 style="text-align: center; font-family: 'Caudex', serif; font-size: 14px; line-height: 1.8; color: #1F1813;">
-                                @if($turutMengundangText !== '')
-                                    {!! nl2br(e($turutMengundangText)) !!}
-                                @elseif($nameOrder === 'bride_first')
+                                @if($wedding->turutMengundang)
+                                    {!! nl2br(e($wedding->turutMengundang)) !!}
+                                @elseif($wedding->couple->brideFirst)
                                     <strong>Keluarga Besar Mempelai Wanita</strong><br />
-                                    {{ $brideParents }}<br /><br />
+                                    {{ $wedding->couple->bride->parents }}<br /><br />
                                     <strong>Keluarga Besar Mempelai Pria</strong><br />
-                                    {{ $groomParents }}
+                                    {{ $wedding->couple->groom->parents }}
                                 @else
                                     <strong>Keluarga Besar Mempelai Pria</strong><br />
-                                    {{ $groomParents }}<br /><br />
+                                    {{ $wedding->couple->groom->parents }}<br /><br />
                                     <strong>Keluarga Besar Mempelai Wanita</strong><br />
-                                    {{ $brideParents }}
+                                    {{ $wedding->couple->bride->parents }}
                                 @endif
                             </div>
                         </div>
@@ -3558,12 +3136,12 @@
                 <!-- 13. Closing Section (6e39e63b) -->
                 <div class="has_eae_slider elementor-element elementor-element-6e39e63b e-con-full e-flex e-con e-child"
                     data-e-type="container" data-element_type="container" data-id="6e39e63b">
-                    @if($closingPhotoUrl)
+                    @if($wedding->closingPhotoUrl)
                         <div class="elementor-element elementor-element-3840bd33 elementor-widget elementor-widget-image"
                             data-widget_type="image.default">
                             <div class="haven-closing-frame">
-                                <img alt="{{ $coupleTitle }}" class="attachment-full size-full wp-image-2008"
-                                    loading="lazy" decoding="async" src="{{ $closingPhotoUrl }}" />
+                                <img alt="{{ $wedding->cover->title }}" class="attachment-full size-full wp-image-2008"
+                                    loading="lazy" decoding="async" src="{{ $wedding->closingPhotoUrl }}" />
                             </div>
                         </div>
                     @endif
@@ -3576,7 +3154,7 @@
                     <div class="elementor-element elementor-element-5feb91c1 custom-font-closing elementor-invisible elementor-widget elementor-widget-heading"
                         data-settings='{"_animation":"fadeInUp","_animation_mobile":"zoomIn"}'
                         data-widget_type="heading.default">
-                        <h2 class="elementor-heading-title elementor-size-default haven-one-line">{{ $coupleTitle }}</h2>
+                        <h2 class="elementor-heading-title elementor-size-default haven-one-line">{{ $wedding->cover->title }}</h2>
                     </div>
                 </div>
 
@@ -3623,7 +3201,7 @@
     <!-- Right-Edge Luxury Control Pill (matching pill.css .zipill-panel.zipill-luxury) -->
     <div class="zipill-panel zipill-luxury zipill-live" data-side="right" role="group" aria-label="Kontrol undangan"
         x-show="isOpened" x-transition.opacity style="display: none;">
-        @if($photoboothEnabled)
+        @if($wedding->photobooth->enabled)
             <!-- Photobooth -->
             <button type="button" class="zipill-button" data-action="camera" data-tooltip="Photobooth"
                 @click="$dispatch('open-photobooth')" title="Photobooth" aria-label="Buka photobooth">
@@ -3677,7 +3255,7 @@
         </button>
     </div>
 
-    @if($photoboothEnabled)
+    @if($wedding->photobooth->enabled)
         <!-- Guest Photobooth (camera + invitation frame) -->
         <div x-data="havenPhotobooth(@js($photoboothConfig))" x-on:open-photobooth.window="open()"
             x-on:keydown.escape.window="if (isOpen) close()">
@@ -3761,7 +3339,7 @@
         <a href="#couple" @click.prevent="scrollTo('#couple')" class="dock-btn" title="Mempelai">
             <i class="fas fa-heart"></i><span>Pasangan</span>
         </a>
-        @if($showCountdown)
+        @if($wedding->countdown->enabled)
             <a href="#countdown" @click.prevent="scrollTo('#countdown')" class="dock-btn" title="Waktu">
                 <i class="fas fa-clock"></i><span>Waktu</span>
             </a>
@@ -3769,22 +3347,22 @@
         <a href="#events" @click.prevent="scrollTo('#events')" class="dock-btn" title="Acara">
             <i class="fas fa-calendar-alt"></i><span>Acara</span>
         </a>
-        @if($showGallery)
+        @if($wedding->gallery->isVisible())
             <a href="#gallery" @click.prevent="scrollTo('#gallery')" class="dock-btn" title="Galeri">
                 <i class="fas fa-images"></i><span>Galeri</span>
             </a>
         @endif
-        @if($showLoveStory)
+        @if($wedding->stories !== [])
             <a href="#story" @click.prevent="scrollTo('#story')" class="dock-btn" title="Kisah">
                 <i class="fas fa-book-open"></i><span>Cerita</span>
             </a>
         @endif
-        @if($showGift)
+        @if($wedding->gift->enabled)
             <a href="#gift" @click.prevent="scrollTo('#gift')" class="dock-btn" title="Kado">
                 <i class="fas fa-gift"></i><span>Kado</span>
             </a>
         @endif
-        @if($showRsvp)
+        @if($wedding->showRsvp)
             <a href="#rsvp" @click.prevent="scrollTo('#rsvp')" class="dock-btn" title="RSVP & Ucapan">
                 <i class="fas fa-envelope-open-text"></i><span>RSVP</span>
             </a>

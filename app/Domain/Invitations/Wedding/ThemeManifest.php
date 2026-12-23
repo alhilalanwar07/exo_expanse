@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Domain\Invitations\Wedding;
+
+use InvalidArgumentException;
+
+/**
+ * What a theme brings along besides its Blade view: assets and demo content.
+ * Defined per theme in config/wedding-themes.php.
+ */
+final readonly class ThemeManifest
+{
+    /** @param  array<string, mixed>  $config */
+    public function __construct(public string $slug, private array $config) {}
+
+    public static function for(string $slug): self
+    {
+        return new self($slug, config('wedding-themes.'.$slug)
+            ?? throw new InvalidArgumentException("Tema [{$slug}] belum terdaftar di config/wedding-themes.php."));
+    }
+
+    public function asset(string $path): string
+    {
+        return asset($this->path($path));
+    }
+
+    public function assetFile(string $path): string
+    {
+        return public_path($this->path($path));
+    }
+
+    public function musicUrl(): ?string
+    {
+        return $this->optionalAsset($this->config['music'] ?? null);
+    }
+
+    /**
+     * Photo shown only in the demo, never on a customer's invitation.
+     */
+    public function demoPhoto(string $slot): ?string
+    {
+        return $this->optionalAsset($this->config['demo'][$slot] ?? null);
+    }
+
+    /** @return list<string> Paths relative to the theme's asset folder */
+    public function demoGallery(): array
+    {
+        return $this->config['demo']['gallery'] ?? [];
+    }
+
+    /** @return list<string> */
+    public function demoStoryPhotos(): array
+    {
+        return array_map($this->asset(...), $this->config['demo']['stories'] ?? []);
+    }
+
+    /**
+     * The first logo whose key occurs in the bank name, so list specific names first.
+     */
+    public function bankLogo(string $bankName): ?string
+    {
+        foreach ($this->config['bank_logos'] ?? [] as $needle => $path) {
+            if (str_contains(strtolower($bankName), $needle)) {
+                return $this->asset($path);
+            }
+        }
+
+        return null;
+    }
+
+    private function optionalAsset(?string $path): ?string
+    {
+        return $path === null ? null : $this->asset($path);
+    }
+
+    private function path(string $path): string
+    {
+        return 'themes/'.$this->slug.'/assets/'.$path;
+    }
+}

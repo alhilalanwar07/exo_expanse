@@ -4,6 +4,7 @@ namespace App\Livewire\Themes\Concerns;
 
 use App\Models\Invitation;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 
@@ -56,6 +57,17 @@ trait InteractsWithThemeInvitation
 
             return;
         }
+
+        // Generous on purpose: many guests share one address on mobile networks.
+        $limiterKey = 'theme-rsvp:'.$this->invitation->id.':'.request()->ip();
+
+        if (RateLimiter::tooManyAttempts($limiterKey, maxAttempts: 20)) {
+            $this->addError('rsvpMessage', 'Terlalu banyak ucapan terkirim. Silakan coba lagi sebentar lagi.');
+
+            return;
+        }
+
+        RateLimiter::hit($limiterKey, decaySeconds: 60);
 
         $this->invitation->wishes()->create([
             'name' => $this->rsvpName,
