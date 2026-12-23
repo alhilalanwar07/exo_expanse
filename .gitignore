@@ -29,6 +29,7 @@ test.php
 !/tests/Feature/
 /tests/Feature/*
 !/tests/Feature/Themes/
+!/tests/Feature/DatabaseConnectionTest.php
 /mobile
 Homestead.json
 Homestead.yaml
