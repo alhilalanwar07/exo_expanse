@@ -1878,9 +1878,9 @@ body {
             },
             saveToCalendar() {
                 @php $order = $invitation->custom_styles['name_order'] ?? 'groom_first'; @endphp
-                const title = '{{ $order === 'bride_first' ? $invitation->bride_nickname . ' & ' . $invitation->groom_nickname : $invitation->groom_nickname . ' & ' . $invitation->bride_nickname }} Wedding';
+                const title = @js(($order === 'bride_first' ? $invitation->bride_nickname . ' & ' . $invitation->groom_nickname : $invitation->groom_nickname . ' & ' . $invitation->bride_nickname).' Wedding');
                 const dates = '{{ $invitation->googleCalendarDates('primary', 3) }}';
-                const location = '{{ $invitation->akad_venue }}';
+                const location = @js((string) $invitation->akad_venue);
                 const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${dates}&location=${encodeURIComponent(location)}`;
                 window.open(url, '_blank');
             }
@@ -2174,7 +2174,7 @@ body {
             </div>
             <div class="max-w-lg mx-auto gallery-grid">
                 @foreach($invitation->photos as $photo)
-                <div class="gallery-item" @click="openLightbox('{{ $photo->url }}', '{{ $photo->caption ?? '' }}')">
+                <div class="gallery-item" @click="openLightbox(@js($photo->url), @js($photo->caption ?? ''))">
                     <img src="{{ $photo->url }}" alt="{{ $photo->caption ?? 'Gallery' }}" loading="lazy">
                 </div>
                 @endforeach
@@ -2272,7 +2272,7 @@ body {
                                 <p class="gift-card-name">a.n {{ $account['account_name'] }}</p>
                             </div>
                         </div>
-                        <button @click="navigator.clipboard.writeText('{{ $account['account_number'] }}'); copied = true; setTimeout(() => copied = false, 2000)" 
+                        <button @click="navigator.clipboard.writeText(@js($account['account_number'])); copied = true; setTimeout(() => copied = false, 2000)" 
                                 class="copy-btn" :class="{ 'copied': copied }">
                             <svg x-show="!copied" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                             <svg x-show="copied" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
@@ -2292,7 +2292,7 @@ body {
                                 <p class="gift-card-name">a.n {{ $invitation->bank_holder }}</p>
                             </div>
                         </div>
-                        <button @click="navigator.clipboard.writeText('{{ $invitation->bank_account }}'); copied = true; setTimeout(() => copied = false, 2000)" 
+                        <button @click="navigator.clipboard.writeText(@js($invitation->bank_account)); copied = true; setTimeout(() => copied = false, 2000)" 
                                 class="copy-btn" :class="{ 'copied': copied }">
                             <svg x-show="!copied" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                             <svg x-show="copied" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
@@ -2315,7 +2315,7 @@ body {
         <section id="rsvp" class="rsvp-section"
             x-data="{
                 invitationId: {{ $invitation->id }},
-                name: '{{ request('kpd', '') }}',
+                name: @js((string) request('kpd')),
                 message: '',
                 status: 'confirmed',
                 pax: 1,

@@ -3,7 +3,7 @@
     audioPlaying: false,
     audioElement: null,
     activeSection: 'home',
-    guestName: '{{ $guestName ?? 'Tamu Undangan' }}',
+    guestName: @js($guestName ?? 'Tamu Undangan'),
     days: '00', hours: '00', minutes: '00', seconds: '00',
 
     init() {
@@ -771,7 +771,7 @@
                                         <p class="small mb-0 opacity-75">Atas Nama</p>
                                         <h5 class="fw-bold mb-0">{{ $acc['account_name'] }}</h5>
                                     </div>
-                                    <button class="btn btn-light btn-sm rounded-pill px-3 fw-bold text-primary-custom" @click="copyText('{{ $acc['account_number'] }}')">
+                                    <button class="btn btn-light btn-sm rounded-pill px-3 fw-bold text-primary-custom" @click="copyText(@js($acc['account_number']))">
                                         <i class="far fa-copy me-1"></i> Salin
                                     </button>
                                 </div>
@@ -796,7 +796,7 @@
         <section id="rsvp" class="py-5 bg-light-custom section-animated"
             x-data="{
                 invitationId: {{ $invitation->id }},
-                name: '{{ request('kpd', '') }}',
+                name: @js((string) request('kpd')),
                 message: '',
                 status: 'confirmed',
                 pax: 1,

@@ -66,16 +66,16 @@ class ThemeDeploymentController extends Controller
     }
 
     /**
-     * Add or update the Crimson Botanical theme in database and clear caches on hosting.
+     * Add or update the Flora Merah Marun theme in database and clear caches on hosting.
      */
     public function addCrimsonBotanicalTheme(Request $request)
     {
         // 1. Pastikan migrasi dan skema tabel `themes` lengkap di hosting
         $migrationStatus = $this->syncThemesSchema();
 
-        // 2. Data konfigurasi tema Crimson Botanical
+        // 2. Data konfigurasi tema Flora Merah Marun
         $themeData = [
-            'name' => 'Crimson Botanical',
+            'name' => 'Flora Merah Marun',
             'slug' => 'crimson-botanical',
             'view_file' => 'themes.crimson-botanical',
             'thumbnail_url' => '/themes/crimson-botanical/assets/thumbnail.jpg',
@@ -136,7 +136,7 @@ class ThemeDeploymentController extends Controller
             $filteredThemeData
         );
 
-        // 4. Hitung jumlah berkas aset public tema Crimson Botanical
+        // 4. Hitung jumlah berkas aset public tema Flora Merah Marun
         $publicAssetPath = public_path('themes/crimson-botanical/assets');
         $assetCount = File::isDirectory($publicAssetPath)
             ? count(File::files($publicAssetPath))
@@ -156,7 +156,7 @@ class ThemeDeploymentController extends Controller
         if ($request->wantsJson() || $request->query('format') === 'json') {
             return response()->json([
                 'status' => 'success',
-                'message' => 'Tema Crimson Botanical berhasil ditambahkan/diperbarui di hosting.',
+                'message' => 'Tema Flora Merah Marun berhasil ditambahkan/diperbarui di hosting.',
                 'theme' => [
                     'id' => $theme->id,
                     'name' => $theme->name,
@@ -177,7 +177,7 @@ class ThemeDeploymentController extends Controller
         <head>
             <meta charset='UTF-8'>
             <meta name='viewport' content='width=device-width, initial-scale=1.0'>
-            <title>Deployment Tema Crimson Botanical Berhasil</title>
+            <title>Deployment Tema Flora Merah Marun Berhasil</title>
             <style>
                 body {
                     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -270,7 +270,7 @@ class ThemeDeploymentController extends Controller
         <body>
             <div class='card'>
                 <div class='badge'>&#10003; DEPLOYMENT SUKSES</div>
-                <h1>Tema Crimson Botanical Siap Digunakan!</h1>
+                <h1>Tema Flora Merah Marun Siap Digunakan!</h1>
                 <p>Tema baru berhasil ditambahkan dan disinkronkan ke database hosting beserta konfigurasi dan berkas asetnya.</p>
                 <div class='details'>
                     <div class='details-row'><span class='details-label'>ID Tema:</span><span class='details-val'>".e((string) $theme->id)."</span></div>

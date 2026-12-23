@@ -300,7 +300,7 @@
                                 <div class="font-body text-sm text-slate-300 mb-6 font-bold uppercase italic">A/N {{ $account['account_holder'] ?? '' }}</div>
                                 
                                 <button 
-                                    @click="navigator.clipboard.writeText('{{ $account['account_number'] ?? '' }}'); copied = true; setTimeout(() => copied = false, 2000)"
+                                    @click="navigator.clipboard.writeText(@js($account['account_number'] ?? '')); copied = true; setTimeout(() => copied = false, 2000)"
                                     class="w-full py-3 rounded-full border border-white/20 text-xs font-bold uppercase tracking-widest hover:bg-white hover:text-slate-900 transition-all active:scale-95"
                                 >
                                     <span x-show="!copied">📋 Salin No. Rekening</span>
@@ -326,7 +326,7 @@
         </footer>
 
         {{-- Floating Music FAB --}}
-        @if($invitation->music_enabled && $invitation->music_url)
+        @if($invitation->musicUrl())
             <div x-data="{ playing: true }" class="fixed bottom-8 right-8 z-50">
                 <button 
                     @click="playing = !playing; $refs.audio.paused ? $refs.audio.play() : $refs.audio.pause()"
@@ -336,7 +336,7 @@
                     <span x-show="playing">🎵</span>
                     <span x-show="!playing">🔇</span>
                 </button>
-                <audio x-ref="audio" loop autoplay src="{{ img_url($invitation->music_url) }}"></audio>
+                <audio x-ref="audio" loop autoplay src="{{ $invitation->musicUrl() }}"></audio>
             </div>
         @endif
 

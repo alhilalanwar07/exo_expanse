@@ -732,9 +732,9 @@ body {
                 }
             },
             saveToCalendar() {
-                const title = 'Wedding of {{ $invitation->groom_nickname }} & {{ $invitation->bride_nickname }}';
+                const title = @js('Wedding of '.$invitation->groom_nickname.' & '.$invitation->bride_nickname);
                 const dates = '{{ $invitation->googleCalendarDates('primary', 3) }}';
-                const location = '{{ $invitation->akad_venue }}';
+                const location = @js((string) $invitation->akad_venue);
                 const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${dates}&location=${encodeURIComponent(location)}`;
                 window.open(url, '_blank');
             }
@@ -890,7 +890,7 @@ body {
             <div class="max-w-lg mx-auto reveal-on-scroll" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
                 @foreach($invitation->photos as $photo)
                 <div style="aspect-ratio: 1; border: 4px solid var(--bali-cream); box-shadow: 0 4px 10px rgba(0,0,0,0.1); cursor: pointer;" 
-                     @click="openLightbox('{{ $photo->url }}', '{{ $photo->caption ?? '' }}')">
+                     @click="openLightbox(@js($photo->url), @js($photo->caption ?? ''))">
                     <img src="{{ $photo->url }}" style="width: 100%; height: 100%; object-fit: cover;">
                 </div>
                 @endforeach
@@ -951,7 +951,7 @@ body {
                                 <p style="font-size: 0.9rem; opacity: 0.7;">a.n {{ $account['account_name'] }}</p>
                             </div>
                         </div>
-                        <button class="copy-btn" x-data="{ copied: false }" @click="navigator.clipboard.writeText('{{ $account['account_number'] }}'); copied=true; setTimeout(()=>copied=false, 2000)" :class="{'copied': copied}">
+                        <button class="copy-btn" x-data="{ copied: false }" @click="navigator.clipboard.writeText(@js($account['account_number'])); copied=true; setTimeout(()=>copied=false, 2000)" :class="{'copied': copied}">
                             <span x-text="copied ? 'TERSALIN' : 'SALIN NO. REKENING'"></span>
                         </button>
                     </div>
@@ -962,7 +962,7 @@ body {
                         <p style="font-weight: bold; color: var(--bali-gold);">{{ $invitation->bank_name }}</p>
                         <p style="font-family: monospace; font-size: 1.2rem;">{{ $invitation->bank_account }}</p>
                         <p style="opacity: 0.7; margin-bottom: 15px;">a.n {{ $invitation->bank_holder }}</p>
-                        <button class="copy-btn" @click="navigator.clipboard.writeText('{{ $invitation->bank_account }}')">SALIN</button>
+                        <button class="copy-btn" @click="navigator.clipboard.writeText(@js($invitation->bank_account))">SALIN</button>
                     </div>
                 @endif
             </div>
@@ -974,7 +974,7 @@ body {
         <section id="rsvp" class="section"
             x-data="{
                 invitationId: {{ $invitation->id }},
-                name: '{{ request('kpd', '') }}',
+                name: @js((string) request('kpd')),
                 message: '',
                 status: 'confirmed',
                 pax: 1,

@@ -163,5 +163,5 @@ Route::middleware('auth')->post('/logout', function () {
 Route::get('/i/demo', DemoPage::class)->name('invitation.demo')->middleware('allow.iframe');
 Route::get('/i/{slug}', ThemePage::class)->name('invitation.show');
 
-// Sinkronisasi Tema Crimson Botanical ke Database Hosting
+// Sinkronisasi Tema Flora Merah Marun ke Database Hosting
 Route::get('/add-cb', [ThemeDeploymentController::class, 'addCrimsonBotanicalTheme'])->name('deploy.crimson-botanical');

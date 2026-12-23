@@ -886,9 +886,9 @@ body {
 
             {{-- Save Calendar --}}
             <button class="save-date-btn animate-fade-up" style="animation-delay: 0.3s;" @click="
-                const title = '{{ $order === 'bride_first' ? $invitation->bride_nickname . ' & ' . $invitation->groom_nickname : $invitation->groom_nickname . ' & ' . $invitation->bride_nickname }} Wedding';
+                const title = @js(($order === 'bride_first' ? $invitation->bride_nickname . ' & ' . $invitation->groom_nickname : $invitation->groom_nickname . ' & ' . $invitation->bride_nickname).' Wedding');
                 const dates = '{{ $invitation->googleCalendarDates('primary', 3) }}';
-                const location = '{{ $invitation->akad_venue }}';
+                const location = @js((string) $invitation->akad_venue);
                 window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${dates}&location=${encodeURIComponent(location)}`, '_blank');
             ">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
@@ -1024,7 +1024,7 @@ body {
                                 <span style="font-size: 0.7rem; opacity: 0.8;">Account Name</span><br>
                                 <span>{{ $account['account_name'] }}</span>
                             </div>
-                            <div x-data="{ copied: false }" @click="navigator.clipboard.writeText('{{ $account['account_number'] }}'); copied=true; setTimeout(()=>copied=false, 2000)" class="copy-pill">
+                            <div x-data="{ copied: false }" @click="navigator.clipboard.writeText(@js($account['account_number'])); copied=true; setTimeout(()=>copied=false, 2000)" class="copy-pill">
                                 <span x-text="copied ? 'Copied' : 'Copy'"></span>
                                 <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                             </div>
@@ -1043,7 +1043,7 @@ body {
                                 <span style="font-size: 0.7rem; opacity: 0.8;">Account Name</span><br>
                                 <span>{{ $invitation->bank_holder }}</span>
                             </div>
-                            <div x-data="{ copied: false }" @click="navigator.clipboard.writeText('{{ $invitation->bank_account }}'); copied=true; setTimeout(()=>copied=false, 2000)" class="copy-pill">
+                            <div x-data="{ copied: false }" @click="navigator.clipboard.writeText(@js($invitation->bank_account)); copied=true; setTimeout(()=>copied=false, 2000)" class="copy-pill">
                                 <span x-text="copied ? 'Copied' : 'Copy'"></span>
                                 <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                             </div>
@@ -1059,7 +1059,7 @@ body {
         <section id="rsvp" class="section" style="background: white;"
             x-data="{
                 invitationId: {{ $invitation->id }},
-                name: '{{ request('kpd', '') }}',
+                name: @js((string) request('kpd')),
                 message: '',
                 status: 'confirmed',
                 pax: 1,

@@ -27,7 +27,7 @@
     ];
 
     $styles = $invitation->custom_styles ?? [];
-    $colors = $invitation->custom_colors ?? [];
+    $colors = $invitation->chosenColors();
     $eventType = $invitation->event_type ?? ($styles['event_type'] ?? 'both');
     $nameOrder = $styles['name_order'] ?? 'groom_first';
 
@@ -1637,7 +1637,7 @@
                                         @endif
 
                                         @if($accNum !== '')
-                                            <button type="button" @click="copyText(@js($accNum), 'Nomor rekening {{ $bankName }}')" class="wl-btn wl-btn-primary">
+                                            <button type="button" @click="copyText(@js($accNum), @js('Nomor rekening '.$bankName))" class="wl-btn wl-btn-primary">
                                                 <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
                                                 <span>Salin Nomor</span>
                                             </button>

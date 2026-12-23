@@ -443,7 +443,7 @@
         
         if (navigator.mediaSession) {
             navigator.mediaSession.metadata = new MediaMetadata({ 
-                title: '{{ $invitation->groom_nickname }} & {{ $invitation->bride_nickname }}',
+                title: @js($invitation->groom_nickname.' & '.$invitation->bride_nickname),
                 artist: 'Wedding Celebration'
             });
         }
@@ -717,10 +717,10 @@
                         }
                     },
                     saveToCalendar() {
-                        const title = 'Wedding of ' + '{{ $invitation->groom_nickname }}' + ' & ' + '{{ $invitation->bride_nickname }}';
+                        const title = 'Wedding of ' + @js($invitation->groom_nickname) + ' & ' + @js($invitation->bride_nickname);
                         const dates = '{{ $invitation->googleCalendarDates('primary', 3) }}';
-                        const details = 'Celebrating the wedding of ' + '{{ $invitation->groom_nickname }}' + ' and ' + '{{ $invitation->bride_nickname }}';
-                        const location = '{{ $invitation->akad_venue }}';
+                        const details = 'Celebrating the wedding of ' + @js($invitation->groom_nickname) + ' and ' + @js($invitation->bride_nickname);
+                        const location = @js((string) $invitation->akad_venue);
                         const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${dates}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(location)}`;
                         window.open(url, '_blank');
                     }
@@ -889,7 +889,7 @@
                                 <p class="font-mono text-lg md:text-xl font-bold text-brown tracking-wider select-all">{{ $account['account_number'] }}</p>
                             </div>
                             <p class="text-xs md:text-sm text-gray-600 mb-5 uppercase tracking-wider font-semibold">a.n {{ $account['account_name'] }}</p>
-                            <button @click="navigator.clipboard.writeText('{{ $account['account_number'] }}'); copied = true; setTimeout(() => copied = false, 2000)"
+                            <button @click="navigator.clipboard.writeText(@js($account['account_number'])); copied = true; setTimeout(() => copied = false, 2000)"
                                     type="button" aria-label="Copy bank account number"
                                     class="w-full bg-[var(--java-brown)] text-gold px-4 py-2 md:py-3 rounded-full text-[10px] md:text-xs uppercase tracking-widest font-bold transition focus:outline-gold focus:outline-offset-2">
                                 <span x-text="copied ? '✓ Tersalin' : 'Salin Nomor'"></span>
@@ -908,7 +908,7 @@
         <section id="rsvp" class="section bg-[#2D1B0E] text-[#F9F6F0]"
             x-data="{
                 invitationId: {{ $invitation->id }},
-                name: '{{ request('kpd', '') }}',
+                name: @js((string) request('kpd')),
                 message: '',
                 status: 'confirmed',
                 pax: 1,
