@@ -8,10 +8,25 @@
       "app.css"
     ]
   },
+  "resources/css/themes/royal-gold.css": {
+    "file": "assets/royal-gold-CBVRSb4f.css",
+    "src": "resources/css/themes/royal-gold.css",
+    "isEntry": true,
+    "name": "royal-gold",
+    "names": [
+      "royal-gold.css"
+    ]
+  },
   "resources/js/app.js": {
     "file": "assets/app-DIuewKhF.js",
     "name": "app",
     "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/themes/wedding/index.js": {
+    "file": "assets/index-DBr13r8T.js",
+    "name": "index",
+    "src": "resources/js/themes/wedding/index.js",
     "isEntry": true
   }
 }

@@ -19,6 +19,11 @@ final readonly class EventData
         return $this->date?->locale('id')->isoFormat('dddd');
     }
 
+    public function monthYear(): ?string
+    {
+        return $this->date?->locale('id')->isoFormat('MMMM Y');
+    }
+
     public function longDate(): ?string
     {
         return $this->date?->locale('id')->isoFormat('D MMMM Y');

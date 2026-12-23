@@ -9,6 +9,8 @@ final readonly class BankBrand
 {
     /** Needle in the bank name => [label, background, foreground, accent] */
     private const BRANDS = [
+        'bca' => ['BCA', '#0060AF', '#FFFFFF', '#FFFFFF'],
+        'bni' => ['BNI', '#00677F', '#FFFFFF', '#F15A23'],
         'bri' => ['BRI', '#00529C', '#FFFFFF', '#F37021'],
         'mandiri' => ['mandiri', '#003D79', '#FFFFFF', '#FFB700'],
         'bsi' => ['BSI', '#00A39D', '#FFFFFF', '#F8AD3C'],

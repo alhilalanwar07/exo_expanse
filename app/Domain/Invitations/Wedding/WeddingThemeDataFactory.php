@@ -73,7 +73,7 @@ class WeddingThemeDataFactory
                 nickname: $invitation->groom_nickname ?: 'Diky',
                 fullName: $invitation->groom_name ?: 'M. Diky Alhafizh',
                 parents: $this->parents($invitation->groom_father, $invitation->groom_mother),
-                childOrder: trim($this->style($invitation, 'groom_child_order')) ?: 'Putra Pertama Dari',
+                childOrder: trim($this->style($invitation, 'groom_child_order')),
                 photoUrl: $this->photo($invitation, $theme, $invitation->groom_photo, 'groom'),
                 instagram: $this->instagram($invitation->instagram_groom),
             ),
@@ -82,7 +82,7 @@ class WeddingThemeDataFactory
                 nickname: $invitation->bride_nickname ?: 'Yuni',
                 fullName: $invitation->bride_name ?: 'Tri Wahyuni',
                 parents: $this->parents($invitation->bride_father, $invitation->bride_mother),
-                childOrder: trim($this->style($invitation, 'bride_child_order')) ?: 'Putri Pertama Dari',
+                childOrder: trim($this->style($invitation, 'bride_child_order')),
                 photoUrl: $this->photo($invitation, $theme, $invitation->bride_photo, 'bride'),
                 instagram: $this->instagram($invitation->instagram_bride),
             ),
@@ -111,6 +111,10 @@ class WeddingThemeDataFactory
                 'details' => 'Undangan Pernikahan '.$couple->groom->fullName.' & '.$couple->bride->fullName,
                 'location' => $this->mainAddress($invitation),
             ]),
+            hasDate: $this->isDemo($invitation)
+                || $invitation->akad_date
+                || $invitation->resepsi_date
+                || $this->style($invitation, 'event_date') !== '',
         );
     }
 
@@ -324,7 +328,7 @@ class WeddingThemeDataFactory
 
     private function parents(?string $father, ?string $mother): string
     {
-        return WeddingTypeDefinition::formatParentNames($father, $mother, 'Bpk. Lorem & Ibu Lorema');
+        return WeddingTypeDefinition::formatParentNames($father, $mother, '');
     }
 
     private function instagram(?string $handle): string
