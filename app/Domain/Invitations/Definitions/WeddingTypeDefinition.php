@@ -168,7 +168,7 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
             : $groomBlock."\n\n".$brideBlock;
     }
 
-    protected static function formatParentNames(?string $father, ?string $mother, string $fallback): string
+    public static function formatParentNames(?string $father, ?string $mother, string $fallback): string
     {
         $f = trim((string) $father);
         $m = trim((string) $mother);
