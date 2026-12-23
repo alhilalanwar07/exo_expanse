@@ -1,0 +1,688 @@
+/*
+ * Pernikahan Walasuji: the woven bamboo gate of a Bugis wedding stands on both sides of the
+ * cover and slides open on a phinisi at sea. Inside, cut-cornered songket cards lie on lippa
+ * sabbe silk, and the couple look out of a diamond of plaited gold.
+ */
+@import './core.css';
+
+.wt {
+    --wt-radius: 0.5rem;
+    --wt-space: calc(3.25rem + 3 * var(--wt-unit));
+    --wt-gutter: 1.25rem;
+
+    --wl-warm: color-mix(in srgb, var(--theme-primary) 30%, #d8323f);
+    --wl-gradient: linear-gradient(135deg, var(--wl-warm), color-mix(in srgb, var(--wl-warm) 45%, var(--theme-primary)));
+    --wl-gold: linear-gradient(90deg, var(--theme-accent), var(--theme-deep-accent), var(--theme-accent));
+    --wl-soft: color-mix(in srgb, var(--theme-primary) 8%, var(--theme-surface));
+
+    /* Cut corners: large for cards and photos, small for what sits on them */
+    --wl-cut: polygon(
+        1rem 0, calc(100% - 1rem) 0, 100% 1rem, 100% calc(100% - 1rem),
+        calc(100% - 1rem) 100%, 1rem 100%, 0 calc(100% - 1rem), 0 1rem
+    );
+    --wl-cut-small: polygon(
+        0.6rem 0, calc(100% - 0.6rem) 0, 100% 0.6rem, 100% calc(100% - 0.6rem),
+        calc(100% - 0.6rem) 100%, 0.6rem 100%, 0 calc(100% - 0.6rem), 0 0.6rem
+    );
+    --wl-pill: polygon(0.5rem 0, calc(100% - 0.5rem) 0, 100% 50%, calc(100% - 0.5rem) 100%, 0.5rem 100%, 0 50%);
+    --wl-diamond: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.wt-button,
+.wt-toolbar,
+.wt-cover__guest {
+    clip-path: var(--wl-cut-small);
+}
+
+.wt-hero__date,
+.wt-event__time,
+.wt-story__date {
+    clip-path: var(--wl-pill);
+}
+
+.wt-gallery__grid > a,
+.wt-gallery__grid img,
+.wt-quote .wt-photo {
+    clip-path: var(--wl-cut);
+}
+
+.wt-button {
+    border: 0;
+    border-radius: 0;
+    background: var(--wl-soft);
+    font-weight: 700;
+}
+
+.wt-button--solid {
+    background: var(--wl-gradient);
+    color: var(--theme-surface);
+}
+
+/* An outline outside the cut corners would be cut off with them */
+.wt-button:focus-visible,
+.wt-gallery__grid > a:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: -5px;
+}
+
+/* Cover: the sea at dusk behind the gate */
+.wt-cover {
+    transition-delay: 1100ms;
+}
+
+.wt-cover__board {
+    background:
+        linear-gradient(rgb(41 3 8 / 0.62), rgb(41 3 8 / 0.5) 50%, rgb(41 3 8 / 0.82)),
+        var(--theme-ornament-sky) center / cover,
+        var(--theme-deep);
+    transition: opacity 800ms 300ms;
+}
+
+/* The couple's own photo tints the sky */
+.wt-cover__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.26;
+    mix-blend-mode: luminosity;
+    pointer-events: none;
+}
+
+.wt-frame {
+    inset: 0;
+}
+
+.wt-frame > i,
+.wt-frame > i:nth-child(n) {
+    inset: 0 auto auto 0;
+    width: clamp(2.25rem, 10 * var(--wt-unit), 3rem);
+    height: 100%;
+    aspect-ratio: auto;
+    background: var(--theme-ornament-pillar) 0 0 / 100% 100%;
+    mask: none;
+    transform: none;
+    transition: transform 950ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.wt-frame > i:nth-child(2) {
+    inset: 0 0 auto auto;
+    transform: scaleX(-1);
+}
+
+.wt-frame > i:nth-child(3) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 900 / 410;
+    background-image: var(--theme-ornament-canopy);
+}
+
+.wt-frame > i:nth-child(4) {
+    inset: auto 0 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 900 / 450;
+    background-image: var(--theme-ornament-crest);
+}
+
+.wt.is-open .wt-frame > i:nth-child(1) {
+    transform: translateX(-120%);
+}
+
+.wt.is-open .wt-frame > i:nth-child(2) {
+    transform: translateX(120%) scaleX(-1);
+}
+
+/* The gate belongs to the cover only */
+.wt-hero .wt-frame > i:nth-child(-n + 2) {
+    display: none;
+}
+
+.wt-cover__content {
+    position: relative;
+    gap: clamp(0.6rem, 1.8vh, 1rem);
+    padding-inline: clamp(3rem, 14 * var(--wt-unit), 4.25rem);
+}
+
+.wt-cover__content::before,
+.wt-closing .wt-section__body::before {
+    content: '';
+    width: 4.5rem;
+    aspect-ratio: 1;
+    background: var(--theme-ornament-bosara) center / contain no-repeat;
+}
+
+.wt-cover__subtitle,
+.wt-hero__subtitle {
+    color: var(--theme-heading);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+/* Bugis for the wedding celebration */
+.wt-cover__subtitle::before {
+    content: 'Mappabotting';
+    display: block;
+    margin-bottom: 0.15rem;
+    font: italic 600 1.25rem/1.3 var(--theme-font-heading);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.wt-cover__names,
+.wt-hero__names {
+    color: var(--theme-on-deep);
+    font-weight: 700;
+    text-shadow: 0 2px 14px rgb(0 0 0 / 0.55);
+}
+
+.wt-cover__names {
+    font-size: clamp(2.25rem, 11 * var(--wt-unit), 3rem);
+    line-height: 1.15;
+}
+
+.wt-cover__guest {
+    width: 100%;
+    max-width: 18rem;
+    padding: 0.8rem 1.1rem;
+    border-block: 2px solid var(--theme-accent);
+    border-top-color: var(--wl-warm);
+    background: rgb(255 255 255 / 0.94);
+    color: var(--wt-light-muted);
+    font-size: 0.8125rem;
+}
+
+.wt-cover__guest-name {
+    color: var(--wt-light-heading);
+    font-size: 1.375rem;
+    font-weight: 700;
+}
+
+/* Hero: the ship comes in from the left once the gate is open */
+.wt-hero {
+    overflow: hidden;
+    background:
+        linear-gradient(to top, var(--theme-bg), transparent 5.5rem),
+        linear-gradient(rgb(41 3 8 / 0.55), rgb(41 3 8 / 0.5) 50%, rgb(41 3 8 / 0.75)),
+        var(--theme-ornament-sky) center / cover,
+        var(--theme-deep);
+}
+
+.wt-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--theme-ornament-border) 0 0 / 100% 100%;
+}
+
+.wt-hero::after {
+    content: '';
+    position: absolute;
+    bottom: 17%;
+    left: calc(50% - 2.8rem);
+    width: 5.6rem;
+    aspect-ratio: 180 / 120;
+    background: var(--theme-ornament-horizon) center / contain no-repeat;
+}
+
+.wt-hero__content::before {
+    content: '';
+    display: block;
+    width: 12rem;
+    aspect-ratio: 4 / 3;
+    margin: 0 auto 0.5rem;
+    background: var(--theme-ornament-ship) center / contain no-repeat;
+}
+
+.wt.is-open .wt-hero__content::before {
+    animation: wl-sail 2400ms cubic-bezier(0.16, 0.6, 0.3, 1) 300ms backwards;
+}
+
+@keyframes wl-sail {
+    from {
+        opacity: 0;
+        transform: translateX(-9rem);
+    }
+}
+
+.wt-hero__names {
+    font-size: clamp(2.75rem, 14 * var(--wt-unit), 3.75rem);
+    line-height: 1.05;
+}
+
+.wt-hero__and,
+.wt-couple__and {
+    color: var(--theme-deep-accent);
+    font-size: 0.68em;
+    font-style: italic;
+    font-weight: 600;
+}
+
+.wt-hero__date {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.35rem 1.5rem;
+    background: color-mix(in srgb, var(--theme-deep) 82%, var(--wl-warm));
+    box-shadow: inset 0 0 0 1px var(--theme-accent);
+    color: var(--theme-deep-accent);
+    font-weight: 600;
+}
+
+.wt-hero__hashtag {
+    margin-top: 0.6rem;
+    color: var(--theme-deep-accent);
+}
+
+/* The chevron stands where the sea fades into silk */
+.wt-hero__next {
+    bottom: calc(6.5rem + env(safe-area-inset-bottom));
+}
+
+/* On short phones the names need the room of the small ship */
+@media (max-height: 44rem) {
+    .wt-hero::after {
+        display: none;
+    }
+
+    .wt-hero__content::before {
+        width: 9.5rem;
+    }
+}
+
+/* Silk canvas */
+.wt-page {
+    background: var(--theme-ornament-lippa) center top / 10rem;
+}
+
+.wt--photo-bg .wt-page {
+    background: var(--theme-bg);
+}
+
+.wt-title,
+.wt-card__title,
+.wt-story__title {
+    font-weight: 700;
+}
+
+.wt-title::after {
+    width: min(78%, 15rem);
+    aspect-ratio: 10;
+    background: var(--theme-ornament-title) center / contain no-repeat;
+    mask: none;
+}
+
+/* Songket card: a gold rim, cut corners, and draped cloth on two of them */
+.wt-card,
+.wt-story__chapter,
+.wt-form,
+.wt-quote .wt-section__body,
+.wt-inviters .wt-section__body {
+    --wl-left: 0rem;
+
+    position: relative;
+    isolation: isolate;
+    padding: 4.75rem 1.5rem 2.25rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    filter: drop-shadow(0 0.5rem 1.1rem rgb(91 11 20 / 0.12));
+}
+
+.wt-card::before,
+.wt-card::after,
+.wt-story__chapter::before,
+.wt-story__chapter::after,
+.wt-form::before,
+.wt-form::after,
+.wt-quote .wt-section__body::before,
+.wt-quote .wt-section__body::after,
+.wt-inviters .wt-section__body::before,
+.wt-inviters .wt-section__body::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 var(--wl-left);
+    z-index: -2;
+    background: linear-gradient(135deg, var(--theme-accent), var(--wl-warm) 50%, var(--theme-accent));
+    clip-path: var(--wl-cut);
+}
+
+.wt-card::after,
+.wt-story__chapter::after,
+.wt-form::after,
+.wt-quote .wt-section__body::after,
+.wt-inviters .wt-section__body::after {
+    inset: 1.5px 1.5px 1.5px calc(var(--wl-left) + 1.5px);
+    z-index: -1;
+    background:
+        linear-gradient(var(--theme-primary) 0 0) top / 100% 3.5px,
+        var(--wl-gold) bottom / 100% 3.5px,
+        var(--theme-ornament-jewel) center 1.5rem / 2.4rem,
+        var(--theme-ornament-drape) 0 0 / 3.9rem,
+        var(--theme-ornament-drape-end) 100% 100% / 3.9rem,
+        var(--theme-ornament-songket) 0 0 / 3rem repeat,
+        var(--theme-surface);
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
+}
+
+/* Verse */
+.wt-quote .wt-title {
+    font-size: 1.375rem;
+}
+
+.wt-quote .wt-photo {
+    width: 9.5rem;
+    aspect-ratio: 1;
+    padding: 0.35rem;
+    background: var(--wl-gold);
+}
+
+.wt-quote__verse {
+    font-family: var(--theme-font-body);
+    font-size: 1rem;
+    line-height: 1.8;
+}
+
+.wt-quote__verse cite {
+    color: var(--wl-warm);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+/* Couple: a dark spread that dips below the silk on both edges */
+.wt-couple {
+    position: relative;
+    padding-block: calc(26 * var(--wt-unit) + 1.5rem) calc(26 * var(--wt-unit) + 3rem);
+    background:
+        var(--theme-ornament-sea) center / cover,
+        var(--theme-deep);
+}
+
+.wt-couple::before,
+.wt-couple::after {
+    content: '';
+    position: absolute;
+    inset: -1px 0 auto;
+    width: 100%;
+    aspect-ratio: 900 / 226;
+    min-height: calc(30rem * 226 / 900);
+    background: var(--theme-ornament-cap) top / max(100%, 30rem) auto no-repeat;
+    pointer-events: none;
+}
+
+.wt-couple::after {
+    inset: auto 0 -1px;
+    transform: scaleY(-1);
+}
+
+.wt-couple__greeting {
+    color: var(--theme-deep-accent);
+}
+
+.wt-person {
+    position: relative;
+}
+
+.wt-person__photo {
+    width: 10.4rem;
+    aspect-ratio: 1;
+    margin-block: 1.8rem 2.1rem;
+    clip-path: var(--wl-diamond);
+    object-position: center 20%;
+}
+
+.wt-person:has(.wt-person__photo)::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc(50% - 7rem);
+    z-index: 1;
+    width: 14rem;
+    aspect-ratio: 1;
+    background: var(--theme-ornament-diamond) center / contain no-repeat;
+    pointer-events: none;
+}
+
+.wt-person__name {
+    color: var(--theme-on-deep);
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.wt-couple__and {
+    font-size: 2.75rem;
+}
+
+/* Countdown: four diamonds, tip to tip */
+.wt-countdown__units {
+    max-width: 22rem;
+}
+
+.wt-countdown__units > div {
+    position: relative;
+    justify-content: center;
+    aspect-ratio: 1;
+    background: var(--theme-accent);
+    clip-path: var(--wl-diamond);
+    line-height: 1.2;
+}
+
+.wt-countdown__units > div::before {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    background: var(--theme-primary);
+    clip-path: var(--wl-diamond);
+}
+
+.wt-countdown__units > div:nth-child(even)::before {
+    background: var(--wl-warm);
+}
+
+.wt-countdown__units :is(dt, dd) {
+    position: relative;
+    color: var(--theme-surface);
+    font-family: var(--theme-font-body);
+}
+
+.wt-countdown__units dt {
+    font-size: 0.6875rem;
+    font-weight: 600;
+}
+
+.wt-countdown__units dd {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.wt-countdown .wt-button {
+    background: var(--wl-gradient);
+    color: var(--theme-surface);
+}
+
+/* Events */
+.wt-events .wt-section__body {
+    gap: 1.25rem;
+}
+
+.wt-event__date {
+    grid-template-columns: 1fr;
+    font-weight: 600;
+}
+
+.wt-event__date > span:first-child {
+    color: var(--theme-muted);
+}
+
+.wt-event__day {
+    color: var(--wl-warm);
+    font-weight: 700;
+}
+
+.wt-event__time {
+    padding: 0.35rem 1.25rem;
+    background: var(--wl-soft);
+    color: var(--theme-heading);
+    font-weight: 600;
+}
+
+.wt-event .wt-button {
+    background: var(--theme-primary);
+    color: var(--theme-on-primary);
+}
+
+/* Gallery: a strip to swipe, with the neighbours showing */
+.wt-gallery__grid {
+    display: flex;
+    gap: 0.75rem;
+    width: calc(100% + 2 * var(--wt-gutter));
+    margin-inline: calc(-1 * var(--wt-gutter));
+    padding-inline: 14%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-color: var(--theme-accent) transparent;
+    scrollbar-width: thin;
+}
+
+.wt-gallery__grid > a {
+    flex: none;
+    width: 100%;
+    height: calc(66 * var(--wt-unit));
+    margin-bottom: 1rem;
+    padding: 3px;
+    background: var(--wl-gold);
+    scroll-snap-align: center;
+}
+
+/* Story: jewels threaded on a gold rail */
+.wt-story__list {
+    position: relative;
+    gap: 1.5rem;
+}
+
+.wt-story__list::before {
+    content: '';
+    position: absolute;
+    inset: 1rem auto 1.5rem 0.75rem;
+    width: 2px;
+    background: linear-gradient(var(--theme-accent), var(--wl-warm), var(--theme-accent));
+}
+
+.wt-story__chapter {
+    --wl-left: 2.25rem;
+
+    padding: 1.6rem 1.4rem 1.75rem 3.75rem;
+    background: var(--theme-ornament-jewel) -0.15rem 1.4rem / 2rem no-repeat;
+    text-align: start;
+}
+
+.wt-story__chapter::after {
+    background:
+        linear-gradient(var(--theme-primary) 0 0) top / 100% 3.5px no-repeat,
+        var(--wl-gold) bottom / 100% 3.5px no-repeat,
+        var(--theme-ornament-songket) 0 0 / 3rem,
+        var(--theme-surface);
+}
+
+.wt-story__chapter .wt-photo {
+    aspect-ratio: 4 / 3;
+    padding: 3px;
+    border: 1.5px solid var(--theme-accent);
+    background: var(--theme-surface);
+}
+
+.wt-story__date {
+    width: fit-content;
+    margin-bottom: 0.5rem;
+    padding: 0.15rem 0.9rem;
+    background: var(--theme-primary);
+    color: var(--theme-on-primary);
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+/* Gift */
+.wt-account__number {
+    width: 100%;
+    padding-block: 0.6rem;
+    border-block: 1px solid var(--theme-border);
+    font-family: var(--theme-font-body);
+    font-size: clamp(1.25rem, 6 * var(--wt-unit), 1.6rem);
+}
+
+.wt-account .wt-button {
+    background: var(--theme-primary);
+    color: var(--theme-on-primary);
+}
+
+/* RSVP */
+.wt-wishes li {
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--theme-border);
+    border-top: 3px solid var(--theme-primary);
+    background: var(--theme-surface);
+}
+
+.wt-wishes li + li {
+    margin-top: 0.75rem;
+}
+
+.wt-inviters .wt-section__body {
+    gap: 1rem;
+}
+
+.wt-closing__names {
+    font-weight: 700;
+}
+
+.wt-footer {
+    border-top: 3px solid var(--theme-accent);
+}
+
+/* Large screens: the names in the middle of the dusk, or under the couple's photo */
+.wt-side {
+    background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--wl-warm) 45%, var(--theme-deep)), var(--theme-deep) 85%);
+}
+
+.wt-side:not(:has(img)) {
+    align-items: center;
+}
+
+.wt-side:not(:has(img)) .wt-side__text {
+    padding: 3rem;
+    background: none;
+    text-align: center;
+}
+
+.wt-side__names {
+    font-weight: 700;
+}
+
+.wt-toolbar {
+    border: 0;
+    border-bottom: 2.5px solid var(--theme-accent);
+    border-radius: 0;
+    background: var(--theme-deep);
+    color: var(--theme-deep-accent);
+}
+
+.wt-toolbar button[aria-pressed='true'],
+.wt-toolbar button[aria-expanded='true'] {
+    background: var(--theme-deep-accent);
+    color: var(--theme-deep);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wt-cover__board,
+    .wt-frame > i,
+    .wt-frame > i:nth-child(n) {
+        transition: none;
+    }
+
+    .wt.is-open .wt-hero__content::before {
+        animation: none;
+    }
+}

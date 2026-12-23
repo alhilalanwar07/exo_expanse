@@ -49,6 +49,28 @@ class WeddingThemePaletteTest extends TestCase
         $this->assertSame($theme->colors()['deep-accent'], $tokens['deep-accent']);
     }
 
+    public function test_palettes_stay_readable_with_any_primary_color_from_the_builder(): void
+    {
+        foreach (self::CUSTOM_COLORS as $color) {
+            $tokens = $this->tokens(ThemeManifest::for('wedding-walasuji'), null, $color);
+
+            $this->assertPaletteIsReadable($tokens, "wedding-walasuji dengan warna utama {$color}");
+        }
+
+        $this->assertSame('#800000', $this->tokens(ThemeManifest::for('wedding-walasuji'), null, '#800000')['primary']);
+    }
+
+    public function test_the_photobooth_frame_uses_the_metal_that_shows_on_a_photo(): void
+    {
+        foreach ($this->themes() as $theme) {
+            $this->assertGreaterThanOrEqual(
+                Palette::contrast($theme->colors()['accent'], '#000000'),
+                Palette::contrast($this->tokens($theme, '#1F1F1F')['photo-accent'], '#000000'),
+                $theme->slug,
+            );
+        }
+    }
+
     /** @param  array<string, string>  $colors */
     private function assertPaletteIsReadable(array $colors, string $label): void
     {
@@ -66,9 +88,11 @@ class WeddingThemePaletteTest extends TestCase
     }
 
     /** @return array<string, string> */
-    private function tokens(ThemeManifest $theme, string $textColor): array
+    private function tokens(ThemeManifest $theme, ?string $textColor, ?string $primaryColor = null): array
     {
-        preg_match_all('/--theme-([\w-]+):(#\w{6})/', ThemeTokens::css($theme, new AppearanceData($textColor, null)), $matches);
+        $css = ThemeTokens::css($theme, new AppearanceData($textColor, null, $primaryColor));
+
+        preg_match_all('/--theme-([\w-]+):(#\w{6})/', $css, $matches);
 
         return array_combine($matches[1], $matches[2]);
     }

@@ -1,4 +1,8 @@
 {
+  "_music-DqHHn-L5.js": {
+    "file": "assets/music-DqHHn-L5.js",
+    "name": "music"
+  },
   "resources/css/app.css": {
     "file": "assets/app-De_Ww15q.css",
     "src": "resources/css/app.css",
@@ -8,8 +12,17 @@
       "app.css"
     ]
   },
+  "resources/css/themes/3d-adat-bugis-02.css": {
+    "file": "assets/3d-adat-bugis-02-BkgkXi2K.css",
+    "src": "resources/css/themes/3d-adat-bugis-02.css",
+    "isEntry": true,
+    "name": "3d-adat-bugis-02",
+    "names": [
+      "3d-adat-bugis-02.css"
+    ]
+  },
   "resources/css/themes/adat-bone.css": {
-    "file": "assets/adat-bone-DNsH3y48.css",
+    "file": "assets/adat-bone-Dx2aLW9q.css",
     "src": "resources/css/themes/adat-bone.css",
     "isEntry": true,
     "name": "adat-bone",
@@ -18,7 +31,7 @@
     ]
   },
   "resources/css/themes/agung-bali.css": {
-    "file": "assets/agung-bali-DS1ML93U.css",
+    "file": "assets/agung-bali-C31qK_v7.css",
     "src": "resources/css/themes/agung-bali.css",
     "isEntry": true,
     "name": "agung-bali",
@@ -26,8 +39,17 @@
       "agung-bali.css"
     ]
   },
+  "resources/css/themes/crimson-botanical.css": {
+    "file": "assets/crimson-botanical-Du4tZsm-.css",
+    "src": "resources/css/themes/crimson-botanical.css",
+    "isEntry": true,
+    "name": "crimson-botanical",
+    "names": [
+      "crimson-botanical.css"
+    ]
+  },
   "resources/css/themes/floral-romance.css": {
-    "file": "assets/floral-romance-DH3dKcVP.css",
+    "file": "assets/floral-romance-8iDWM0hz.css",
     "src": "resources/css/themes/floral-romance.css",
     "isEntry": true,
     "name": "floral-romance",
@@ -36,7 +58,7 @@
     ]
   },
   "resources/css/themes/hantam-lurus.css": {
-    "file": "assets/hantam-lurus-B0FOdDxi.css",
+    "file": "assets/hantam-lurus-CHx02wzP.css",
     "src": "resources/css/themes/hantam-lurus.css",
     "isEntry": true,
     "name": "hantam-lurus",
@@ -45,7 +67,7 @@
     ]
   },
   "resources/css/themes/islamic-gold.css": {
-    "file": "assets/islamic-gold-F8aPL8wS.css",
+    "file": "assets/islamic-gold-BqW3APSz.css",
     "src": "resources/css/themes/islamic-gold.css",
     "isEntry": true,
     "name": "islamic-gold",
@@ -54,7 +76,7 @@
     ]
   },
   "resources/css/themes/javanese-heritage.css": {
-    "file": "assets/javanese-heritage-DEssgp5w.css",
+    "file": "assets/javanese-heritage-Cf_cL37s.css",
     "src": "resources/css/themes/javanese-heritage.css",
     "isEntry": true,
     "name": "javanese-heritage",
@@ -63,7 +85,7 @@
     ]
   },
   "resources/css/themes/luxury-gold.css": {
-    "file": "assets/luxury-gold-Czr6Ta66.css",
+    "file": "assets/luxury-gold-UbLtN1Vk.css",
     "src": "resources/css/themes/luxury-gold.css",
     "isEntry": true,
     "name": "luxury-gold",
@@ -72,7 +94,7 @@
     ]
   },
   "resources/css/themes/modern-elegance.css": {
-    "file": "assets/modern-elegance-Dawhcra1.css",
+    "file": "assets/modern-elegance-oK3f6YsA.css",
     "src": "resources/css/themes/modern-elegance.css",
     "isEntry": true,
     "name": "modern-elegance",
@@ -81,7 +103,7 @@
     ]
   },
   "resources/css/themes/mystical-forest.css": {
-    "file": "assets/mystical-forest-DFnAuBBH.css",
+    "file": "assets/mystical-forest-BXr6Gc3I.css",
     "src": "resources/css/themes/mystical-forest.css",
     "isEntry": true,
     "name": "mystical-forest",
@@ -90,7 +112,7 @@
     ]
   },
   "resources/css/themes/royal-gold.css": {
-    "file": "assets/royal-gold-DE0EDPF8.css",
+    "file": "assets/royal-gold-Dv58J9Aq.css",
     "src": "resources/css/themes/royal-gold.css",
     "isEntry": true,
     "name": "royal-gold",
@@ -99,7 +121,7 @@
     ]
   },
   "resources/css/themes/rustic-sage.css": {
-    "file": "assets/rustic-sage-9_5TPn3E.css",
+    "file": "assets/rustic-sage-B2zKp85-.css",
     "src": "resources/css/themes/rustic-sage.css",
     "isEntry": true,
     "name": "rustic-sage",
@@ -108,7 +130,7 @@
     ]
   },
   "resources/css/themes/sage-elegant.css": {
-    "file": "assets/sage-elegant-Dd3xq9uU.css",
+    "file": "assets/sage-elegant-DHDMm0wN.css",
     "src": "resources/css/themes/sage-elegant.css",
     "isEntry": true,
     "name": "sage-elegant",
@@ -117,7 +139,7 @@
     ]
   },
   "resources/css/themes/sage-garden.css": {
-    "file": "assets/sage-garden-DGpPftQh.css",
+    "file": "assets/sage-garden-D57WqFIr.css",
     "src": "resources/css/themes/sage-garden.css",
     "isEntry": true,
     "name": "sage-garden",
@@ -126,7 +148,7 @@
     ]
   },
   "resources/css/themes/sapphire-dreams.css": {
-    "file": "assets/sapphire-dreams-BiyHZulW.css",
+    "file": "assets/sapphire-dreams-uySADTj6.css",
     "src": "resources/css/themes/sapphire-dreams.css",
     "isEntry": true,
     "name": "sapphire-dreams",
@@ -135,7 +157,7 @@
     ]
   },
   "resources/css/themes/special-03.css": {
-    "file": "assets/special-03-DMsyjQ-7.css",
+    "file": "assets/special-03-Ba2mlN_G.css",
     "src": "resources/css/themes/special-03.css",
     "isEntry": true,
     "name": "special-03",
@@ -143,8 +165,17 @@
       "special-03.css"
     ]
   },
+  "resources/css/themes/wedding-walasuji.css": {
+    "file": "assets/wedding-walasuji-DT8RlSKl.css",
+    "src": "resources/css/themes/wedding-walasuji.css",
+    "isEntry": true,
+    "name": "wedding-walasuji",
+    "names": [
+      "wedding-walasuji.css"
+    ]
+  },
   "resources/css/themes/white-blossom.css": {
-    "file": "assets/white-blossom-wKrlKj_I.css",
+    "file": "assets/white-blossom-D2dIbFZH.css",
     "src": "resources/css/themes/white-blossom.css",
     "isEntry": true,
     "name": "white-blossom",
@@ -159,9 +190,21 @@
     "isEntry": true
   },
   "resources/js/themes/wedding/index.js": {
-    "file": "assets/index-DBr13r8T.js",
+    "file": "assets/index-B2ewDEjk.js",
     "name": "index",
     "src": "resources/js/themes/wedding/index.js",
-    "isEntry": true
+    "isEntry": true,
+    "imports": [
+      "_music-DqHHn-L5.js"
+    ]
+  },
+  "resources/js/themes/wedding/motion/index.js": {
+    "file": "assets/index-njQJ3VP3.js",
+    "name": "index",
+    "src": "resources/js/themes/wedding/motion/index.js",
+    "isEntry": true,
+    "imports": [
+      "_music-DqHHn-L5.js"
+    ]
   }
 }

@@ -1,7 +1,7 @@
-@props(['gift', 'title' => 'Tanda kasih'])
+@props(['gift', 'title' => 'Tanda kasih', 'deep' => false])
 
 @if ($gift->enabled)
-    <x-themes.wedding.section id="gift" :$title deep class="wt-gift">
+    <x-themes.wedding.section id="gift" :$title :$deep class="wt-gift">
         <p>Doa restu Anda adalah karunia yang sangat berarti bagi kami. Bila ingin memberi tanda kasih, Anda dapat mengirimkannya lewat pilihan di bawah ini.</p>
 
         @foreach ($gift->accounts as $account)

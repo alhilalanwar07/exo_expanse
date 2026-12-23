@@ -1,0 +1,58 @@
+/*
+ * 3D Adat Bugis: what the couple picks in the Builder, on top of the Elementor page.
+ *
+ * .bugis-ink   text on the light parts of the page
+ * .bugis-gold  headings on the maroon parts
+ *
+ * The colors come from ThemeTokens, which already keeps every one of them readable.
+ */
+@import './core/icon.css';
+@import './core/photobooth.css';
+
+.bugis-booth {
+    font: 400 0.9375rem/1.6 var(--theme-font-body);
+    text-align: center;
+}
+
+/* Above the control pill */
+.bugis-booth .wt-booth {
+    z-index: 100000;
+}
+
+/* Builder > Warna Tulisan */
+.bugis-custom-text .elementor-346 .bugis-ink.elementor-element {
+    --divider-color: var(--theme-heading);
+
+    color: var(--theme-heading);
+}
+
+.bugis-custom-text .elementor-346 .bugis-ink.elementor-element :is(.elementor-heading-title, .elementor-widget-text-editor),
+.bugis-custom-text .elementor-346 .bugis-ink.elementor-element .elementor-element.elementor-element .elementor-icon {
+    border-color: var(--theme-heading);
+    color: var(--theme-heading);
+    fill: var(--theme-heading);
+}
+
+.bugis-custom-text .elementor-346 .bugis-gold.elementor-element .elementor-heading-title {
+    color: var(--theme-deep-accent);
+}
+
+.bugis-custom-text .elementor-346 :is(.elementor-element-46720f30, .elementor-element-60649bf6).elementor-element .elementor-button,
+.bugis-custom-text .elementor-346 .bugis-ink.elementor-element .elementor-element .elementor-countdown-item {
+    background-color: var(--theme-primary);
+    color: var(--theme-on-primary);
+    fill: var(--theme-on-primary);
+}
+
+/* Builder > Foto Background: one photo behind the whole page, and a faint print of it on the light cards */
+.bugis-custom-bg .elementor-346 .elementor-element.elementor-element-35ac074c::before {
+    background-image: var(--theme-bg-photo);
+}
+
+.bugis-custom-bg .elementor-346 .elementor-element:is(.elementor-element-7741f858, .elementor-element-3057ba0d, .elementor-element-626ff90):not(.elementor-motion-effects-element-type-background) {
+    background-image: none;
+}
+
+.bugis-custom-bg .elementor-346 .elementor-element:is(.elementor-element-28543923, .elementor-element-16ca673e, .elementor-element-4a4571fe, .elementor-element-431cd505, .elementor-element-62ae0d81, .elementor-element-2b1d7932):not(.elementor-motion-effects-element-type-background) {
+    background-image: linear-gradient(rgb(255 255 255 / 0.82) 0 0), var(--theme-bg-photo);
+}

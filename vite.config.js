@@ -15,6 +15,7 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.js',
                 'resources/js/themes/wedding/index.js',
+                'resources/js/themes/wedding/motion/index.js',
                 ...weddingThemes,
             ],
             refresh: true,

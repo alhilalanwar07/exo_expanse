@@ -1,0 +1,674 @@
+/*
+ * Flora Merah Marun: parchment with a spray of flowers in every corner, photos under a
+ * gold-lined arch with a rose garland, and everything written on cream cards.
+ */
+@import './core.css';
+
+.wt {
+    --wt-radius: 0.75rem;
+    --wt-space: 3.5rem;
+    --wt-gutter: 1.375rem;
+
+    --cb-paper:
+        linear-gradient(color-mix(in srgb, var(--theme-bg) 48%, transparent) 0 0),
+        var(--theme-ornament-paper) center top / min(100%, 30rem) auto;
+    --cb-maroon: linear-gradient(135deg, var(--theme-primary), color-mix(in srgb, var(--theme-primary) 64%, #000));
+    --cb-tint: color-mix(in srgb, var(--theme-primary) 8%, var(--theme-surface));
+    --cb-gold-line: color-mix(in srgb, var(--theme-accent) 55%, transparent);
+    --cb-arch: 50% 50% 0.9rem 0.9rem / 38% 38% 0.9rem 0.9rem;
+    --cb-lift: 0 0.75rem 1.9rem rgb(92 17 27 / 0.1);
+}
+
+.wt-button {
+    border-radius: 999px;
+}
+
+.wt-button--solid,
+.wt-countdown .wt-button {
+    border-color: var(--theme-deep-accent);
+    background: var(--cb-maroon);
+    color: var(--theme-on-primary);
+    box-shadow: 0 0.6rem 1.5rem color-mix(in srgb, var(--theme-primary) 30%, transparent);
+}
+
+/* Flowers: one spray per corner, on the cover and, smaller, behind the scrolling page */
+/* The bouquets reach just past the edge */
+.wt-frame {
+    inset: 0;
+    overflow: hidden;
+}
+
+.wt-frame > i,
+.wt-frame > i:nth-child(n) {
+    width: 8.25rem;
+    margin: -0.375rem;
+    aspect-ratio: 250 / 223;
+    background: var(--theme-ornament-flower-tl) center / contain no-repeat;
+    mask: none;
+    transform: none;
+}
+
+.wt-frame > i:nth-child(2) {
+    width: 7rem;
+    aspect-ratio: 250 / 470;
+    background-image: var(--theme-ornament-flower-tr);
+}
+
+.wt-frame > i:nth-child(3) {
+    width: 6.75rem;
+    aspect-ratio: 250 / 470;
+    background-image: var(--theme-ornament-flower-bl);
+}
+
+.wt-frame > i:nth-child(4) {
+    width: 8.5rem;
+    aspect-ratio: 250 / 197;
+    background-image: var(--theme-ornament-flower-br);
+}
+
+.wt-page {
+    isolation: isolate;
+    background: var(--cb-paper);
+}
+
+.wt-page::after {
+    content: '';
+    position: sticky;
+    bottom: 0;
+    z-index: -1;
+    display: block;
+    height: 100vh;
+    margin-top: -100vh;
+    background:
+        var(--theme-ornament-flower-tl) left -0.375rem top -0.375rem / 4.75rem,
+        var(--theme-ornament-flower-tr) right -0.375rem top -0.375rem / 4rem,
+        var(--theme-ornament-flower-bl) left -0.375rem bottom -0.375rem / 4rem,
+        var(--theme-ornament-flower-br) right -0.375rem bottom -0.375rem / 5rem;
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+
+/* Cover: the same paper as the page, so opening it only lifts the words away */
+.wt-cover {
+    --theme-text: var(--wt-light-text);
+    --theme-muted: var(--wt-light-muted);
+    --theme-heading: var(--wt-light-heading);
+    --theme-primary: var(--wt-light-primary);
+    --theme-on-primary: var(--wt-light-on-primary);
+}
+
+.wt-cover__board {
+    background: var(--cb-paper), var(--theme-bg);
+}
+
+.wt-cover__content {
+    gap: 0.75rem;
+    transition: transform 900ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+.wt.is-open .wt-cover__content {
+    transform: translateY(-2rem) scale(1.02);
+}
+
+.wt-cover__photo,
+.cb-hero-photo {
+    width: min(11.75rem, 28vh);
+    aspect-ratio: 186 / 242;
+    object-fit: cover;
+}
+
+.wt-cover__photo,
+.cb-hero-photo,
+.wt-person__photo,
+.wt-quote .wt-photo,
+.wt-closing .wt-photo {
+    border: 4px solid var(--theme-surface);
+    border-radius: var(--cb-arch);
+    outline: 1px dashed var(--theme-accent);
+    outline-offset: 7px;
+    background: var(--theme-deep);
+    box-shadow:
+        0 0 0 1.5px var(--theme-accent),
+        0 0.9rem 2.1rem rgb(92 17 27 / 0.22);
+}
+
+/* Without a photo, the couple's initials on a maroon seal */
+.cb-monogram {
+    position: relative;
+    display: grid;
+    place-items: center;
+    place-self: center;
+    width: 7.25rem;
+    height: 7.25rem;
+    border: 3px solid var(--theme-surface);
+    border-radius: 50%;
+    outline: 1.5px solid var(--theme-accent);
+    background: var(--cb-maroon);
+    box-shadow:
+        inset 0 0 0 5px color-mix(in srgb, var(--theme-deep-accent) 25%, transparent),
+        0 0.75rem 1.75rem rgb(92 17 27 / 0.22);
+    color: var(--theme-deep-accent);
+    padding-inline-end: 0.6rem;
+    font: 400 1.75rem/1 var(--theme-font-script);
+    white-space: nowrap;
+}
+
+.wt-cover__board:has(.cb-monogram) {
+    align-content: safe center;
+    padding-block: 3.5rem;
+}
+
+.cb-monogram + .wt-cover__content {
+    margin-block: 0;
+    padding-block: 1.25rem 0;
+}
+
+/* Rose garland across the foot of the arch, and a crest above the one on the cover */
+.wt-cover__content:has(.wt-cover__photo)::before {
+    content: '';
+    order: -3;
+    width: 4.25rem;
+    aspect-ratio: 120 / 36;
+    margin-bottom: -0.35rem;
+    background: var(--theme-ornament-crest) center / contain no-repeat;
+}
+
+.wt-cover__photo {
+    order: -2;
+}
+
+.wt-cover__content:has(.wt-cover__photo)::after,
+.cb-hero-photo + .wt-hero__content::before,
+.wt-person:has(.wt-person__photo)::before {
+    content: '';
+    display: block;
+    width: 13.5rem;
+    aspect-ratio: 4;
+    background: var(--theme-ornament-garland) center / contain no-repeat;
+}
+
+.wt-cover__content:has(.wt-cover__photo)::after {
+    z-index: 1;
+    order: -1;
+    margin-top: -3.1rem;
+}
+
+.wt-cover__subtitle,
+.wt-hero__subtitle,
+.wt-couple__greeting,
+.wt-quote .wt-title {
+    color: var(--theme-heading);
+    font-family: var(--theme-font-heading);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    line-height: 1.6;
+    text-transform: uppercase;
+}
+
+.wt-cover__names,
+.wt-hero__names {
+    color: var(--theme-heading);
+    font-size: clamp(2.85rem, 14 * var(--wt-unit), 3.9rem);
+    line-height: 1.2;
+}
+
+/* The same fine rule with a diamond that closes every title */
+.wt-cover__names::after,
+.wt-hero__names::after,
+.wt-title::after,
+.wt-closing__names::after {
+    content: '';
+    display: block;
+    width: 10.3rem;
+    aspect-ratio: 330 / 16;
+    margin: 0.6rem auto 0;
+    background: var(--theme-accent);
+    mask: var(--theme-ornament-title) center / contain no-repeat;
+}
+
+.wt-cover__guest {
+    width: 100%;
+    max-width: 18.5rem;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--cb-gold-line);
+    border-radius: 1.25rem;
+    background: color-mix(in srgb, var(--theme-surface) 88%, transparent);
+    box-shadow: var(--cb-lift);
+    font-size: 0.8125rem;
+}
+
+.wt-cover__guest-name {
+    color: var(--theme-heading);
+    font-family: var(--theme-font-quote);
+    font-size: 1.45rem;
+    font-weight: 700;
+}
+
+/* Hero: the arch again, and petals that fall once when the cover opens */
+.wt-hero {
+    align-content: center;
+    overflow: hidden;
+}
+
+.cb-hero-photo {
+    position: relative;
+}
+
+.cb-hero-photo + .wt-hero__content::before {
+    margin: -2.4rem auto 0.5rem;
+}
+
+.cb-monogram + .wt-hero__content {
+    margin-top: 1.25rem;
+}
+
+.wt-hero__names > span {
+    display: block;
+}
+
+.wt-hero__and {
+    font-family: var(--theme-font-script);
+    font-size: 0.7em;
+    line-height: 1;
+}
+
+.wt-hero__date {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid var(--cb-gold-line);
+    border-radius: 999px;
+    background: var(--theme-surface);
+    box-shadow: var(--cb-lift);
+    font-family: var(--theme-font-quote);
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.wt-hero__hashtag {
+    margin-top: 0.75rem;
+    color: var(--theme-muted);
+    font-weight: 600;
+}
+
+.wt-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--theme-ornament-petals) center / 100% 100%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.wt.is-open .wt-hero::after {
+    animation: cb-petals 9s linear 300ms;
+}
+
+@keyframes cb-petals {
+    from {
+        opacity: 1;
+        transform: translateY(-100%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(100%);
+    }
+}
+
+/* Titles are handwritten; names and cards carry the engraved capitals */
+.wt-title {
+    font-family: var(--theme-font-script);
+    font-size: clamp(2.5rem, 11.5 * var(--wt-unit), 3rem);
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.wt-card__title {
+    font-family: var(--theme-font-script);
+    font-size: 2.35rem;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.wt-person__name,
+.wt-story__title {
+    font-size: 1.3125rem;
+}
+
+/* Cream cards. Whole sections that hold one thing are a card themselves */
+.wt-card,
+.wt-person,
+.wt-story__chapter,
+.wt-quote .wt-section__body,
+.wt-countdown .wt-section__body,
+.wt-inviters .wt-section__body,
+.wt-rsvp .wt-section__body,
+.wt-closing .wt-section__body {
+    padding: 1.9rem 1.25rem;
+    border: 1px solid var(--cb-gold-line);
+    border-radius: 1.5rem;
+    background: color-mix(in srgb, var(--theme-surface) 94%, transparent);
+    box-shadow:
+        var(--cb-lift),
+        inset 0 0 0 4px rgb(255 255 255 / 0.5);
+}
+
+.wt-quote .wt-section__body::before {
+    content: '“';
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding-top: 0.9rem;
+    border: 1px solid var(--cb-gold-line);
+    border-radius: 50%;
+    background: var(--cb-tint);
+    color: var(--theme-heading);
+    font: 700 2.5rem/1 var(--theme-font-heading);
+}
+
+.wt-quote .wt-title::after {
+    display: none;
+}
+
+.wt-quote__verse {
+    font-family: var(--theme-font-quote);
+    font-size: 1.25rem;
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.75;
+}
+
+.wt-quote__verse cite,
+.wt-story__date {
+    width: fit-content;
+    padding: 0.2rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--theme-primary) 20%, transparent);
+    border-radius: 999px;
+    background: var(--cb-tint);
+    color: var(--theme-heading);
+    font: 700 0.8125rem/1.6 var(--theme-font-body);
+    letter-spacing: 0.08em;
+}
+
+.wt-quote__verse cite {
+    margin: 1.25rem auto 0;
+}
+
+.wt-quote .wt-photo,
+.wt-closing .wt-photo {
+    width: 10.5rem;
+    aspect-ratio: 186 / 242;
+    margin-block: 0.75rem 0.5rem;
+}
+
+/* Couple */
+.wt-person {
+    padding-top: 2.25rem;
+}
+
+.wt-person__photo {
+    order: -2;
+    width: 9.75rem;
+    aspect-ratio: 156 / 204;
+    margin-bottom: 0;
+}
+
+.wt-person:has(.wt-person__photo)::before {
+    z-index: 1;
+    order: -1;
+    width: 11rem;
+    margin-top: -2.6rem;
+}
+
+.wt-person__parents {
+    color: var(--theme-muted);
+}
+
+.wt-couple__and {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 2px solid var(--theme-deep-accent);
+    border-radius: 50%;
+    background: var(--cb-maroon);
+    color: var(--theme-on-primary);
+    font-size: 1.85rem;
+}
+
+/* Countdown: four maroon tiles */
+.wt-countdown__units {
+    gap: 0.6rem;
+}
+
+.wt-countdown__units > div {
+    padding: 0.75rem 0.25rem 0.6rem;
+    border: 1px solid var(--theme-deep-accent);
+    border-radius: 0.9rem;
+    background: var(--cb-maroon);
+}
+
+.wt-countdown__units dt {
+    color: var(--theme-on-primary);
+}
+
+.wt-countdown__units dd {
+    color: var(--theme-on-primary);
+    font-size: clamp(1.6rem, 7.5 * var(--wt-unit), 2.25rem);
+}
+
+/* Events stand under the same arch as the photos */
+.wt-event {
+    position: relative;
+    padding: 2.25rem 1.25rem 2rem;
+    border-width: 1.5px;
+    border-radius: 8.1rem 8.1rem 1.5rem 1.5rem;
+}
+
+.wt-event::before {
+    content: '';
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--cb-gold-line);
+    border-radius: 50%;
+    background: var(--theme-ornament-heart) center / 1.4rem no-repeat var(--cb-tint);
+}
+
+.wt-event::after {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border: 1px dashed var(--cb-gold-line);
+    border-radius: 7.7rem 7.7rem 1.1rem 1.1rem;
+    pointer-events: none;
+}
+
+.wt-event__date {
+    padding: 0.75rem 0.25rem;
+    border: 1px solid var(--cb-gold-line);
+    border-radius: 0.9rem;
+    background: var(--cb-tint);
+}
+
+.wt-event__day {
+    border-inline: 1px solid var(--cb-gold-line);
+    font-family: var(--theme-font-quote);
+    font-size: 2.75rem;
+    font-weight: 700;
+}
+
+/* Gallery */
+.wt-gallery__grid {
+    gap: 0.9rem;
+}
+
+.wt-gallery__grid > a {
+    border: 3px solid var(--theme-surface);
+    border-radius: 1rem;
+    background: var(--theme-deep);
+    box-shadow:
+        0 0 0 1px var(--cb-gold-line),
+        0 0.5rem 1.4rem rgb(92 17 27 / 0.14);
+}
+
+.wt-gallery__video {
+    border-radius: 1rem;
+}
+
+/* Story: a timeline with the dots on its line */
+.wt-story__list {
+    gap: 1.1rem;
+    padding-left: 1.6rem;
+    border-left: 2px solid color-mix(in srgb, var(--theme-primary) 26%, transparent);
+    margin-left: 0.5rem;
+    width: calc(100% - 0.5rem);
+}
+
+.wt-story__chapter {
+    position: relative;
+    padding: 1.25rem;
+    text-align: start;
+}
+
+.wt-story__chapter::before {
+    content: '';
+    position: absolute;
+    top: 1.35rem;
+    left: calc(-1.6rem - 0.5rem - 2px);
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 3px solid var(--theme-surface);
+    border-radius: 50%;
+    background: var(--theme-primary);
+    box-shadow: 0 0 0 2px var(--theme-accent);
+}
+
+.wt-story__chapter .wt-photo {
+    border-radius: 0.9rem;
+}
+
+.wt-story__title {
+    margin-block: 0.5rem 0.25rem;
+}
+
+/* Gift: a bank card with its chip */
+.wt-account {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    justify-items: start;
+    gap: 0.5rem 1rem;
+    padding: 1.6rem 1.5rem;
+    border-color: var(--theme-deep-accent);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--theme-deep) 45%, #a11f33), var(--theme-deep) 85%);
+    box-shadow: 0 0.9rem 1.9rem rgb(74 12 20 / 0.3);
+    color: var(--theme-on-deep);
+    text-align: start;
+}
+
+.wt-account::before {
+    content: '';
+    width: 2.4rem;
+    aspect-ratio: 100 / 74;
+    margin-bottom: 0.75rem;
+    background: var(--theme-ornament-chip) center / contain no-repeat;
+}
+
+.wt-account::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 1px solid color-mix(in srgb, var(--theme-deep-accent) 28%, transparent);
+    border-radius: 1.15rem;
+    pointer-events: none;
+}
+
+.wt-account > :not(.wt-account__logo, .wt-account__brand) {
+    grid-column: 1 / -1;
+}
+
+.wt-account__logo,
+.wt-account__brand {
+    align-self: start;
+    border-radius: 0.4rem;
+}
+
+.wt-account__logo {
+    height: 2rem;
+    padding: 0.25rem 0.6rem;
+    background: #fffdf9;
+}
+
+.wt-account__number {
+    color: var(--theme-deep-accent);
+    font-family: var(--theme-font-body);
+    letter-spacing: 0.06em;
+}
+
+.wt-account .wt-button {
+    z-index: 1;
+    margin-top: 0.75rem;
+    border-color: var(--theme-deep-accent);
+    color: var(--theme-on-deep);
+}
+
+/* RSVP */
+.wt-wishes {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.wt-wishes li {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--theme-border);
+    border-radius: 1rem;
+}
+
+.wt-closing .wt-section__body > p:not(.wt-closing__names) {
+    font-family: var(--theme-font-quote);
+    font-size: 1.1875rem;
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.7;
+}
+
+/* Footer and controls */
+.wt-footer {
+    width: calc(100% - 2 * var(--wt-gutter));
+    max-width: var(--wt-column);
+    margin: 0 auto;
+    padding-block: 1.75rem;
+    border: 1px solid var(--theme-deep-accent);
+    border-radius: 1.6rem;
+    background: linear-gradient(155deg, color-mix(in srgb, var(--theme-deep) 45%, #a11f33), var(--theme-deep) 80%);
+}
+
+.wt-page {
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+}
+
+.wt-toolbar {
+    border-color: var(--theme-deep-accent);
+    border-radius: 999px;
+    background: var(--cb-maroon);
+    color: var(--theme-deep-accent);
+}
+
+.wt-toolbar button[aria-pressed='true'],
+.wt-toolbar button[aria-expanded='true'] {
+    background: var(--theme-deep-accent);
+    color: var(--theme-deep);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wt-cover__content {
+        transition: none;
+    }
+
+    .wt.is-open .wt-hero::after {
+        animation: none;
+    }
+}

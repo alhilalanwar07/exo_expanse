@@ -5,7 +5,7 @@ const JPEG_QUALITY = 0.92;
 const FLASH_DURATION = 160;
 
 const CUSTOM_FRAME = { key: 'custom', label: 'Bingkai undangan' };
-const FRAMES = [{ key: 'theme', label: 'Bingkai tema' }, { key: 'none', label: 'Tanpa bingkai' }];
+const THEME_FRAMES = [{ key: 'theme', label: 'Bingkai tema' }, { key: 'none', label: 'Tanpa bingkai' }];
 
 const wait = (duration) => new Promise((resolve) => { setTimeout(resolve, duration); });
 const stopTracks = (stream) => stream?.getTracks().forEach((track) => track.stop());
@@ -13,18 +13,19 @@ const stopTracks = (stream) => stream?.getTracks().forEach((track) => track.stop
 /**
  * Guest photobooth: a camera shot or a photo from the gallery, inside the
  * invitation's frame, saved as a 1080x1920 JPEG. Nothing leaves the phone.
+ *
+ * A theme may bring its own frames: the choices, and a painter with the methods of createFrame().
  */
-export function photobooth(config) {
+export function photobooth(config, { frames = THEME_FRAMES, painter = createFrame(config) } = {}) {
     // Alpine must not wrap these in a proxy.
-    const frame = createFrame(config);
     let stream = null;
     let photo = null;
 
     return {
         boothOpen: false,
         step: 'camera',
-        frames: config.customFrame ? [CUSTOM_FRAME, ...FRAMES] : FRAMES,
-        frame: config.customFrame ? 'custom' : 'theme',
+        frames: config.customFrame ? [CUSTOM_FRAME, ...frames] : frames,
+        frame: config.customFrame ? 'custom' : frames[0].key,
         filters: FILTERS,
         filter: 'original',
         facing: 'user',
@@ -61,10 +62,10 @@ export function photobooth(config) {
         },
 
         async prepareFrame() {
-            await frame.prepare(this.$root);
-            if (this.frame === 'custom' && !frame.hasCustomFrame()) {
-                this.frames = FRAMES;
-                this.frame = 'theme';
+            await painter.prepare(this.$root);
+            if (this.frame === 'custom' && !painter.hasCustomFrame()) {
+                this.frames = frames;
+                this.frame = frames[0].key;
             }
         },
 
@@ -74,7 +75,7 @@ export function photobooth(config) {
         },
 
         drawFrame() {
-            frame.draw(this.$refs.overlay, this.frame);
+            painter.draw(this.$refs.overlay, this.frame);
         },
 
         async startCamera() {

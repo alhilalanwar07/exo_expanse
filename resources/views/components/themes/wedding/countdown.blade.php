@@ -1,7 +1,7 @@
-@props(['countdown', 'title' => 'Menghitung hari'])
+@props(['countdown', 'title' => 'Menghitung hari', 'deep' => false])
 
 @if ($countdown->isVisible())
-    <x-themes.wedding.section id="countdown" :$title deep class="wt-countdown">
+    <x-themes.wedding.section id="countdown" :$title :$deep class="wt-countdown">
         <dl class="wt-countdown__units">
             @foreach (['days' => 'Hari', 'hours' => 'Jam', 'minutes' => 'Menit', 'seconds' => 'Detik'] as $unit => $label)
                 <div>

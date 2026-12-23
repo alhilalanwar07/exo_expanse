@@ -12,6 +12,7 @@ final readonly class AppearanceData
     public function __construct(
         public ?string $textColor,
         public ?string $backgroundUrl,
+        public ?string $primaryColor = null,
     ) {}
 
     /** @return array{r: string, g: string, b: string}|null */

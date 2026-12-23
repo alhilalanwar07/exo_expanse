@@ -1,0 +1,8 @@
+/* <x-themes.wedding.icon> */
+@layer wedding {
+    .wt-icon {
+        width: 1.25rem;
+        height: 1.25rem;
+        flex: none;
+    }
+}

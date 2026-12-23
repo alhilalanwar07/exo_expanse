@@ -60,7 +60,7 @@ class WeddingThemeDataFactory
             turutMengundang: trim($this->style($invitation, 'turut_mengundang')) ?: null,
             closingPhotoUrl: $this->photo($invitation, $theme, $this->style($invitation, 'closing_image'), 'closing'),
             music: $music === null ? null : new MusicData($music),
-            appearance: $this->appearance($invitation),
+            appearance: $this->appearance($invitation, $theme),
             photobooth: $this->photobooth($invitation, $cover),
         );
     }
@@ -177,12 +177,15 @@ class WeddingThemeDataFactory
 
         // An empty reference is a choice: only invitations that never stored one get the default.
         $hasReference = array_key_exists('quran_ref', $invitation->custom_styles ?? []);
+        $reference = $hasReference ? trim($this->style($invitation, 'quran_ref')) : 'Q.S Ar-Rum : 21';
 
         return new QuoteData(
             title: trim($title) !== '' ? $title : 'WE FOUND LOVE',
             verse: trim($verse) !== '' ? $verse : self::DEFAULT_VERSE,
-            reference: $hasReference ? trim($this->style($invitation, 'quran_ref')) : 'Q.S Ar-Rum : 21',
+            reference: $reference,
             photoUrl: $this->photo($invitation, $theme, $this->style($invitation, 'quote_image'), 'quote'),
+            // The couple may have picked another verse, which the Arabic would then not match
+            arabic: preg_match('/\bar-?\s?r[uū]+m\W*21\b/iu', $reference) ? $theme->arabicVerse() : null,
         );
     }
 
@@ -284,12 +287,18 @@ class WeddingThemeDataFactory
         );
     }
 
-    private function appearance(Invitation $invitation): AppearanceData
+    private function appearance(Invitation $invitation, ThemeManifest $theme): AppearanceData
     {
         return new AppearanceData(
             textColor: WeddingTypeDefinition::normalizeHexColor($this->style($invitation, 'text_color')) ?: null,
             backgroundUrl: $this->imageUrl($this->style($invitation, 'background_image')),
+            primaryColor: $theme->usesChosenPrimary() ? $this->chosenPrimary($invitation) : null,
         );
+    }
+
+    private function chosenPrimary(Invitation $invitation): ?string
+    {
+        return WeddingTypeDefinition::normalizeHexColor((string) ($invitation->chosenColors()['primary'] ?? '')) ?: null;
     }
 
     private function photobooth(Invitation $invitation, CoverData $cover): PhotoboothData

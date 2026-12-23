@@ -15,9 +15,14 @@
 | Khusus tema yang memakai komponen <x-themes.wedding.*>:
 |
 | greeting    Salam pembuka di bagian mempelai (opsional)
+| arabic_verse    Teks Arab Ar-Rum 21, tampil hanya bila pelanggan memakai ayat itu (opsional)
+| deep_sections   Bagian yang memakai warna gelap: hero, couple, countdown, gift.
+|             Bila tidak ditulis: countdown dan gift
+| chosen_primary  Warna Utama dari Builder mewarnai judul dan tombol (bawaan: tidak)
 | colors      Palet tema, menjadi variabel CSS --theme-<nama>. Pasangan teks dan
 |             latarnya dijaga >= 4,5:1 oleh WeddingThemePaletteTest
-| fonts       Keluarga font per peran: heading, body, script
+| fonts       Keluarga font per peran: heading, body, script. Peran lain yang hanya
+|             dipakai satu tema boleh ditambah, menjadi --theme-font-<peran>
 | fonts_url   Stylesheet Google Fonts untuk keluarga di atas
 | ornaments   Bentuk SVG yang diwarnai lewat CSS mask, dan tekstur. Yang dikenal
 |             komponen bersama: corner (empat sudut) dan title (bawah judul)
@@ -86,6 +91,28 @@ return [
             'bni' => 'bank_bni-1.png',
             'aceh' => 'bank_bank-aceh-1.png',
         ],
+        'colors' => [
+            'bg' => '#F8E9E4',
+            'surface' => '#FFFFFF',
+            'text' => '#000000',
+            'heading' => '#682B2B',
+            'muted' => '#5E3B38',
+            'primary' => '#682B2B',
+            'on-primary' => '#FFFFFF',
+            'accent' => '#BF996D',
+            'border' => '#E3CDB4',
+            'deep' => '#682B2B',
+            'on-deep' => '#FFFFFF',
+            'deep-accent' => '#E6DAAC',
+        ],
+        'fonts' => [
+            'heading' => "'Cinzel', Georgia, serif",
+            'body' => "'Poppins', system-ui, sans-serif",
+            'script' => "'Great Vibes', cursive",
+        ],
+        'ornaments' => [
+            'corner' => 'sulapa-eppa-corner.svg',
+        ],
     ],
 
     'royal-gold' => [
@@ -134,6 +161,57 @@ return [
                 'foto/closing.webp',
                 'foto/quote.webp',
             ],
+        ],
+    ],
+
+    'crimson-botanical' => [
+        'greeting' => 'Assalamu’alaikum Warahmatullahi Wabarakatuh',
+        'deep_sections' => [],
+        'music' => 'bg-music.mp3',
+        'colors' => [
+            'bg' => '#F6EFE6',
+            'surface' => '#FFFCF7',
+            'text' => '#3A1D20',
+            'heading' => '#8B1E2B',
+            'muted' => '#6F5053',
+            'primary' => '#8B1E2B',
+            'on-primary' => '#FFFDF9',
+            'accent' => '#C59B5F',
+            'border' => '#E5D0B2',
+            'deep' => '#3D0910',
+            'on-deep' => '#FBF3E6',
+            'deep-accent' => '#E8C98F',
+        ],
+        'fonts' => [
+            'heading' => "'Cinzel', Georgia, serif",
+            'body' => "'DM Sans', system-ui, sans-serif",
+            'script' => "'Pinyon Script', cursive",
+            'quote' => "'Cormorant Garamond', Georgia, serif",
+        ],
+        'fonts_url' => 'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=DM+Sans:wght@400;500;600;700&family=Pinyon+Script&display=swap',
+        'ornaments' => [
+            'title' => 'divider.svg',
+            'paper' => 'parchment.webp',
+            'flower-tl' => 'floral-tl.png',
+            'flower-tr' => 'floral-tr.png',
+            'flower-bl' => 'floral-bl.png',
+            'flower-br' => 'floral-br.png',
+            'crest' => 'arch-crest.svg',
+            'garland' => 'arch-garland.svg',
+            'heart' => 'heart.svg',
+            'petals' => 'petals.svg',
+            'chip' => 'atm-chip.png',
+        ],
+        'bank_logos' => [
+            'bca' => 'bank-bca.png',
+            'bri' => 'bank-bri.png',
+        ],
+        'demo' => [
+            'groom' => 'default-groom.svg',
+            'bride' => 'default-bride.svg',
+            'cover' => 'default-cover.svg',
+            'closing' => 'default-cover.svg',
+            'gallery' => ['default-gallery-1.svg', 'default-gallery-2.svg', 'default-gallery-3.svg'],
         ],
     ],
 
@@ -578,4 +656,54 @@ return [
         'demo' => $demo,
     ],
 
+    'wedding-walasuji' => [
+        'arabic_verse' => "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ\nوَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً",
+        'deep_sections' => ['hero', 'couple'],
+        'chosen_primary' => true,
+        'colors' => [
+            'bg' => '#FBF6EE',
+            'surface' => '#FFFFFF',
+            'text' => '#2E1A1D',
+            'heading' => '#5B0B14',
+            'muted' => '#6E5357',
+            'primary' => '#5B0B14',
+            'on-primary' => '#FFFFFF',
+            'accent' => '#D4AF37',
+            'border' => '#E9D9A9',
+            'deep' => '#3A060C',
+            'on-deep' => '#FDF3E3',
+            'deep-accent' => '#F1D68A',
+        ],
+        'fonts' => [
+            'heading' => "'Cormorant Garamond', Georgia, serif",
+            'body' => "'Plus Jakarta Sans', system-ui, sans-serif",
+            'script' => "'Cormorant Garamond', Georgia, serif",
+            'arabic' => "'Amiri', Georgia, serif",
+        ],
+        'fonts_url' => 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap',
+        'ornaments' => [
+            'title' => 'divider-lippa-sabbe-ribbon.svg',
+            'sky' => 'cover-hero-bg.svg',
+            'pillar' => 'walasuji-gate-pillar.svg',
+            'canopy' => 'canopy-arch-top.svg',
+            'crest' => 'floral-crest-bottom.svg',
+            'bosara' => 'bosara-emblem.svg',
+            'ship' => 'phinisi-hero-ship.svg',
+            'horizon' => 'phinisi-horizon-silhouette.svg',
+            'border' => 'hero-border-frame.svg',
+            'lippa' => 'bg-lippa-sabbe-tile.svg',
+            'songket' => 'card-songket-grid.svg',
+            'drape' => 'card-corner-drape.svg',
+            'drape-end' => 'card-corner-drape-end.svg',
+            'jewel' => 'card-diamond-jewel.svg',
+            'sea' => 'mempelai-sea-backdrop.svg',
+            'cap' => 'section-mandala-cap.svg',
+            'diamond' => 'walasuji-diamond-frame.svg',
+        ],
+        'demo' => [
+            'groom' => 'default-couple-groom.svg',
+            'bride' => 'default-couple-bride.svg',
+            'gallery' => ['default-gallery-1.svg', 'default-gallery-2.svg', 'default-gallery-3.svg'],
+        ],
+    ],
 ];
