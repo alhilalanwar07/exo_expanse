@@ -1,6 +1,6 @@
 /*
- * Romansa Bunga: a love letter with pressed peonies. The cover is the envelope;
- * its flap lifts and the letter comes out. Photos are stamps, events are postcards.
+ * Romansa Bunga: a love letter with pressed peonies. The cover is the envelope; its flap
+ * lifts to show the letter, which then comes out. Photos are stamps, events are postcards.
  */
 @import './core.css';
 
@@ -16,7 +16,7 @@
     );
 }
 
-/* Envelope: ::before is the seal, ::after the flap, the board its body */
+/* Envelope: ::before is the seal, ::after the flap, the board its body, open where the flap lies */
 .wt-cover {
     perspective: 60rem;
     transition-delay: 1700ms;
@@ -62,7 +62,8 @@
         linear-gradient(to top right, rgb(255 255 255 / 0.07) 50%, transparent 50.3%) 0 100% / 50% 70% no-repeat,
         linear-gradient(to top left, rgb(255 255 255 / 0.07) 50%, transparent 50.3%) 100% 100% / 50% 70% no-repeat,
         var(--theme-deep);
-    transition: transform 900ms cubic-bezier(0.6, 0, 0.7, 0.4) 800ms;
+    clip-path: polygon(0 0, 50% calc(var(--fr-flap) - 0.5rem), 100% 0, 100% 100%, 0 100%);
+    transition: transform 900ms cubic-bezier(0.6, 0, 0.7, 0.4) 850ms;
 }
 
 .wt.is-open .wt-cover::before {
@@ -117,15 +118,15 @@
 }
 
 .wt-hero .wt-frame > i {
-    width: min(74 * var(--wt-unit), 34vh);
+    width: min(74 * var(--wt-unit), 31vh);
     aspect-ratio: 516 / 620;
     background: var(--theme-ornament-corner) center / contain no-repeat;
     mask: none;
 }
 
 .wt-hero .wt-frame > i:nth-child(2) {
-    top: -5%;
-    right: -20%;
+    top: -7%;
+    right: -22%;
     transform: rotate(14deg) scaleX(-1);
 }
 
@@ -228,8 +229,14 @@
 .wt-event__day {
     padding: 0;
     color: inherit;
-    font-size: 2.25rem;
+    font-size: 2.125rem;
     line-height: 1.05;
+}
+
+/* Month above year, as "September 2027" is wider than the ring */
+.wt-event__date > :last-child {
+    max-width: 5rem;
+    justify-self: center;
 }
 
 .wt-event__place {
@@ -266,9 +273,36 @@
     clip-path: polygon(0 0, 100% 0, 100% 84%, 50% 100%, 0 84%);
 }
 
+@media (max-height: 40rem) {
+    .wt {
+        --fr-flap: 6rem;
+    }
+
+    .wt-cover__board {
+        padding-top: calc(var(--fr-flap) + 0.75rem);
+    }
+
+    .wt-cover__photo {
+        width: min(30%, 16vh);
+    }
+
+    .wt-cover__content {
+        gap: 0.6rem;
+        padding-block: 0.75rem 1.25rem;
+    }
+}
+
 @media (max-height: 30rem) {
     .wt {
-        --fr-flap: 5.5rem;
+        --fr-flap: 4.5rem;
+    }
+
+    .wt-cover::before {
+        scale: 0.7;
+    }
+
+    .wt-cover__content {
+        padding-block: 0.5rem 1rem;
     }
 }
 

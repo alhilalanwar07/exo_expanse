@@ -75,9 +75,9 @@ return [
                 'img/IMG_0261.jpg',
             ],
             'stories' => [
-                'img/IMG_9873-1.jpg',
-                'img/IMG_9875.jpg',
-                'img/IMG_9881.jpg',
+                'img/IMG_0065.jpg',
+                'img/IMG_0085.jpg',
+                'img/IMG_0098.jpg',
             ],
         ],
     ],
@@ -157,9 +157,9 @@ return [
                 'foto/galeri-4.webp',
             ],
             'stories' => [
+                'foto/galeri-2.webp',
+                'foto/galeri-3.webp',
                 'foto/galeri-1.webp',
-                'foto/closing.webp',
-                'foto/quote.webp',
             ],
         ],
     ],
@@ -236,7 +236,7 @@ return [
             'body' => "'Lora', Georgia, serif",
             'script' => "'Pinyon Script', cursive",
         ],
-        'fonts_url' => 'https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap',
+        'fonts_url' => 'https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&family=Playfair+Display:wght@500;600&display=swap',
         'ornaments' => [
             'title' => 'judul.svg',
             'corner' => 'peoni.webp',

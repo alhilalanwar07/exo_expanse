@@ -90,6 +90,10 @@
     width: min(66 * var(--wt-unit), 36vh);
 }
 
+.wt-cover__content {
+    position: relative;
+}
+
 .wt-cover__names,
 .wt-hero__names,
 .wt-closing__names {
@@ -130,17 +134,6 @@
 
 .wt-person__photo {
     width: 84%;
-}
-
-.wt-title,
-.wt-card__title,
-.wt-story__title,
-.wt-person__name,
-.wt-couple__greeting,
-.wt-event__day,
-.wt-countdown__units dd,
-.wt-cover__guest-name {
-    font-weight: 400;
 }
 
 .wt-title {

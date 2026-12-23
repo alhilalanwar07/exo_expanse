@@ -92,9 +92,10 @@ Letak dan ukuran tiap berkas ada di `public/themes/wedding-walasuji/ASSET_SLOTS.
 Hanya `sulapa-eppa-corner.svg` yang tercatat: sudut bingkai photobooth bermotif sulapa eppa, buatan sendiri. Aset lain di
 tema ini berasal dari ekspor Elementor, dan lisensinya perlu dipastikan pemilik proyek.
 
-## Tema draf
+## Tema dengan desain baru
 
-Ke-15 tema di bawah ini baru berupa draf. Asetnya sudah ada di repo, tetapi belum dipakai undangan pelanggan.
+Keterangan ini berlaku untuk ke-15 tema di bawah. Yang sudah dipakai undangan pelanggan: Romansa Bunga, Taman Hijau,
+Bunga Putih, dan Hijau Pedesaan. Selebihnya masih draf; asetnya sudah ada di repo, tetapi belum tampil di undangan.
 
 - **Foto demo:** Unsplash, [Unsplash License](https://unsplash.com/license), dengan bentuk URL sumber yang sama seperti
   Emas Kerajaan. Semua foto dipotong ulang, warnanya diolah ke palet tema seperti tertulis di tiap bagian, lalu disimpan
@@ -122,6 +123,8 @@ Olahan warna foto: bayangan ke marun, terang ke merah muda.
 | `segel.svg` | Buatan sendiri | Segel lilin |
 | `peoni.webp` | Unsplash `1527061011665-3652c757a4d4`, Unsplash License | Bunga dipisahkan dari latarnya, warnanya diredam ke marun |
 
+`thumbnail.webp`: gambar katalog, screenshot sampul tema ini sendiri.
+
 ## sage-garden (Taman Hijau)
 
 Olahan warna foto: bayangan ke hijau tua, terang ke putih hangat.
@@ -141,6 +144,8 @@ Olahan warna foto: bayangan ke hijau tua, terang ke putih hangat.
 |---|---|---|
 | `judul.svg` | Buatan sendiri | Ranting eukaliptus |
 | `eukaliptus.webp` | Unsplash `1533038590840-1cde6e668a91`, Unsplash License | Daun dipisahkan dari latarnya |
+
+`thumbnail.webp`: gambar katalog, screenshot sampul tema ini sendiri.
 
 ## white-blossom (Bunga Putih)
 
@@ -163,6 +168,8 @@ Olahan warna foto: warna dipudarkan, bayangan ke abu kebiruan.
 | `judul.webp` | Buatan sendiri | Dahan kecil timbul |
 | `alas.webp` | Buatan sendiri | Alas foto timbul |
 | `siluet.svg` | Buatan sendiri | Bentuk bunga untuk memotong foto |
+
+`thumbnail.webp`: gambar katalog, screenshot sampul tema ini sendiri.
 
 ## rustic-sage (Hijau Pedesaan)
 
@@ -187,6 +194,8 @@ Olahan warna foto: bayangan ke zaitun, terang ke krem.
 | `kraft.webp` | Buatan sendiri | Tekstur kertas dari derau acak |
 | `tali.webp` | Buatan sendiri | Pilinan tali |
 | `matahari.webp` | Unsplash `1597848212624-a19eb35e2651`, Unsplash License | Bunga dipisahkan dari latarnya |
+
+`thumbnail.webp`: gambar katalog, screenshot sampul tema ini sendiri.
 
 ## agung-bali (Agung Bali)
 

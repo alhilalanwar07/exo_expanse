@@ -1,22 +1,31 @@
 const SMALLEST_SHARE = 0.5;
 const WRAPPED_SHARE = 0.65;
+const SWASH_ROOM = 0.96;
 const RESIZE_PAUSE = 150;
 
+const wrap = (element, size) => {
+    element.style.whiteSpace = 'normal';
+    element.style.overflowWrap = 'normal';
+    element.style.fontSize = `${size}px`;
+
+    // The longest word still has to fit, or it would be broken in the middle
+    const share = element.clientWidth / element.scrollWidth;
+    if (share < 1) element.style.fontSize = `${size * share * SWASH_ROOM}px`;
+};
+
 const fit = (element) => {
-    element.style.removeProperty('font-size');
-    element.style.removeProperty('white-space');
+    ['font-size', 'white-space', 'overflow-wrap'].forEach((property) => element.style.removeProperty(property));
 
     const available = element.clientWidth;
     if (available === 0 || element.scrollWidth <= available) return;
 
-    // Text width grows in step with its size, so one division is enough; 0.96 leaves room for swashes.
+    // Text width grows in step with its size, so one division is enough
     const size = parseFloat(getComputedStyle(element).fontSize);
-    const share = (available / element.scrollWidth) * 0.96;
+    const share = (available / element.scrollWidth) * SWASH_ROOM;
     const canWrap = element.textContent.trim().includes(' ');
 
     if (share < SMALLEST_SHARE && canWrap) {
-        element.style.whiteSpace = 'normal';
-        element.style.fontSize = `${size * WRAPPED_SHARE}px`;
+        wrap(element, size * WRAPPED_SHARE);
     } else {
         element.style.fontSize = `${size * share}px`;
     }
@@ -29,7 +38,8 @@ export function keepOnOneLine(root) {
     let timer = null;
 
     fitAll();
-    document.fonts?.ready.then(fitAll);
+    // Not fonts.ready: on a slow connection it settles before the script font is even requested
+    document.fonts?.addEventListener('loadingdone', fitAll);
     window.addEventListener('resize', () => {
         clearTimeout(timer);
         timer = setTimeout(fitAll, RESIZE_PAUSE);

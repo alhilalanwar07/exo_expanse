@@ -58,7 +58,7 @@ final class Palette
      */
     public static function readableOn(string $color, string $background): string
     {
-        $target = self::luminance($background) > 0.18 ? '#000000' : '#FFFFFF';
+        $target = self::strongestOn($background);
 
         for ($share = 0.0; $share < 1; $share += 0.04) {
             $shade = self::mix($color, $target, $share);
@@ -69,6 +69,19 @@ final class Palette
         }
 
         return $target;
+    }
+
+    /**
+     * The background at its hardest to read on, where a photo or texture brings it closer to the text.
+     */
+    public static function clouded(string $background, float $share): string
+    {
+        return self::mix($background, self::strongestOn($background), $share);
+    }
+
+    private static function strongestOn(string $background): string
+    {
+        return self::luminance($background) > 0.18 ? '#000000' : '#FFFFFF';
     }
 
     /** @return array{int, int, int} */

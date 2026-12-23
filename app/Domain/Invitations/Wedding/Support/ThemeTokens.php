@@ -11,12 +11,21 @@ use App\Domain\Invitations\Wedding\ThemeManifest;
  */
 final class ThemeTokens
 {
+    /** How strongly the couple's background photo shows through the page; the opacity set in core.css */
+    public const PHOTO_SHARE = 0.14;
+
+    /** How much darker textured paper gets than the theme's page color */
+    public const PAPER_SHARE = 0.07;
+
+    private const TEXT_ROLES = ['text', 'heading', 'muted', 'primary'];
+
     public static function css(ThemeManifest $theme, AppearanceData $appearance): string
     {
-        $colors = self::withPrimaryColor(
-            self::withTextColor($theme->colors(), $appearance->textColor),
-            $appearance->primaryColor,
-        );
+        $colors = $theme->colors();
+        $page = self::page($theme, $appearance);
+        $colors = self::withTextColor($colors, $page, $appearance->textColor);
+        $colors = self::withPrimaryColor($colors, $page, $appearance->primaryColor);
+        $colors = self::readableOnPage($colors, $page);
 
         $tokens = [
             ...$colors,
@@ -44,17 +53,39 @@ final class ThemeTokens
             ->implode(';');
     }
 
+    /** The page color words must be readable on: a photo or textured paper is darker in places. */
+    private static function page(ThemeManifest $theme, AppearanceData $appearance): string
+    {
+        $share = ($appearance->backgroundUrl === null ? 0 : self::PHOTO_SHARE)
+            + (isset($theme->ornaments()['paper']) ? self::PAPER_SHARE : 0);
+
+        return Palette::clouded($theme->colors()['bg'], $share);
+    }
+
     /**
      * @param  array<string, string>  $colors
      * @return array<string, string>
      */
-    private static function withTextColor(array $colors, ?string $textColor): array
+    private static function readableOnPage(array $colors, string $page): array
+    {
+        foreach (self::TEXT_ROLES as $role) {
+            $colors[$role] = Palette::readableOn($colors[$role], $page);
+        }
+
+        return $colors;
+    }
+
+    /**
+     * @param  array<string, string>  $colors
+     * @return array<string, string>
+     */
+    private static function withTextColor(array $colors, string $page, ?string $textColor): array
     {
         if ($textColor === null) {
             return $colors;
         }
 
-        $ink = self::ink($textColor, $colors);
+        $ink = self::ink($textColor, $page, $colors['surface']);
 
         return [
             ...$colors,
@@ -74,13 +105,13 @@ final class ThemeTokens
      * @param  array<string, string>  $colors
      * @return array<string, string>
      */
-    private static function withPrimaryColor(array $colors, ?string $primaryColor): array
+    private static function withPrimaryColor(array $colors, string $page, ?string $primaryColor): array
     {
         if ($primaryColor === null) {
             return $colors;
         }
 
-        $ink = self::ink($primaryColor, $colors);
+        $ink = self::ink($primaryColor, $page, $colors['surface']);
 
         return [
             ...$colors,
@@ -90,14 +121,10 @@ final class ThemeTokens
         ];
     }
 
-    /**
-     * Text stands on the page as well as on cards, and either can be the harder one.
-     *
-     * @param  array<string, string>  $colors
-     */
-    private static function ink(string $color, array $colors): string
+    /** Text stands on the page as well as on cards, and either can be the harder one. */
+    private static function ink(string $color, string $page, string $surface): string
     {
-        return Palette::readableOn(Palette::readableOn($color, $colors['bg']), $colors['surface']);
+        return Palette::readableOn(Palette::readableOn($color, $page), $surface);
     }
 
     /** The photobooth frame lies over a guest's photo, where a dark line would disappear. */

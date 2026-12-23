@@ -41,6 +41,7 @@
         font-size: 0.9375rem;
         line-height: 1.75;
         text-align: center;
+        font-synthesis-weight: none;
         overflow-wrap: break-word;
         -webkit-tap-highlight-color: transparent;
     }
@@ -93,6 +94,7 @@
         display: block;
         width: 100%;
         white-space: nowrap;
+        transition-property: none; /* the script measures it right after changing its size */
     }
 
     /* Buttons and links */

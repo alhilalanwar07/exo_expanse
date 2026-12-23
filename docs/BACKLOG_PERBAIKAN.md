@@ -25,7 +25,7 @@ Tinggal menyambungkan render tema ke flag `hashtag_enabled` & `turut_mengundang_
 Tambahkan dukungan tampilan opsional Hashtag & Turut Mengundang (mengikuti palet & tipografi masing-masing tema):
 - [ ] `resources/views/livewire/themes/adat-bone.blade.php`
 - [ ] `resources/views/livewire/themes/agung-bali.blade.php`
-- [ ] `resources/views/livewire/themes/floral-romance.blade.php`
+- [x] `resources/views/livewire/themes/floral-romance.blade.php`
 - [ ] `resources/views/livewire/themes/generic.blade.php`
 - [ ] `resources/views/livewire/themes/hantam-lurus.blade.php`
 - [ ] `resources/views/livewire/themes/islamic-gold.blade.php`
@@ -33,13 +33,13 @@ Tambahkan dukungan tampilan opsional Hashtag & Turut Mengundang (mengikuti palet
 - [ ] `resources/views/livewire/themes/luxury-gold.blade.php`
 - [ ] `resources/views/livewire/themes/modern-elegance.blade.php`
 - [ ] `resources/views/livewire/themes/mystical-forest.blade.php`
-- [ ] `resources/views/livewire/themes/royal-gold.blade.php`
-- [ ] `resources/views/livewire/themes/rustic-sage.blade.php`
+- [x] `resources/views/livewire/themes/royal-gold.blade.php`
+- [x] `resources/views/livewire/themes/rustic-sage.blade.php`
 - [ ] `resources/views/livewire/themes/sage-elegant.blade.php`
-- [ ] `resources/views/livewire/themes/sage-garden.blade.php`
+- [x] `resources/views/livewire/themes/sage-garden.blade.php`
 - [ ] `resources/views/livewire/themes/sapphire-dreams.blade.php`
 - [ ] `resources/views/livewire/themes/special-03.blade.php`
-- [ ] `resources/views/livewire/themes/white-blossom.blade.php`
+- [x] `resources/views/livewire/themes/white-blossom.blade.php`
 
 ### Catatan Pembersihan Setelah Semua Tema Wedding Mendukung
 - [ ] Perbarui teks bantuan di `resources/views/livewire/pages/invitation/builder.blade.php` (hilangkan keterangan *"aktif di tema percontohan 3D Naungan Hening"* setelah seluruh tema Wedding mendukung penuh).

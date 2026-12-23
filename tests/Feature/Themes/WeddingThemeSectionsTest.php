@@ -101,8 +101,9 @@ class WeddingThemeSectionsTest extends TestCase
     #[DataProvider('themes')]
     public function test_chosen_color_and_background_photo_reach_the_page(string $theme): void
     {
-        $this->render($theme, ['text_color' => '#800000', 'background_image' => 'bg/kain.jpg'])
-            ->assertSee('--theme-text:#800000', false)
+        // Dark enough to need no adjustment, even with a photo behind textured paper
+        $this->render($theme, ['text_color' => '#3B2A20', 'background_image' => 'bg/kain.jpg'])
+            ->assertSee('--theme-text:#3B2A20', false)
             ->assertSee('wt--photo-bg', false)
             ->assertSee(e('--theme-bg-photo:url("'.img_url('bg/kain.jpg').'")'), false);
     }

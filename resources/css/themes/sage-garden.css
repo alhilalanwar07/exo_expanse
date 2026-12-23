@@ -1,6 +1,6 @@
 /*
- * Taman Hijau: a greenhouse in the morning. The plants wait behind misted glass doors;
- * inside, photos are seen through window panes and the gallery is a small glasshouse.
+ * Taman Hijau: a greenhouse in the morning. The mist clears from the glass doors pane by
+ * pane, then they part. Photos are seen through window panes, the gallery is a glasshouse.
  */
 @import './core.css';
 @import './pola/pintu.css';
@@ -9,34 +9,43 @@
     --sg-pane: linear-gradient(#000 0 0) 0 0 / calc(50% - 0.15rem) calc(33.33% - 0.2rem) space;
 }
 
-/* Doors: glazing bars over misted glass, light enough to write on */
+/* Doors: glazing bars over clear glass */
 .wt-cover {
     --theme-text: var(--wt-light-text);
     --theme-heading: var(--wt-light-heading);
     --theme-primary: var(--wt-light-primary);
     --theme-on-primary: var(--wt-light-on-primary);
 
-    transition-delay: 2000ms;
+    transition:
+        visibility 0s 2100ms,
+        opacity 600ms 1500ms;
+}
+
+.wt.is-open .wt-cover {
+    opacity: 0;
 }
 
 .wt-cover::before,
 .wt-cover::after {
-    z-index: 1;
+    z-index: 2;
     border: 0.75rem solid var(--theme-surface);
     border-right-width: 0.45rem;
     background:
         linear-gradient(90deg, transparent calc(50% - 0.2rem), var(--theme-surface) 0 calc(50% + 0.2rem), transparent 0),
         repeating-linear-gradient(transparent 0 calc(20% - 0.4rem), var(--theme-surface) 0 20%),
-        radial-gradient(ellipse 110% 34% at 100% 52%, rgb(255 255 255 / 0.75) 40%, transparent),
-        linear-gradient(118deg, transparent 0 30%, rgb(255 255 255 / 0.35) 30% 42%, transparent 42% 50%, rgb(255 255 255 / 0.25) 50% 54%, transparent 54%),
-        color-mix(in srgb, var(--theme-surface) 78%, transparent);
+        linear-gradient(118deg, transparent 0 30%, rgb(255 255 255 / 0.3) 30% 42%, transparent 42% 50%, rgb(255 255 255 / 0.2) 50% 54%, transparent 54%);
     box-shadow: 0.1rem 0 0.35rem rgb(20 45 28 / 0.25);
+    transition-delay: 800ms;
 }
 
+/* The doors stand between the photo and the words, so the board never becomes a layer of its own */
 .wt-cover__board {
     z-index: auto;
     background: var(--theme-deep);
-    transition: opacity 700ms 1250ms;
+}
+
+.wt.is-open .wt-cover__board {
+    opacity: 1;
 }
 
 .wt-cover__photo {
@@ -49,16 +58,59 @@
 
 .wt-cover__content > :not(.wt-cover__photo) {
     position: relative;
-    z-index: 2;
-    transition: opacity 300ms;
+    z-index: 3;
+    transition: opacity 250ms;
 }
 
 .wt.is-open .wt-cover__content > :not(.wt-cover__photo) {
     opacity: 0;
 }
 
+/* The mist, light enough to write on: one strip for each column of five panes */
 .wt-cover .wt-frame {
-    display: none;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+}
+
+.wt-cover .wt-frame > i {
+    position: static;
+    flex: 1;
+    height: 100%;
+    background:
+        radial-gradient(ellipse 55% 34% at 50% 52%, rgb(255 255 255 / 0.75) 40%, transparent) var(--sg-column, 0) 0 / 400% 100%,
+        color-mix(in srgb, var(--theme-surface) 78%, transparent);
+    mask: none;
+    clip-path: inset(0);
+    transform: none;
+    transition: clip-path 450ms steps(5, end) 150ms;
+}
+
+/* The outer strips end under the middle bar of their door */
+.wt-cover .wt-frame > i:is(:first-child, :last-child) {
+    flex: 0 0 calc(25.1% + 0.15rem);
+}
+
+.wt-cover .wt-frame > i:nth-child(2) {
+    --sg-column: 33.33%;
+
+    transition-delay: 370ms;
+}
+
+.wt-cover .wt-frame > i:nth-child(3) {
+    --sg-column: 66.67%;
+
+    transition-delay: 220ms;
+}
+
+.wt-cover .wt-frame > i:nth-child(4) {
+    --sg-column: 100%;
+
+    transition-delay: 440ms;
+}
+
+.wt.is-open .wt-cover .wt-frame > i {
+    clip-path: inset(100% 0 0);
 }
 
 .wt-cover__names {
@@ -88,12 +140,12 @@
 
 .wt-hero .wt-frame > i:nth-child(1) {
     top: -9%;
-    left: -12%;
+    left: -16%;
     transform: rotate(172deg);
 }
 
 .wt-hero .wt-frame > i:nth-child(2) {
-    right: -10%;
+    right: -15%;
     bottom: -3%;
     transform: rotate(-8deg);
 }
@@ -124,20 +176,15 @@
 .wt-person__name {
     z-index: 1;
     width: min(100%, 20rem);
-    margin-top: -1.9rem;
     margin-bottom: 0.5rem;
     padding: 0.8rem 1rem;
     border-bottom: 0.3rem solid var(--theme-accent);
     background: var(--theme-surface);
     font-size: 1.5rem;
-    font-weight: 400;
 }
 
-.wt-title,
-.wt-card__title,
-.wt-story__title,
-.wt-couple__greeting {
-    font-weight: 400;
+.wt-person__photo ~ .wt-person__name {
+    margin-top: -1.9rem;
 }
 
 /* Panes of glass against the dark planting */
@@ -169,7 +216,6 @@
 .wt-event__day {
     order: -1;
     font-size: 5.5rem;
-    font-weight: 400;
 }
 
 /* A gable roof over the wall of photos */
@@ -194,8 +240,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .wt-cover,
     .wt-cover__content > :not(.wt-cover__photo),
-    .wt-cover__board {
+    .wt-cover .wt-frame > i {
         transition: none;
     }
 }

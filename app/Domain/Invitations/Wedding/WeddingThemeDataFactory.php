@@ -216,8 +216,8 @@ class WeddingThemeDataFactory
     /** @return list<StoryData> */
     private function stories(Invitation $invitation, ThemeManifest $theme, GalleryData $gallery): array
     {
-        $fallbackPhotos = array_column($gallery->photos, 'url')
-            ?: ($this->isDemo($invitation) ? $theme->demoStoryPhotos() : []);
+        $demoPhotos = $invitation->photos->isEmpty() && $this->isDemo($invitation) ? $theme->demoStoryPhotos() : [];
+        $fallbackPhotos = $demoPhotos ?: array_column($gallery->photos, 'url');
 
         return collect($invitation->love_story)
             ->filter(fn ($story) => is_array($story) && $this->hasStoryContent($story))
