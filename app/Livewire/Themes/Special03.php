@@ -2,15 +2,10 @@
 
 namespace App\Livewire\Themes;
 
-use App\Models\Invitation;
-use Livewire\Component;
-
-class Special03 extends Component
+class Special03 extends WeddingTheme
 {
-    public Invitation $invitation;
-
-    public function render()
+    protected function slug(): string
     {
-        return view('livewire.themes.special-03');
+        return 'special-03';
     }
 }

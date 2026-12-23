@@ -94,8 +94,7 @@ tema ini berasal dari ekspor Elementor, dan lisensinya perlu dipastikan pemilik 
 
 ## Tema dengan desain baru
 
-Keterangan ini berlaku untuk ke-15 tema di bawah. Yang belum dipakai undangan pelanggan hanya Anggun Modern, Spesial 03,
-dan Hantam Lurus: masih draf, asetnya sudah ada di repo, tetapi belum tampil di undangan.
+Keterangan ini berlaku untuk ke-15 tema di bawah.
 
 - **Foto demo:** Unsplash, [Unsplash License](https://unsplash.com/license), dengan bentuk URL sumber yang sama seperti
   Emas Kerajaan. Semua foto dipotong ulang, warnanya diolah ke palet tema seperti tertulis di tiap bagian, lalu disimpan
@@ -399,6 +398,8 @@ Olahan warna foto: dijadikan hitam-putih.
 | `foto/galeri-3.webp` | `1550784718-990c6de52adf` |
 | `foto/galeri-4.webp` | `1519682337058-a94d519337bc` |
 
+`thumbnail.webp`: gambar katalog, screenshot sampul tema ini sendiri.
+
 ## special-03 (Spesial 03)
 
 Olahan warna foto: warna dipudarkan ke sepia.
@@ -418,9 +419,7 @@ Olahan warna foto: warna dipudarkan ke sepia.
 |---|---|---|
 | `judul.svg` | Buatan sendiri | Coretan pena |
 
-Berkas desain lama, masih dipakai tampilan yang sekarang dan dihapus saat desain barunya dipasang. Asal dan lisensinya
-tidak tercatat, jadi tidak dibawa ke desain baru: `Scroll-Black.json`, `eks-15-asset-01.png`, `eks-15-asset-02.png`,
-`eks-15-asset-03.png`, `eks-15-asset-04.png`, `eks-15-bg-01.jpg`.
+`thumbnail.webp`: gambar katalog, screenshot sampul tema ini sendiri.
 
 ## hantam-lurus (Hantam Lurus)
 
@@ -436,3 +435,5 @@ Olahan warna foto: dijadikan tiga warna: hitam, merah, dan putih kertas.
 | `foto/galeri-2.webp` | `1519671482749-fd09be7ccebf` |
 | `foto/galeri-3.webp` | `1530103862676-de8c9debad1d` |
 | `foto/galeri-4.webp` | `1513151233558-d860c5398176` |
+
+`thumbnail.webp`: gambar katalog, screenshot sampul tema ini sendiri.

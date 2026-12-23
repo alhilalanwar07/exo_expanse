@@ -27,18 +27,18 @@ Tambahkan dukungan tampilan opsional Hashtag & Turut Mengundang (mengikuti palet
 - [x] `resources/views/livewire/themes/agung-bali.blade.php`
 - [x] `resources/views/livewire/themes/floral-romance.blade.php`
 - [ ] `resources/views/livewire/themes/generic.blade.php`
-- [ ] `resources/views/livewire/themes/hantam-lurus.blade.php`
+- [x] `resources/views/livewire/themes/hantam-lurus.blade.php`
 - [x] `resources/views/livewire/themes/islamic-gold.blade.php`
 - [x] `resources/views/livewire/themes/javanese-heritage.blade.php`
 - [x] `resources/views/livewire/themes/luxury-gold.blade.php`
-- [ ] `resources/views/livewire/themes/modern-elegance.blade.php`
+- [x] `resources/views/livewire/themes/modern-elegance.blade.php`
 - [x] `resources/views/livewire/themes/mystical-forest.blade.php`
 - [x] `resources/views/livewire/themes/royal-gold.blade.php`
 - [x] `resources/views/livewire/themes/rustic-sage.blade.php`
 - [x] `resources/views/livewire/themes/sage-elegant.blade.php`
 - [x] `resources/views/livewire/themes/sage-garden.blade.php`
 - [x] `resources/views/livewire/themes/sapphire-dreams.blade.php`
-- [ ] `resources/views/livewire/themes/special-03.blade.php`
+- [x] `resources/views/livewire/themes/special-03.blade.php`
 - [x] `resources/views/livewire/themes/white-blossom.blade.php`
 
 ### Catatan Pembersihan Setelah Semua Tema Wedding Mendukung

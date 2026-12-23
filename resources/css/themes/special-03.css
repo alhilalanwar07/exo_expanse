@@ -135,7 +135,7 @@
 
 .wt-hero__subtitle,
 .wt-hero__date {
-    font-size: 1.75rem;
+    font-size: clamp(1.375rem, 7.2 * var(--wt-unit), 1.75rem);
     line-height: 1.3;
 }
 

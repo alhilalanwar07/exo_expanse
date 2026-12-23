@@ -2,14 +2,9 @@
 
 namespace App\Console\Commands;
 
-use App\Domain\Invitations\Wedding\ThemeManifest;
-use App\Models\Theme;
+use App\Domain\Invitations\Wedding\WeddingThemeCatalog;
 use Illuminate\Console\Command;
 
-/**
- * Shows the current design of the wedding themes in the catalog. It only updates themes
- * that exist: whether a theme is offered, and under what name, stays up to the admin.
- */
 class SyncWeddingThemesCommand extends Command
 {
     protected $signature = 'themes:sync-wedding
@@ -19,24 +14,14 @@ class SyncWeddingThemesCommand extends Command
 
     public function handle(): int
     {
-        $updated = 0;
+        $dryRun = $this->option('dry-run');
+        $themes = $dryRun ? WeddingThemeCatalog::outdated() : WeddingThemeCatalog::sync();
 
-        foreach (Theme::whereIn('slug', array_keys(config('wedding-themes')))->orderBy('name')->get() as $theme) {
-            $thumbnail = ThemeManifest::for($theme->slug)->thumbnailUrl();
-
-            if ($thumbnail === null || $thumbnail === $theme->thumbnail_url) {
-                continue;
-            }
-
-            $this->line("{$theme->name}: {$thumbnail}");
-            $updated++;
-
-            if (! $this->option('dry-run')) {
-                $theme->update(['thumbnail_url' => $thumbnail]);
-            }
+        foreach ($themes as $theme) {
+            $this->line("{$theme->name}: ".WeddingThemeCatalog::picture($theme));
         }
 
-        $this->info(($this->option('dry-run') ? 'Akan diperbarui: ' : 'Diperbarui: ').$updated.' tema.');
+        $this->info(($dryRun ? 'Akan diperbarui: ' : 'Diperbarui: ').$themes->count().' tema.');
 
         return self::SUCCESS;
     }

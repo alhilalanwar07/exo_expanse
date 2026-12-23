@@ -21,8 +21,9 @@
 .wt-couple__greeting,
 .wt-cover__names,
 .wt-cover__guest-name,
-.wt-hero__names,
+.wt-hero__names > span,
 .wt-closing__names,
+.wt-side__names,
 .wt-event__day,
 .wt-countdown__units dd {
     font-stretch: 125%;
@@ -122,6 +123,23 @@
     line-height: 1;
 }
 
+/* Without a photo a block of ink takes its place and the names grow */
+.wt-cover__content:not(:has(.wt-cover__photo))::before {
+    content: '';
+    order: -1;
+    flex: 1 1 6rem;
+    width: 50%;
+    margin: 0 0 1.5rem 50%;
+    background: var(--theme-accent);
+}
+
+.wt-cover__content:not(:has(.wt-cover__photo)) .wt-cover__names {
+    font-size: clamp(3.25rem, 19 * var(--wt-unit), 6rem);
+    line-height: 0.95;
+    overflow-wrap: normal;
+    white-space: normal;
+}
+
 .wt-cover__guest {
     margin-bottom: 1.5rem;
     padding-top: 1rem;
@@ -181,6 +199,10 @@
     font-weight: 600;
 }
 
+.wt-hero__hashtag {
+    padding-inline-end: 3.5rem;
+}
+
 .wt-hero__next {
     right: var(--wt-gutter);
     left: auto;
@@ -195,7 +217,7 @@
 .wt-title {
     padding-top: 1rem;
     border-top: var(--hl-rule);
-    font-size: clamp(2.25rem, 11.5 * var(--wt-unit), 3.5rem);
+    font-size: clamp(2rem, 10.4 * var(--wt-unit), 3.4rem);
     line-height: 0.98;
 }
 
