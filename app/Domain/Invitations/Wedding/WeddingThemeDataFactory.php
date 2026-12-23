@@ -49,7 +49,7 @@ class WeddingThemeDataFactory
             date: $invitation->event_date,
             countdown: $this->countdown($invitation, $couple, $cover),
             events: $this->events($invitation),
-            welcomeMessage: $this->style($invitation, 'welcome_message') ?: self::DEFAULT_WELCOME,
+            welcomeMessage: $this->text($invitation, 'welcome_message', $theme->words('welcome')) ?: self::DEFAULT_WELCOME,
             quote: $this->quote($invitation, $theme),
             gallery: $gallery,
             stories: $this->stories($invitation, $theme, $gallery),
@@ -94,7 +94,7 @@ class WeddingThemeDataFactory
     {
         return new CoverData(
             title: $this->style($invitation, 'cover_title') ?: $couple->nicknames(),
-            subtitle: $this->style($invitation, 'cover_subtitle') ?: 'The Wedding Of',
+            subtitle: $this->text($invitation, 'cover_subtitle', $theme->words('cover')) ?: 'The Wedding Of',
             photoUrl: $this->photo($invitation, $theme, $invitation->cover_image, 'cover'),
         );
     }
@@ -172,12 +172,16 @@ class WeddingThemeDataFactory
 
     private function quote(Invitation $invitation, ThemeManifest $theme): QuoteData
     {
-        $verse = $this->style($invitation, 'quran_verse');
+        $verse = $this->text($invitation, 'quran_verse', $theme->words('verse'));
         $title = $this->style($invitation, 'quote_title');
 
         // An empty reference is a choice: only invitations that never stored one get the default.
         $hasReference = array_key_exists('quran_ref', $invitation->custom_styles ?? []);
         $reference = $hasReference ? trim($this->style($invitation, 'quran_ref')) : 'Q.S Ar-Rum : 21';
+
+        if ($verse !== '' && $verse === $theme->words('verse')) {
+            $reference = $theme->words('verse_reference') ?? '';
+        }
 
         return new QuoteData(
             title: trim($title) !== '' ? $title : 'WE FOUND LOVE',
@@ -320,6 +324,18 @@ class WeddingThemeDataFactory
     private function nameOrder(Invitation $invitation): string
     {
         return $this->style($invitation, 'name_order') ?: 'groom_first';
+    }
+
+    /**
+     * What the couple wrote. Text that the Builder filled in by itself gives way to the words of a
+     * theme with a tradition of its own.
+     */
+    private function text(Invitation $invitation, string $style, ?string $ofTheme): string
+    {
+        $text = $this->style($invitation, $style);
+        $isTheirs = trim($text) !== '' && ! in_array(trim($text), WeddingTypeDefinition::PREFILLED_TEXT[$style], true);
+
+        return $isTheirs ? $text : $ofTheme ?? $text;
     }
 
     private function style(Invitation $invitation, string $key): string

@@ -15,6 +15,9 @@
 | Khusus tema yang memakai komponen <x-themes.wedding.*>:
 |
 | greeting    Salam pembuka di bagian mempelai (opsional)
+| words       Kalimat khas tradisi tema, dipakai selama pelanggan belum menulis kalimatnya
+|             sendiri: cover, welcome, verse, verse_reference. Selalu dipakai: akad (judul
+|             acara akad) dan farewell (salam penutup)
 | arabic_verse    Teks Arab Ar-Rum 21, tampil hanya bila pelanggan memakai ayat itu (opsional)
 | deep_sections   Bagian yang memakai warna gelap: hero, couple, countdown, gift.
 |             Bila tidak ditulis: countdown dan gift
@@ -33,6 +36,9 @@
 | Asal dan lisensi setiap aset dicatat di docs/ASET_TEMA.md.
 |
 */
+
+// Bismillah and Ar-Rum 21
+$arRum21 = "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ\nوَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً";
 
 // The same file names in every theme, though never the same photos
 $demo = [
@@ -339,6 +345,15 @@ return [
 
     'agung-bali' => [
         'greeting' => 'Om Swastiastu',
+        'words' => [
+            'cover' => 'Pawiwahan',
+            'welcome' => 'Atas Asung Kertha Wara Nugraha Ida Sang Hyang Widhi Wasa/Tuhan Yang Maha Esa, kami bermaksud mengundang Bapak/Ibu/Saudara/i pada Upacara Pawiwahan (Pernikahan) putra-putri kami.',
+            // Our own translation of the Sanskrit
+            'verse' => '“Tetaplah kalian berdua di sini, janganlah terpisah. Capailah usia yang penuh, bermain bersama anak dan cucu, bersukacita di rumah kalian sendiri.”',
+            'verse_reference' => 'Rg Weda X.85.42',
+            'akad' => 'Pawiwahan',
+            'farewell' => 'Om Shanti Shanti Shanti Om',
+        ],
         'colors' => [
             'bg' => '#F6D9A8',
             'surface' => '#FFF6E4',
@@ -431,6 +446,10 @@ return [
 
     'islamic-gold' => [
         'greeting' => 'Assalamu’alaikum Warahmatullahi Wabarakatuh',
+        'words' => [
+            'farewell' => 'Wassalamu’alaikum Warahmatullahi Wabarakatuh',
+        ],
+        'arabic_verse' => $arRum21,
         'colors' => [
             'bg' => '#141414',
             'surface' => '#1E1D1A',
@@ -450,8 +469,9 @@ return [
             'heading' => "'Aref Ruqaa', Georgia, serif",
             'body' => "'Tajawal', system-ui, sans-serif",
             'script' => "'Aref Ruqaa', Georgia, serif",
+            'arabic' => "'Amiri', Georgia, serif",
         ],
-        'fonts_url' => 'https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap',
+        'fonts_url' => 'https://fonts.googleapis.com/css2?family=Amiri&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap',
         'ornaments' => [
             'title' => 'judul.svg',
             'girih' => 'girih.svg',
@@ -657,7 +677,7 @@ return [
     ],
 
     'wedding-walasuji' => [
-        'arabic_verse' => "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ\nوَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً",
+        'arabic_verse' => $arRum21,
         'deep_sections' => ['hero', 'couple'],
         'chosen_primary' => true,
         'colors' => [

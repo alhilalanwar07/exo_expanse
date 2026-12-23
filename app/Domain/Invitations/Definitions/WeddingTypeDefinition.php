@@ -14,6 +14,26 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
     /** Saved with every wedding, even when the customer never picked a color. */
     public const DEFAULT_PRIMARY_COLOR = '#d97706';
 
+    public const DEFAULT_COVER_SUBTITLE = 'The Wedding of';
+
+    public const DEFAULT_WELCOME = 'Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami.';
+
+    public const DEFAULT_VERSE = 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.';
+
+    /**
+     * Text the Builder has filled in by itself and saved along with the rest, by custom style.
+     * Finding it on an invitation does not mean that the couple chose it.
+     */
+    public const PREFILLED_TEXT = [
+        'cover_subtitle' => [self::DEFAULT_COVER_SUBTITLE],
+        'welcome_message' => [self::DEFAULT_WELCOME],
+        'quran_verse' => [
+            self::DEFAULT_VERSE,
+            // An earlier translation, still stored with older invitations
+            'Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu isteri-isteri dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya. (QS. Ar-Rum: 21)',
+        ],
+    ];
+
     public function type(): InvitationType
     {
         return InvitationType::WEDDING;
@@ -37,11 +57,11 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
             'title' => 'Pernikahan Andi & Rina',
             'slug' => 'pernikahan-andi-rina',
             'cover_title' => 'Andi & Rina',
-            'cover_subtitle' => 'The Wedding of',
+            'cover_subtitle' => self::DEFAULT_COVER_SUBTITLE,
             'event_date' => $defaultDate,
             'akad_date' => $defaultDate,
             'resepsi_date' => $defaultDate,
-            'welcome_message' => 'Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami.',
+            'welcome_message' => self::DEFAULT_WELCOME,
             'hashtag_enabled' => true,
             'hashtag' => self::defaultHashtag('Andi', 'Rina', 'groom_first'),
             'turut_mengundang_enabled' => true,
@@ -59,7 +79,7 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
     {
         return [
             'quote_title' => 'WE FOUND LOVE',
-            'quran_verse' => 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.',
+            'quran_verse' => self::DEFAULT_VERSE,
             'quran_ref' => 'Q.S Ar-Rum : 21',
         ];
     }
@@ -500,7 +520,7 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
 
             'akad_date' => now()->addMonths(2)->format('Y-m-d'),
             'akad_time' => '08:00',
-            'akad_venue' => 'Masjid Istiqlal',
+            'akad_venue' => 'Kediaman Mempelai Wanita',
             'akad_address' => 'Jl. Taman Wijaya Kusuma, Jakarta Pusat',
             'akad_maps_link' => 'https://maps.google.com',
 

@@ -671,6 +671,11 @@
     }
 
     /* Closing and footer */
+    .wt-closing__farewell {
+        color: var(--theme-heading);
+        font-weight: 600;
+    }
+
     .wt-closing__names {
         color: var(--theme-heading);
         font-family: var(--theme-font-script);

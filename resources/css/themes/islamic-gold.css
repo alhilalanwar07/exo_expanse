@@ -139,13 +139,23 @@
 }
 
 .wt-hero__names {
-    font-size: clamp(2.75rem, 14.5 * var(--wt-unit), 4.5rem);
+    margin-block: 0.25rem 1rem;
+    font-size: clamp(2.25rem, 12.75 * var(--wt-unit), 4.25rem);
     font-weight: 700;
     line-height: 1.12;
 }
 
 .wt-hero__and {
+    margin-top: 0.35em;
     line-height: 0.9;
+}
+
+/* Where long names push these onto the star, its line stops at the words */
+.wt-hero__subtitle,
+.wt-hero__hashtag {
+    justify-self: center;
+    padding-inline: 0.5rem;
+    background: var(--theme-bg);
 }
 
 /* Aref Ruqaa hangs low, so its lines need more room */

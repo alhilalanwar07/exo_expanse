@@ -9,6 +9,22 @@
     --bo-roller: linear-gradient(90deg, #6d4a12, var(--theme-foil-light) 38%, var(--theme-accent) 62%, #5a3a0c);
     --bo-rod: linear-gradient(#6d4a12, var(--theme-foil-light) 38%, var(--theme-accent) 62%, #5a3a0c);
     --bo-weave: var(--theme-ornament-weave) 0 0 / 1.75rem;
+    --bo-band: clamp(3.5rem, 11vh, 6.5rem);
+}
+
+.wt-cover__photo {
+    width: min(58%, 25vh);
+}
+
+/* Short screens keep the room for the words */
+@media (max-height: 42rem) {
+    .wt {
+        --bo-band: 1.25rem;
+    }
+
+    .wt-cover__photo {
+        width: min(50%, 19vh);
+    }
 }
 
 /* Scroll: two wound halves, hidden behind the title leaf until it fades */
@@ -32,14 +48,14 @@
 
 .wt-frame > i {
     width: 100%;
-    height: clamp(3.5rem, 11vh, 6.5rem);
+    height: var(--bo-band);
     background: var(--wt-foil);
     mask: var(--bo-weave);
     aspect-ratio: auto;
 }
 
 .wt-frame > i:is(:nth-child(2), :nth-child(4)) {
-    top: clamp(3.8rem, 11vh + 0.3rem, 6.8rem);
+    top: calc(var(--bo-band) + 0.3rem);
     right: 0;
     bottom: auto;
     height: 1.5rem;
@@ -49,15 +65,22 @@
 
 .wt-frame > i:nth-child(4) {
     top: auto;
-    bottom: clamp(3.8rem, 11vh + 0.3rem, 6.8rem);
+    bottom: calc(var(--bo-band) + 0.3rem);
 }
 
+/* Above the bands, should a long name reach them */
 .wt-cover__content {
-    padding-block: clamp(6rem, 11vh + 2.75rem, 9rem);
+    position: relative;
+    padding-block: calc(var(--bo-band) + 2.75rem);
 }
 
-.wt-hero .wt-frame > i:nth-child(n + 3) {
-    display: none;
+/* Clear of the bands */
+.wt-hero {
+    padding-block: calc(var(--bo-band) + 3rem) calc(var(--bo-band) + 5.5rem);
+}
+
+.wt-hero__next {
+    bottom: max(5.25rem, var(--bo-band) + 2rem);
 }
 
 .wt-cover__subtitle,
@@ -74,10 +97,6 @@
         var(--bo-roller) left / 0.85rem 100% no-repeat,
         var(--bo-roller) right / 0.85rem 100% no-repeat;
     border-radius: 0.4rem;
-}
-
-.wt-cover__photo {
-    width: min(58%, 25vh);
 }
 
 .wt-hero__names {
@@ -161,13 +180,14 @@
 }
 
 .wt-event__date {
-    padding-block: 0.6rem;
+    padding: 0.6rem 0.75rem;
     background: var(--theme-primary);
     color: var(--theme-on-primary);
     font-weight: 600;
 }
 
 .wt-event__day {
+    padding-inline: 0.75rem;
     color: inherit;
     font-size: 3.25rem;
 }

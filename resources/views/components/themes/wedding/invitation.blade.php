@@ -21,12 +21,13 @@
     <x-themes.wedding.couple :couple="$wedding->couple" :greeting="$wedding->theme->greeting()"
         :welcome="$wedding->welcomeMessage" :deep="$wedding->theme->isDeep('couple')" />
     <x-themes.wedding.countdown :countdown="$wedding->countdown" :deep="$wedding->theme->isDeep('countdown')" />
-    <x-themes.wedding.events :events="$wedding->events" />
+    <x-themes.wedding.events :events="$wedding->events" :akad-title="$wedding->theme->words('akad')" />
     <x-themes.wedding.gallery :gallery="$wedding->gallery" />
     <x-themes.wedding.story :stories="$wedding->stories" />
     <x-themes.wedding.gift :gift="$wedding->gift" :deep="$wedding->theme->isDeep('gift')" />
     <x-themes.wedding.rsvp :show="$wedding->showRsvp" :$wishes :total="$totalWishesCount" :attending="$attendingGuestsCount" />
     <x-themes.wedding.turut-mengundang :show="$wedding->showTurutMengundang" :couple="$wedding->couple"
         :text="$wedding->turutMengundang" />
-    <x-themes.wedding.closing :names="$wedding->cover->title" :photo-url="$wedding->closingPhotoUrl" />
+    <x-themes.wedding.closing :names="$wedding->cover->title" :photo-url="$wedding->closingPhotoUrl"
+        :farewell="$wedding->theme->words('farewell')" />
 </x-themes.wedding.shell>

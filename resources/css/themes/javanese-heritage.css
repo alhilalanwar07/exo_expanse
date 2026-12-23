@@ -133,12 +133,32 @@
     display: none;
 }
 
-/* Short screens: a smaller gunungan leaves room for the names */
+/* Short screens: smaller gunungan leave room for the names */
 @media (max-height: 42rem) {
+    .wt-hero .wt-frame > i {
+        width: 24vh;
+    }
+
     .wt-hero .wt-frame > i:nth-child(3) {
-        top: 1.5rem;
-        left: calc(50% - 9vh);
-        width: 18vh;
+        top: 1.25rem;
+        left: calc(50% - 7vh);
+        width: 14vh;
+    }
+}
+
+/* Phones held sideways: only words, so the lamp is dimmed behind them */
+@media (max-height: 30rem) {
+    .wt-cover__board {
+        background: rgb(26 13 6 / 0.82);
+    }
+
+    .wt-cover__subtitle {
+        color: inherit;
+    }
+
+    .wt-cover__content::before,
+    .wt-hero .wt-frame > i:nth-child(3) {
+        display: none;
     }
 }
 
@@ -175,17 +195,17 @@
 }
 
 /* Photo and words side by side, changing sides each time */
-.wt-person:has(.wt-person__photo),
-.wt-story__chapter:has(.wt-photo) {
+:is(.wt-person, .wt-story__chapter):has(.wt-photo) {
     display: grid;
     grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
     align-content: center;
+    align-items: start;
     column-gap: 1.25rem;
     text-align: start;
 }
 
-.wt-person__photo,
-.wt-story__chapter .wt-photo {
+.wt-person > .wt-photo,
+.wt-story__chapter > .wt-photo {
     grid-row: 1 / span 5;
     align-self: center;
     width: 100%;
@@ -193,33 +213,30 @@
     aspect-ratio: 3 / 4.4;
 }
 
-.wt-story__chapter .wt-photo {
+.wt-story__chapter > .wt-photo {
     aspect-ratio: 3 / 4;
 }
 
-.wt-person:last-of-type,
-.wt-story__chapter:nth-child(even) {
+:is(.wt-person:last-of-type, .wt-story__chapter:nth-child(even)):has(.wt-photo) {
     grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
     text-align: end;
 }
 
-.wt-person:last-of-type .wt-person__photo,
-.wt-story__chapter:nth-child(even) .wt-photo {
+.wt-person:last-of-type > .wt-photo,
+.wt-story__chapter:nth-child(even) > .wt-photo {
     grid-column: 2;
 }
 
-.wt-person > :not(.wt-person__photo),
-.wt-story__chapter > :not(.wt-photo) {
-    align-self: start;
+.wt-photo ~ .wt-person__name {
+    align-self: end;
+}
+
+.wt-person:last-of-type > .wt-photo ~ .wt-link {
+    justify-content: end;
 }
 
 .wt-person__name {
-    align-self: end;
     font-size: 1.625rem;
-}
-
-.wt-person:last-of-type .wt-link {
-    justify-content: end;
 }
 
 .wt-story__title {
@@ -231,7 +248,7 @@
 }
 
 /* Date on the left of a batik selvedge, details on the right */
-.wt-event {
+.wt-event:has(.wt-event__date) {
     display: grid;
     grid-template-columns: 5.25rem minmax(0, 1fr);
     justify-items: start;
@@ -257,7 +274,8 @@
     font-size: 4rem;
 }
 
-.wt-event > :not(.wt-event__date) {
+.wt-event__date ~ *,
+.wt-event > .wt-card__title {
     grid-column: 2;
 }
 

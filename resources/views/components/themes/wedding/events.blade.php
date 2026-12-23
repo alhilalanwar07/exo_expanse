@@ -1,8 +1,8 @@
-@props(['events'])
+@props(['events', 'akadTitle' => null])
 
 <x-themes.wedding.section id="events" title="Waktu dan tempat" class="wt-events">
     @if ($events->akad)
-        <x-themes.wedding.event title="Akad nikah" :event="$events->akad" />
+        <x-themes.wedding.event :title="$akadTitle ?? 'Akad nikah'" :event="$events->akad" />
     @endif
 
     @if ($events->resepsi)
