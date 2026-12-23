@@ -30,7 +30,7 @@
 
     <main class="wt-page" x-bind:inert="!isOpen">
         {{ $slot }}
-        <x-themes.wedding.footer />
+        <x-themes.wedding.footer :dark-logo="$wedding->theme->hasPaleDeepSections()" />
     </main>
 
     <x-themes.wedding.controls :$wedding />

@@ -1,0 +1,45 @@
+/*
+ * The words fade out, then a hole grows from the middle of the cover. A theme sets
+ * --wt-hole on .wt-cover to a clip-path whose points are multiples of --wt-hole-size.
+ */
+@property --wt-hole-size {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
+
+@layer wedding {
+    .wt-cover {
+        clip-path: var(--wt-hole);
+        transition:
+            --wt-hole-size 1500ms cubic-bezier(0.7, 0, 0.6, 1) 150ms,
+            visibility 0s 1650ms;
+    }
+
+    .wt-cover__board {
+        transition: none;
+    }
+
+    .wt-cover__content {
+        transition: opacity 300ms;
+    }
+
+    .wt.is-open .wt-cover__content {
+        opacity: 0;
+    }
+
+    .wt.is-open .wt-cover {
+        --wt-hole-size: 150vmax;
+    }
+
+    .wt.is-open .wt-cover__board {
+        opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .wt-cover,
+        .wt-cover__content {
+            transition: none;
+        }
+    }
+}

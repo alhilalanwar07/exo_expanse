@@ -2,6 +2,7 @@
 
 namespace App\Domain\Invitations\Wedding;
 
+use App\Domain\Invitations\Wedding\Support\Palette;
 use InvalidArgumentException;
 
 /**
@@ -27,6 +28,14 @@ final readonly class ThemeManifest
     public function assetFile(string $path): string
     {
         return public_path($this->path($path));
+    }
+
+    /**
+     * Opening greeting of the couple section, or null for themes of no particular tradition.
+     */
+    public function greeting(): ?string
+    {
+        return $this->config['greeting'] ?? null;
     }
 
     public function musicUrl(): ?string
@@ -60,6 +69,14 @@ final readonly class ThemeManifest
         return $this->config['colors'] ?? [];
     }
 
+    /**
+     * Whether the "deep" sections are pale after all, as in an all-white theme.
+     */
+    public function hasPaleDeepSections(): bool
+    {
+        return ! Palette::isReadable('#FFFFFF', $this->colors()['deep'] ?? '#000000');
+    }
+
     /** @return array<string, string> Role (heading, body, script) => CSS font-family */
     public function fonts(): array
     {
@@ -89,6 +106,15 @@ final readonly class ThemeManifest
         }
 
         return null;
+    }
+
+    /**
+     * Picture for the theme catalog, as stored in themes.thumbnail_url. A theme gets the
+     * file when its design is released; until then the catalog keeps the current one.
+     */
+    public function thumbnailUrl(): ?string
+    {
+        return is_file($this->assetFile('thumbnail.webp')) ? '/'.$this->path('thumbnail.webp') : null;
     }
 
     private function optionalAsset(?string $path): ?string

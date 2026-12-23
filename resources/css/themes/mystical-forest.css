@@ -1,0 +1,294 @@
+/*
+ * Pesona Rimba: a walk into the forest after dark. Leaves in the foreground part and pass by
+ * as the guest steps in; the story follows a trail between the trees.
+ */
+@import './core.css';
+@import './pola/pintu.css';
+
+.wt {
+    --mf-fireflies:
+        radial-gradient(circle at 13% 24%, #f4f7c8 0 0.12rem, rgb(226 240 150 / 0.35) 0.16rem, transparent 0.7rem),
+        radial-gradient(circle at 86% 13%, #f4f7c8 0 0.09rem, rgb(226 240 150 / 0.3) 0.12rem, transparent 0.55rem),
+        radial-gradient(circle at 91% 66%, #f4f7c8 0 0.13rem, rgb(226 240 150 / 0.35) 0.17rem, transparent 0.75rem),
+        radial-gradient(circle at 8% 80%, #f4f7c8 0 0.08rem, rgb(226 240 150 / 0.3) 0.11rem, transparent 0.5rem),
+        radial-gradient(circle at 24% 8%, #f4f7c8 0 0.1rem, rgb(226 240 150 / 0.3) 0.14rem, transparent 0.6rem);
+    --mf-leaf: 0 62% 0 62%;
+    --mf-leaf-turned: 62% 0 62% 0;
+}
+
+/* Foreground leaves, in front of the photo of the forest */
+.wt-cover {
+    transition-delay: 1900ms;
+}
+
+.wt-cover::before,
+.wt-cover::after {
+    z-index: 1;
+    width: auto;
+    aspect-ratio: 340 / 900;
+    background: linear-gradient(#12392e, #020a08);
+    mask: var(--theme-ornament-foliage) left bottom / contain no-repeat;
+    pointer-events: none;
+    transform-origin: 50% 60%;
+    transition:
+        translate 1500ms cubic-bezier(0.5, 0, 0.5, 1) 150ms,
+        scale 1500ms cubic-bezier(0.5, 0, 0.5, 1) 150ms;
+    translate: -46%;
+}
+
+.wt-cover::after {
+    translate: 46%;
+}
+
+.wt.is-open .wt-cover::before {
+    scale: 1.7;
+    translate: -120%;
+}
+
+.wt.is-open .wt-cover::after {
+    scale: -1.7 1.7;
+    translate: 120%;
+}
+
+.wt-cover__board {
+    z-index: auto;
+    background: var(--theme-deep);
+    transition: opacity 800ms 900ms;
+}
+
+.wt-cover__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    transition: scale 1700ms cubic-bezier(0.5, 0, 0.6, 1);
+}
+
+.wt.is-open .wt-cover__photo {
+    scale: 1.35;
+}
+
+.wt-cover__content::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        var(--mf-fireflies),
+        radial-gradient(ellipse 95% 46% at 50% 52%, rgb(6 26 22 / 0.78) 45%, rgb(6 26 22 / 0.1));
+}
+
+.wt-cover__content > :not(.wt-cover__photo) {
+    position: relative;
+    z-index: 2;
+    transition: opacity 300ms;
+}
+
+.wt.is-open .wt-cover__content > :not(.wt-cover__photo) {
+    opacity: 0;
+}
+
+.wt-cover .wt-frame {
+    display: none;
+}
+
+.wt-cover__names {
+    font-size: clamp(3.25rem, 17 * var(--wt-unit), 5.5rem);
+}
+
+.wt-cover__guest {
+    margin-block: 3vh 1vh;
+}
+
+.wt-cover__guest-name,
+.wt-title,
+.wt-card__title,
+.wt-story__title,
+.wt-person__name,
+.wt-event__day,
+.wt-countdown__units dd {
+    font-weight: 400;
+}
+
+/* A clearing with light from above */
+.wt-hero,
+.wt-section--deep {
+    background-image: var(--mf-fireflies), radial-gradient(ellipse 80% 55% at 50% 0, rgb(150 190 120 / 0.28), transparent);
+}
+
+.wt-hero {
+    overflow: hidden;
+}
+
+.wt-hero::before,
+.wt-hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: calc(74 * var(--wt-unit));
+    aspect-ratio: 340 / 900;
+    background: linear-gradient(#2c6a56, #0a241d);
+    mask: var(--theme-ornament-foliage) left bottom / contain no-repeat;
+    translate: -46% 6%;
+}
+
+.wt-hero::after {
+    right: 0;
+    left: auto;
+    scale: -1 1;
+    translate: 46% 12%;
+}
+
+.wt-hero .wt-frame {
+    display: none;
+}
+
+.wt-hero__names {
+    font-size: clamp(4.5rem, 30 * var(--wt-unit), 9rem);
+    line-height: 0.95;
+}
+
+.wt-hero__and {
+    font-family: var(--theme-font-script);
+    font-size: 0.55em;
+}
+
+.wt-hero__date {
+    margin-top: 1.5rem;
+}
+
+.wt-title {
+    font-size: clamp(1.75rem, 7.6 * var(--wt-unit), 2.25rem);
+}
+
+.wt-couple__and {
+    font-size: 5rem;
+}
+
+/* Photos have the outline of a leaf */
+.wt-person__photo {
+    width: 78%;
+    border-radius: var(--mf-leaf);
+    outline: 1px solid var(--theme-accent);
+    outline-offset: 0.6rem;
+}
+
+.wt-person:last-of-type .wt-person__photo {
+    border-radius: var(--mf-leaf-turned);
+}
+
+.wt-person__name {
+    font-size: 1.5rem;
+}
+
+.wt-photo:not(.wt-person__photo),
+.wt-gallery__grid > a {
+    border-radius: 0 3.5rem;
+}
+
+.wt-gallery__grid > a:nth-child(even) {
+    border-radius: 3.5rem 0;
+}
+
+/* Name of the event and its day face each other over the fern */
+.wt-card {
+    border: 0;
+    border-radius: 0 4.5rem;
+    background: linear-gradient(160deg, var(--theme-surface), color-mix(in srgb, var(--theme-surface) 55%, var(--theme-bg)));
+}
+
+.wt-event {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-items: start;
+    gap: 0.4rem 1rem;
+    padding: 2rem 1.75rem 2.5rem;
+    text-align: start;
+}
+
+.wt-event::before {
+    content: '';
+    grid-area: 2 / 1 / auto / span 2;
+    width: 100%;
+    aspect-ratio: 8;
+    margin-bottom: 0.75rem;
+    background: var(--wt-foil);
+    mask: var(--theme-ornament-title) center / 100% auto no-repeat;
+}
+
+.wt-event .wt-card__title {
+    grid-area: 1 / 1;
+    align-self: end;
+}
+
+.wt-event__date {
+    grid-area: 1 / 2;
+    grid-template-columns: 1fr;
+    line-height: 1.35;
+    text-align: end;
+}
+
+.wt-event__date > span {
+    justify-content: end;
+}
+
+.wt-event__day {
+    padding: 0;
+    font-size: 4rem;
+}
+
+.wt-event > :is(.wt-event__time, .wt-event__place, .wt-button) {
+    grid-column: 1 / -1;
+}
+
+.wt-event .wt-button {
+    margin-top: 0.75rem;
+}
+
+/* The trail winds past the chapters, which stand to either side of it */
+.wt-story__list {
+    gap: 4rem;
+    position: relative;
+}
+
+.wt-story__list::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 calc(50% - 5rem);
+    width: 10rem;
+    background: var(--theme-accent);
+    mask: var(--theme-ornament-trail) center top / 10rem 40rem repeat-y;
+}
+
+.wt-story__chapter {
+    position: relative;
+    width: 76%;
+    text-align: start;
+}
+
+.wt-story__chapter:nth-child(even) {
+    margin-inline-start: auto;
+    text-align: end;
+}
+
+.wt-story__chapter .wt-photo {
+    aspect-ratio: 1;
+    border-radius: 58% 42% 52% 48% / 46% 54% 46% 54%;
+}
+
+.wt-story__chapter > :not(.wt-photo) {
+    width: fit-content;
+    background: var(--theme-bg);
+}
+
+.wt-story__chapter:nth-child(even) > :not(.wt-photo) {
+    margin-inline-start: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wt-cover__photo,
+    .wt-cover__content > :not(.wt-cover__photo) {
+        transition: none;
+    }
+}

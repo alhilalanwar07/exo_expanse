@@ -1,8 +1,10 @@
-@props(['couple', 'welcome'])
+@props(['couple', 'welcome', 'greeting' => null])
 
 <x-themes.wedding.section id="couple" class="wt-couple">
     <div class="wt-couple__welcome">
-        {{ $greeting ?? '' }}
+        @if ($greeting)
+            <p class="wt-couple__greeting">{{ $greeting }}</p>
+        @endif
         <p>{{ $welcome }}</p>
     </div>
 

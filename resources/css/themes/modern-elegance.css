@@ -1,0 +1,316 @@
+/*
+ * Anggun Modern: a fashion magazine. No ornament at all: full-bleed photos, large Bodoni set
+ * to the left, and white space. The cover page is lifted off to open it.
+ */
+@import './core.css';
+
+.wt {
+    --me-bleed: calc(100% + 2 * var(--wt-gutter));
+    --wt-space: calc(5.5rem + 8 * var(--wt-unit));
+    --wt-radius: 0;
+
+    text-align: start;
+}
+
+.wt-cover {
+    transition-delay: 1000ms;
+}
+
+.wt-cover__board {
+    transition: transform 1000ms cubic-bezier(0.7, 0, 0.25, 1);
+}
+
+.wt.is-open .wt-cover__board {
+    opacity: 1;
+    transform: translateY(-100%);
+}
+
+.wt-frame {
+    display: none;
+}
+
+/* Masthead, photo, then the address label */
+.wt-cover__content {
+    align-items: stretch;
+    gap: 0;
+    min-height: 100%;
+    margin: 0 auto;
+    padding: 1.25rem 0 0;
+}
+
+.wt-cover__content > * {
+    margin-inline: var(--wt-gutter);
+}
+
+.wt-cover__subtitle {
+    order: -2;
+}
+
+.wt-cover__names {
+    order: -1;
+    width: auto;
+    margin-bottom: 0.75rem;
+    font-size: clamp(3rem, 17.5 * var(--wt-unit), 5.5rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+}
+
+.wt-cover__photo {
+    flex: 1 1 14rem;
+    width: 100%;
+    min-height: 14rem;
+    margin: 0;
+    aspect-ratio: auto;
+}
+
+.wt-cover__guest {
+    margin-block: auto 1.25rem;
+    padding-top: 1.25rem;
+}
+
+.wt-cover__guest-name {
+    font-size: 1.75rem;
+    font-weight: 400;
+}
+
+.wt-cover .wt-button {
+    width: 100%;
+    min-height: calc(4rem + env(safe-area-inset-bottom));
+    margin: 0;
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+}
+
+/* Title page */
+.wt-hero {
+    place-items: end start;
+    padding-bottom: 9rem;
+}
+
+.wt-hero__names {
+    margin-inline-start: -0.04em;
+    font-size: clamp(4.5rem, 30 * var(--wt-unit), 9rem);
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+}
+
+.wt-hero__and {
+    font-size: 0.6em;
+    font-style: italic;
+}
+
+.wt-hero__subtitle {
+    margin-bottom: 1.5rem;
+}
+
+.wt-hero__date {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--theme-primary);
+}
+
+.wt-hero__next {
+    right: var(--wt-gutter);
+    left: auto;
+    translate: none;
+}
+
+.wt-section__body {
+    align-items: flex-start;
+    gap: 2rem;
+}
+
+.wt-title {
+    font-size: clamp(2.75rem, 13.5 * var(--wt-unit), 4.25rem);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1;
+}
+
+.wt-title::after {
+    content: none;
+}
+
+.wt-card__title,
+.wt-story__title,
+.wt-person__name,
+.wt-couple__greeting {
+    font-weight: 400;
+    letter-spacing: -0.02em;
+}
+
+.wt-quote__verse {
+    font-size: 1.75rem;
+    font-style: italic;
+    line-height: 1.35;
+}
+
+.wt-quote__verse cite {
+    font-family: var(--theme-font-body);
+    font-size: 0.9375rem;
+    font-weight: 400;
+}
+
+/* Photos run from edge to edge */
+.wt-photo {
+    width: var(--me-bleed);
+    max-width: none;
+    margin-inline: calc(-1 * var(--wt-gutter));
+}
+
+.wt-person {
+    align-items: flex-start;
+    gap: 0;
+}
+
+.wt-person__photo {
+    width: var(--me-bleed);
+    aspect-ratio: 4 / 5;
+    margin-bottom: 0;
+}
+
+.wt-person__name {
+    position: relative;
+    width: fit-content;
+    max-width: 92%;
+    margin-inline-start: calc(-1 * var(--wt-gutter));
+    margin-top: -1.9rem;
+    padding: 0.9rem 1.5rem 0.25rem var(--wt-gutter);
+    background: var(--theme-bg);
+    font-size: 2.375rem;
+    line-height: 1.1;
+}
+
+.wt-person__parents,
+.wt-person .wt-link {
+    margin-top: 0.75rem;
+}
+
+.wt-couple__and {
+    align-self: flex-end;
+    font-size: 8rem;
+    font-style: italic;
+    line-height: 0.8;
+}
+
+/* One number that matters, three small ones */
+.wt-countdown__units {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem 0;
+}
+
+.wt-countdown__units > div:first-child {
+    grid-column: 1 / -1;
+    flex-direction: row-reverse;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 1rem;
+}
+
+.wt-countdown__units dd {
+    font-size: 2.25rem;
+    font-weight: 400;
+}
+
+.wt-countdown__units > div:first-child dd {
+    font-size: clamp(8rem, 46 * var(--wt-unit), 13.5rem);
+    letter-spacing: -0.05em;
+    line-height: 0.85;
+}
+
+.wt-countdown__units dt {
+    font-size: 0.9375rem;
+}
+
+/* Events are set as a column of text between rules */
+.wt-card {
+    align-items: flex-start;
+    padding: 1.5rem 0 0;
+    border: 0;
+    border-top: 1px solid var(--theme-primary);
+    background: transparent;
+}
+
+.wt-card__title {
+    font-size: 2.25rem;
+}
+
+.wt-event + .wt-event {
+    margin-top: 2rem;
+}
+
+.wt-event__date {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5rem;
+    font-size: 1.125rem;
+}
+
+.wt-event__day {
+    order: -1;
+    padding: 0;
+    font-size: 6.5rem;
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+}
+
+/* Wide photos fill the page; upright ones step from left to right with air around them */
+.wt-gallery__grid {
+    grid-template-columns: repeat(6, 1fr);
+    grid-auto-flow: row;
+    gap: 1.75rem 0;
+    width: var(--me-bleed);
+    margin-inline: calc(-1 * var(--wt-gutter));
+}
+
+.wt-gallery__grid > a {
+    grid-column: 1 / span 4;
+}
+
+.wt-gallery__grid > a:nth-child(even) {
+    grid-column: 3 / span 4;
+}
+
+.wt-gallery__grid > .is-wide,
+.wt-gallery__grid > .is-wide:nth-child(even) {
+    grid-column: 1 / -1;
+}
+
+.wt-story__list {
+    gap: 5rem;
+}
+
+.wt-story__chapter .wt-photo {
+    aspect-ratio: 4 / 3;
+}
+
+.wt-story__date {
+    color: var(--theme-heading);
+    font-family: var(--theme-font-heading);
+    font-size: 4rem;
+    letter-spacing: -0.04em;
+    line-height: 1;
+}
+
+.wt-story__title {
+    margin-bottom: 0.75rem;
+    font-size: 1.625rem;
+    font-style: italic;
+}
+
+.wt-section--deep .wt-card {
+    padding: 1.5rem;
+    border: 0;
+    background: var(--theme-surface);
+}
+
+.wt-footer {
+    align-items: flex-start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wt-cover__board {
+        transition: none;
+    }
+}

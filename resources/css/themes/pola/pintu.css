@@ -1,0 +1,48 @@
+/*
+ * The cover is two panels that part in the middle; the words fade out first.
+ * A theme paints the panels: .wt-cover::before is the left one, ::after the right.
+ */
+@layer wedding {
+    .wt-cover {
+        transition-delay: 1500ms;
+    }
+
+    .wt-cover::before,
+    .wt-cover::after {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        left: 0;
+        width: 50.2%;
+        transition: translate 1200ms cubic-bezier(0.6, 0.05, 0.25, 1) 250ms;
+    }
+
+    .wt-cover::after {
+        left: auto;
+        right: 0;
+        scale: -1 1;
+    }
+
+    .wt-cover__board {
+        z-index: 1;
+        background: transparent;
+        transition: opacity 350ms;
+    }
+
+    .wt.is-open .wt-cover::before {
+        translate: -101%;
+    }
+
+    .wt.is-open .wt-cover::after {
+        translate: 101%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .wt-cover,
+        .wt-cover::before,
+        .wt-cover::after,
+        .wt-cover__board {
+            transition: none;
+        }
+    }
+}

@@ -1,6 +1,12 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
+import { readdirSync } from 'node:fs';
+
+// One stylesheet per wedding theme; core.css and pola/ are imported by them
+const weddingThemes = readdirSync('resources/css/themes')
+    .filter((file) => file.endsWith('.css') && file !== 'core.css')
+    .map((file) => `resources/css/themes/${file}`);
 
 export default defineConfig({
     plugins: [
@@ -9,7 +15,7 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.js',
                 'resources/js/themes/wedding/index.js',
-                'resources/css/themes/royal-gold.css',
+                ...weddingThemes,
             ],
             refresh: true,
         }),

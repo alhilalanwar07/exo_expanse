@@ -1,0 +1,201 @@
+/*
+ * Taman Hijau: a greenhouse in the morning. The plants wait behind misted glass doors;
+ * inside, photos are seen through window panes and the gallery is a small glasshouse.
+ */
+@import './core.css';
+@import './pola/pintu.css';
+
+.wt {
+    --sg-pane: linear-gradient(#000 0 0) 0 0 / calc(50% - 0.15rem) calc(33.33% - 0.2rem) space;
+}
+
+/* Doors: glazing bars over misted glass, light enough to write on */
+.wt-cover {
+    --theme-text: var(--wt-light-text);
+    --theme-heading: var(--wt-light-heading);
+    --theme-primary: var(--wt-light-primary);
+    --theme-on-primary: var(--wt-light-on-primary);
+
+    transition-delay: 2000ms;
+}
+
+.wt-cover::before,
+.wt-cover::after {
+    z-index: 1;
+    border: 0.75rem solid var(--theme-surface);
+    border-right-width: 0.45rem;
+    background:
+        linear-gradient(90deg, transparent calc(50% - 0.2rem), var(--theme-surface) 0 calc(50% + 0.2rem), transparent 0),
+        repeating-linear-gradient(transparent 0 calc(20% - 0.4rem), var(--theme-surface) 0 20%),
+        radial-gradient(ellipse 110% 34% at 100% 52%, rgb(255 255 255 / 0.75) 40%, transparent),
+        linear-gradient(118deg, transparent 0 30%, rgb(255 255 255 / 0.35) 30% 42%, transparent 42% 50%, rgb(255 255 255 / 0.25) 50% 54%, transparent 54%),
+        color-mix(in srgb, var(--theme-surface) 78%, transparent);
+    box-shadow: 0.1rem 0 0.35rem rgb(20 45 28 / 0.25);
+}
+
+.wt-cover__board {
+    z-index: auto;
+    background: var(--theme-deep);
+    transition: opacity 700ms 1250ms;
+}
+
+.wt-cover__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+}
+
+.wt-cover__content > :not(.wt-cover__photo) {
+    position: relative;
+    z-index: 2;
+    transition: opacity 300ms;
+}
+
+.wt.is-open .wt-cover__content > :not(.wt-cover__photo) {
+    opacity: 0;
+}
+
+.wt-cover .wt-frame {
+    display: none;
+}
+
+.wt-cover__names {
+    color: var(--theme-heading);
+    font-size: clamp(3rem, 16 * var(--wt-unit), 5rem);
+}
+
+.wt-cover__subtitle,
+.wt-hero__subtitle {
+    font-family: var(--theme-font-heading);
+    font-size: 1.25rem;
+}
+
+/* Eucalyptus leaning into the page */
+.wt-hero .wt-frame {
+    inset: 0;
+    overflow: hidden;
+}
+
+.wt-hero .wt-frame > i {
+    top: auto;
+    width: min(58 * var(--wt-unit), 30vh);
+    aspect-ratio: 373 / 640;
+    background: var(--theme-ornament-corner) center / contain no-repeat;
+    mask: none;
+}
+
+.wt-hero .wt-frame > i:nth-child(1) {
+    top: -9%;
+    left: -12%;
+    transform: rotate(172deg);
+}
+
+.wt-hero .wt-frame > i:nth-child(2) {
+    right: -10%;
+    bottom: -3%;
+    transform: rotate(-8deg);
+}
+
+.wt-hero .wt-frame > i:nth-child(n + 3) {
+    display: none;
+}
+
+.wt-hero__names {
+    font-size: clamp(3.5rem, 22 * var(--wt-unit), 6.5rem);
+}
+
+.wt-hero__date {
+    margin-top: 0.75rem;
+}
+
+/* Photos through window panes; the name is the plate on the sill */
+.wt-photo {
+    mask: var(--sg-pane);
+}
+
+.wt-person__photo {
+    width: 88%;
+    margin-bottom: 0;
+    border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+}
+
+.wt-person__name {
+    z-index: 1;
+    width: min(100%, 20rem);
+    margin-top: -1.9rem;
+    margin-bottom: 0.5rem;
+    padding: 0.8rem 1rem;
+    border-bottom: 0.3rem solid var(--theme-accent);
+    background: var(--theme-surface);
+    font-size: 1.5rem;
+    font-weight: 400;
+}
+
+.wt-title,
+.wt-card__title,
+.wt-story__title,
+.wt-couple__greeting {
+    font-weight: 400;
+}
+
+/* Panes of glass against the dark planting */
+.wt-countdown__units {
+    gap: 0.4rem;
+}
+
+.wt-countdown__units > div {
+    padding: 1.1rem 0.25rem 0.9rem;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    background: linear-gradient(118deg, rgb(255 255 255 / 0.2) 0 38%, rgb(255 255 255 / 0.08) 38%);
+}
+
+/* Event cards are arched garden doors */
+.wt-event {
+    padding: 4.5rem 1.75rem 2.25rem;
+    border: 0.4rem solid var(--theme-surface);
+    border-radius: 12rem 12rem 0 0;
+    background: var(--theme-surface);
+    outline: 1px solid var(--theme-accent);
+    outline-offset: -0.75rem;
+}
+
+.wt-event__date {
+    grid-template-columns: 1fr;
+    line-height: 1.6;
+}
+
+.wt-event__day {
+    order: -1;
+    font-size: 5.5rem;
+    font-weight: 400;
+}
+
+/* A gable roof over the wall of photos */
+.wt-gallery__grid {
+    gap: 0.35rem;
+    padding: 0.5rem;
+    background: var(--theme-surface);
+    clip-path: polygon(50% 0, 100% 5rem, 100% 100%, 0 100%, 0 5rem);
+}
+
+.wt-story__chapter {
+    text-align: start;
+}
+
+.wt-story__title {
+    font-size: 1.625rem;
+}
+
+.wt-card:not(.wt-event) {
+    border: 0;
+    border-bottom: 0.3rem solid var(--theme-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wt-cover__content > :not(.wt-cover__photo),
+    .wt-cover__board {
+        transition: none;
+    }
+}

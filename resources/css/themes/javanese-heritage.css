@@ -1,0 +1,271 @@
+/*
+ * Pusaka Jawa: a shadow play. An oil lamp lights the screen behind the gunungan; when the
+ * gunungan is lifted the story begins. Frames are truntum batik, words and photos take turns
+ * on the left and the right.
+ */
+@import './core.css';
+
+.wt {
+    --jh-batik: var(--theme-ornament-batik) 0 0 / 1.4rem, var(--theme-accent);
+    --jh-lamp: radial-gradient(ellipse 75% 26rem at 50% 0, rgb(255 190 92 / 0.42), rgb(233 142 40 / 0.14) 55%, transparent);
+
+    background:
+        linear-gradient(color-mix(in srgb, var(--theme-bg) 62%, transparent) 0 0),
+        var(--theme-ornament-batik) 0 0 / 3.25rem,
+        var(--theme-bg);
+}
+
+/* The screen is ::before; the board carries the gunungan and is lifted away first */
+.wt-cover {
+    transition-delay: 1700ms;
+}
+
+.wt-cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(transparent calc(100% - 1.5rem), #140903 0 calc(100% - 1.2rem), #5b3a1a 0),
+        radial-gradient(ellipse 90% 46% at 50% 26%, #ffe3a6, #f0ae4c 38%, #8a4c18 72%, var(--theme-deep));
+    transition: opacity 700ms 950ms;
+}
+
+.wt-cover__board {
+    background: linear-gradient(transparent 44%, rgb(26 13 6 / 0.88) 62%);
+    transition: transform 1100ms cubic-bezier(0.65, 0, 0.6, 1);
+}
+
+.wt.is-open .wt-cover::before {
+    opacity: 0;
+}
+
+.wt.is-open .wt-cover__board {
+    opacity: 1;
+    transform: translateY(-104%);
+}
+
+.wt-cover .wt-frame {
+    display: none;
+}
+
+.wt-cover__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-content: center;
+    justify-items: center;
+    padding-block: 2rem 3.25rem;
+}
+
+.wt-cover__subtitle {
+    color: #2c180d;
+    font-family: var(--theme-font-heading);
+    font-size: 1.25rem;
+    font-style: italic;
+}
+
+/* The photo inside the gunungan; without a photo its tree of life shows instead */
+.wt-cover__content::before,
+.wt-cover__photo {
+    grid-area: 2 / 1;
+    width: min(76%, 31vh);
+    aspect-ratio: 2 / 3;
+}
+
+.wt-cover__content::before {
+    content: '';
+    background: var(--theme-deep);
+    mask: var(--theme-ornament-corner) center / contain no-repeat;
+}
+
+.wt-cover__photo {
+    mask: var(--theme-ornament-silhouette) center / contain no-repeat;
+}
+
+.wt-cover__content:has(.wt-cover__photo)::before {
+    z-index: 1;
+    background: var(--wt-foil);
+    mask-image: var(--theme-ornament-rim);
+}
+
+.wt-cover__names {
+    font-size: clamp(2.25rem, 11 * var(--wt-unit), 3.5rem);
+    font-weight: 700;
+}
+
+/* Title page */
+.wt-hero,
+.wt-section--deep {
+    background-image: var(--jh-lamp);
+}
+
+.wt-hero .wt-frame {
+    inset: 0;
+    overflow: hidden;
+}
+
+.wt-hero .wt-frame > i {
+    top: auto;
+    bottom: -2%;
+    width: calc(56 * var(--wt-unit));
+    aspect-ratio: 2 / 3;
+    transform: none;
+}
+
+.wt-hero .wt-frame > i:nth-child(1) {
+    left: -26%;
+    transform: rotate(-9deg);
+}
+
+.wt-hero .wt-frame > i:nth-child(2) {
+    right: -26%;
+    transform: rotate(9deg);
+}
+
+.wt-hero .wt-frame > i:nth-child(3) {
+    top: 2.5rem;
+    bottom: auto;
+    left: calc(50% - min(14vh, 21 * var(--wt-unit)));
+    width: min(28vh, 42 * var(--wt-unit));
+}
+
+.wt-hero .wt-frame > i:nth-child(4) {
+    display: none;
+}
+
+/* Short screens: a smaller gunungan leaves room for the names */
+@media (max-height: 42rem) {
+    .wt-hero .wt-frame > i:nth-child(3) {
+        top: 1.5rem;
+        left: calc(50% - 9vh);
+        width: 18vh;
+    }
+}
+
+.wt-hero__content {
+    align-self: end;
+    padding-bottom: 11vh;
+}
+
+.wt-hero__subtitle {
+    font-family: var(--theme-font-heading);
+    font-size: 1.125rem;
+    font-style: italic;
+}
+
+.wt-hero__names {
+    margin-block: 0.5rem 1rem;
+    font-size: clamp(2.5rem, 15 * var(--wt-unit), 4.75rem);
+    font-weight: 700;
+    line-height: 1.05;
+}
+
+.wt-hero__and {
+    font-style: italic;
+}
+
+/* Batik frames */
+.wt-photo,
+.wt-gallery__grid {
+    padding: 0.7rem;
+    border: 1px solid var(--theme-accent);
+    background: var(--jh-batik);
+    outline: 1px solid var(--theme-accent);
+    outline-offset: 0.25rem;
+}
+
+/* Photo and words side by side, changing sides each time */
+.wt-person:has(.wt-person__photo),
+.wt-story__chapter:has(.wt-photo) {
+    display: grid;
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+    align-content: center;
+    column-gap: 1.25rem;
+    text-align: start;
+}
+
+.wt-person__photo,
+.wt-story__chapter .wt-photo {
+    grid-row: 1 / span 5;
+    align-self: center;
+    width: 100%;
+    margin: 0;
+    aspect-ratio: 3 / 4.4;
+}
+
+.wt-story__chapter .wt-photo {
+    aspect-ratio: 3 / 4;
+}
+
+.wt-person:last-of-type,
+.wt-story__chapter:nth-child(even) {
+    grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
+    text-align: end;
+}
+
+.wt-person:last-of-type .wt-person__photo,
+.wt-story__chapter:nth-child(even) .wt-photo {
+    grid-column: 2;
+}
+
+.wt-person > :not(.wt-person__photo),
+.wt-story__chapter > :not(.wt-photo) {
+    align-self: start;
+}
+
+.wt-person__name {
+    align-self: end;
+    font-size: 1.625rem;
+}
+
+.wt-person:last-of-type .wt-link {
+    justify-content: end;
+}
+
+.wt-story__title {
+    font-size: 1.375rem;
+}
+
+.wt-couple__and {
+    font-style: italic;
+}
+
+/* Date on the left of a batik selvedge, details on the right */
+.wt-event {
+    display: grid;
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+    justify-items: start;
+    gap: 0.35rem 2.5rem;
+    padding: 1.75rem 1.25rem;
+    background:
+        linear-gradient(90deg, transparent 6.9rem, var(--theme-accent) 0 7rem, transparent 0 8.4rem, var(--theme-accent) 0 8.5rem, transparent 0),
+        linear-gradient(90deg, var(--theme-surface) 7rem, transparent 0 8.4rem, var(--theme-surface) 0),
+        var(--jh-batik);
+    text-align: start;
+}
+
+.wt-event__date {
+    grid-area: 1 / 1 / span 5;
+    grid-template-columns: 1fr;
+    align-self: center;
+    text-align: center;
+    line-height: 1.4;
+}
+
+.wt-event__day {
+    padding: 0;
+    font-size: 4rem;
+}
+
+.wt-event > :not(.wt-event__date) {
+    grid-column: 2;
+}
+
+.wt-event .wt-button {
+    margin-top: 0.5rem;
+    padding-inline: 1rem;
+}
+
+.wt-title {
+    font-weight: 700;
+}

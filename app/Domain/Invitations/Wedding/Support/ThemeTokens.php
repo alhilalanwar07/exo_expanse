@@ -50,7 +50,8 @@ final class ThemeTokens
             return $colors;
         }
 
-        $ink = Palette::readableOn($textColor, $colors['bg']);
+        // Text stands on the page as well as on cards, and either can be the harder one
+        $ink = Palette::readableOn(Palette::readableOn($textColor, $colors['bg']), $colors['surface']);
 
         return [
             ...$colors,
