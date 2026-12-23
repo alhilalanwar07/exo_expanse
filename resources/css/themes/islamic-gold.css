@@ -1,0 +1,248 @@
+/*
+ * Emas Islami: girih geometry in gold lines on the night. An eight-pointed star grows from
+ * the middle to open the cover; the same star carries the photos, the date and the countdown.
+ */
+@import './core.css';
+@import './pola/lubang.css';
+@import './pola/alas.css';
+
+.wt {
+    --ig-octagon: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%);
+    --ig-cut: 1.9rem;
+    --ig-chamfer: polygon(
+        var(--ig-cut) 0, calc(100% - var(--ig-cut)) 0, 100% var(--ig-cut), 100% calc(100% - var(--ig-cut)),
+        calc(100% - var(--ig-cut)) 100%, var(--ig-cut) 100%, 0 calc(100% - var(--ig-cut)), 0 var(--ig-cut)
+    );
+    --ig-star: var(--theme-ornament-star) center / contain no-repeat;
+    --ig-girih: var(--theme-ornament-girih) center top / 8.5rem;
+}
+
+.wt-cover {
+    --wt-hole: polygon(
+        evenodd,
+        0 0,
+        100% 0,
+        100% 100%,
+        0 100%,
+        0 0,
+        calc(50% + 1.000 * var(--wt-hole-size)) calc(50% + 0.000 * var(--wt-hole-size)),
+        calc(50% + 0.707 * var(--wt-hole-size)) calc(50% + 0.293 * var(--wt-hole-size)),
+        calc(50% + 0.707 * var(--wt-hole-size)) calc(50% + 0.707 * var(--wt-hole-size)),
+        calc(50% + 0.293 * var(--wt-hole-size)) calc(50% + 0.707 * var(--wt-hole-size)),
+        calc(50% + 0.000 * var(--wt-hole-size)) calc(50% + 1.000 * var(--wt-hole-size)),
+        calc(50% + -0.293 * var(--wt-hole-size)) calc(50% + 0.707 * var(--wt-hole-size)),
+        calc(50% + -0.707 * var(--wt-hole-size)) calc(50% + 0.707 * var(--wt-hole-size)),
+        calc(50% + -0.707 * var(--wt-hole-size)) calc(50% + 0.293 * var(--wt-hole-size)),
+        calc(50% + -1.000 * var(--wt-hole-size)) calc(50% + 0.000 * var(--wt-hole-size)),
+        calc(50% + -0.707 * var(--wt-hole-size)) calc(50% + -0.293 * var(--wt-hole-size)),
+        calc(50% + -0.707 * var(--wt-hole-size)) calc(50% + -0.707 * var(--wt-hole-size)),
+        calc(50% + -0.293 * var(--wt-hole-size)) calc(50% + -0.707 * var(--wt-hole-size)),
+        calc(50% + -0.000 * var(--wt-hole-size)) calc(50% + -1.000 * var(--wt-hole-size)),
+        calc(50% + 0.293 * var(--wt-hole-size)) calc(50% + -0.707 * var(--wt-hole-size)),
+        calc(50% + 0.707 * var(--wt-hole-size)) calc(50% + -0.707 * var(--wt-hole-size)),
+        calc(50% + 0.707 * var(--wt-hole-size)) calc(50% + -0.293 * var(--wt-hole-size)),
+        calc(50% + 1.000 * var(--wt-hole-size)) calc(50% + 0.000 * var(--wt-hole-size)),
+        0 0
+    );
+}
+
+.wt-frame {
+    inset: 0;
+}
+
+.wt-frame > i {
+    display: none;
+}
+
+/* One field of girih, bright at the edges and quiet behind the words */
+.wt-frame::before,
+.wt-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.wt-frame::before {
+    background: var(--wt-foil);
+    opacity: 0.75;
+    mask: var(--ig-girih);
+}
+
+.wt-frame::after {
+    background: radial-gradient(ellipse 82% 50% at 50% 50%, var(--theme-deep) 62%, transparent);
+}
+
+.wt-hero {
+    background: var(--theme-bg);
+}
+
+.wt-hero .wt-frame::before {
+    opacity: 0.6;
+}
+
+.wt-hero .wt-frame::after {
+    background: linear-gradient(transparent, var(--theme-bg) 24% 76%, transparent);
+}
+
+/* Above the field of girih */
+.wt-cover__content {
+    position: relative;
+}
+
+.wt-cover__photo,
+.wt-person__photo {
+    clip-path: var(--ig-octagon);
+}
+
+.wt-cover__content::before,
+.wt-person::before {
+    background: var(--wt-foil);
+    mask: var(--ig-star);
+}
+
+.wt-cover__content::before {
+    width: min(78%, 36vh);
+}
+
+.wt-cover__photo {
+    width: min(53%, 24.5vh);
+}
+
+.wt-person__photo {
+    width: 68%;
+}
+
+.wt-cover__names {
+    font-size: clamp(2rem, 10.5 * var(--wt-unit), 3.25rem);
+    font-weight: 700;
+}
+
+/* The names stand inside the star */
+.wt-hero__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    min-height: min(100%, 88 * var(--wt-unit));
+    padding-inline: 12%;
+}
+
+.wt-hero__content::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(100 * var(--wt-unit), 118%);
+    aspect-ratio: 1;
+    background: var(--wt-foil);
+    mask: var(--ig-star);
+    translate: -50% -50%;
+}
+
+.wt-hero__names {
+    font-size: clamp(2.75rem, 14.5 * var(--wt-unit), 4.5rem);
+    font-weight: 700;
+    line-height: 1.12;
+}
+
+.wt-hero__and {
+    line-height: 0.9;
+}
+
+/* Aref Ruqaa hangs low, so its lines need more room */
+.wt-story__title,
+.wt-card__title,
+.wt-person__name,
+.wt-couple__greeting {
+    line-height: 1.5;
+}
+
+.wt-title::after {
+    width: min(100%, 19rem);
+}
+
+/* Four stars count down */
+.wt-countdown__units {
+    gap: 0.25rem;
+}
+
+.wt-countdown__units > div {
+    position: relative;
+    justify-content: center;
+    aspect-ratio: 1;
+}
+
+.wt-countdown__units > div::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--wt-foil);
+    mask: var(--ig-star);
+}
+
+.wt-countdown__units dd {
+    font-size: clamp(1.5rem, 7.4 * var(--wt-unit), 2.125rem);
+}
+
+.wt-countdown__units dt {
+    font-size: 0.75rem;
+    line-height: 1.2;
+}
+
+.wt-section--deep {
+    border-block: 1px solid var(--theme-accent);
+}
+
+/* Cards with cut corners under a strip of girih */
+.wt-card {
+    border: 0;
+    clip-path: var(--ig-chamfer);
+}
+
+.wt-event {
+    position: relative;
+    padding-top: 6.5rem;
+}
+
+.wt-event::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4.25rem;
+    background: var(--wt-foil);
+    mask: var(--theme-ornament-girih) center / 4.25rem;
+}
+
+.wt-event__date {
+    grid-template-columns: 1fr;
+}
+
+.wt-event__day {
+    position: relative;
+    justify-self: center;
+    display: grid;
+    place-content: center;
+    width: 9rem;
+    aspect-ratio: 1;
+    margin-block: 0.5rem;
+    padding: 0;
+    font-size: 3.5rem;
+}
+
+.wt-event__day::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--wt-foil);
+    mask: var(--ig-star);
+}
+
+/* Octagons fitted together; the gaps between them become gold tiles */
+.wt-gallery__grid {
+    gap: 0.2rem;
+    background: var(--theme-ornament-girih) center / 1.9rem, var(--theme-accent);
+}
+
+.wt-gallery__grid > a,
+.wt-photo:not(.wt-person__photo) {
+    clip-path: var(--ig-chamfer);
+}

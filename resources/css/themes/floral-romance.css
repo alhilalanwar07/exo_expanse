@@ -1,0 +1,282 @@
+/*
+ * Romansa Bunga: a love letter with pressed peonies. The cover is the envelope;
+ * its flap lifts and the letter comes out. Photos are stamps, events are postcards.
+ */
+@import './core.css';
+
+.wt {
+    --fr-flap: clamp(6.5rem, 30vh, 17rem);
+    --fr-perforation: 0.75rem;
+    --fr-airmail: repeating-linear-gradient(
+        -45deg,
+        var(--theme-primary) 0 0.7rem,
+        transparent 0 1.2rem,
+        var(--theme-accent) 0 1.9rem,
+        transparent 0 2.4rem
+    );
+}
+
+/* Envelope: ::before is the seal, ::after the flap, the board its body */
+.wt-cover {
+    perspective: 60rem;
+    transition-delay: 1700ms;
+}
+
+.wt-cover::before,
+.wt-cover::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+}
+
+.wt-cover::after {
+    inset: 0 0 auto;
+    height: var(--fr-flap);
+    background: linear-gradient(
+        color-mix(in srgb, var(--theme-deep) 82%, #fff),
+        color-mix(in srgb, var(--theme-deep) 90%, #fff)
+    );
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top;
+    transition: transform 800ms cubic-bezier(0.5, 0, 0.6, 1) 150ms;
+}
+
+.wt-cover::before {
+    top: calc(var(--fr-flap) - 3.6rem);
+    left: calc(50% - 2.5rem);
+    z-index: 2;
+    width: 5rem;
+    aspect-ratio: 1;
+    background: var(--theme-accent);
+    mask: var(--theme-ornament-seal) center / contain no-repeat;
+    transition:
+        opacity 250ms,
+        scale 250ms;
+}
+
+.wt-cover__board {
+    padding-top: calc(var(--fr-flap) + 1.5rem);
+    background:
+        linear-gradient(to bottom left, transparent 50%, rgb(0 0 0 / 0.22) 50.4%, transparent 62%) 0 0.6rem / 50% var(--fr-flap) no-repeat,
+        linear-gradient(to bottom right, transparent 50%, rgb(0 0 0 / 0.22) 50.4%, transparent 62%) 100% 0.6rem / 50% var(--fr-flap) no-repeat,
+        linear-gradient(to top right, rgb(255 255 255 / 0.07) 50%, transparent 50.3%) 0 100% / 50% 70% no-repeat,
+        linear-gradient(to top left, rgb(255 255 255 / 0.07) 50%, transparent 50.3%) 100% 100% / 50% 70% no-repeat,
+        var(--theme-deep);
+    transition: transform 900ms cubic-bezier(0.6, 0, 0.7, 0.4) 800ms;
+}
+
+.wt.is-open .wt-cover::before {
+    opacity: 0;
+    scale: 1.25;
+}
+
+.wt.is-open .wt-cover::after {
+    transform: rotateX(180deg);
+}
+
+.wt.is-open .wt-cover__board {
+    opacity: 1;
+    transform: translateY(102%);
+}
+
+.wt-cover .wt-frame {
+    display: none;
+}
+
+.wt-cover__content {
+    padding-block: 1.5rem 2.5rem;
+}
+
+.wt-cover__subtitle,
+.wt-hero__subtitle {
+    font-size: 1.0625rem;
+    font-style: italic;
+}
+
+/* Photos are postage stamps */
+.wt-cover__photo,
+.wt-person__photo,
+.wt-gallery__grid > a {
+    padding: calc(var(--fr-perforation) * 0.95);
+    background: var(--theme-surface);
+    mask:
+        linear-gradient(#000 0 0) center / calc(100% - var(--fr-perforation)) calc(100% - var(--fr-perforation)) no-repeat,
+        radial-gradient(circle, transparent 30%, #000 34%) calc(var(--fr-perforation) / -2) calc(var(--fr-perforation) / -2) /
+            var(--fr-perforation) var(--fr-perforation) round;
+}
+
+.wt-cover__photo {
+    width: min(42%, 21vh);
+    rotate: -3deg;
+}
+
+/* The letter, with peonies pressed onto it */
+.wt-hero .wt-frame {
+    inset: 0;
+    overflow: hidden;
+}
+
+.wt-hero .wt-frame > i {
+    width: min(74 * var(--wt-unit), 34vh);
+    aspect-ratio: 516 / 620;
+    background: var(--theme-ornament-corner) center / contain no-repeat;
+    mask: none;
+}
+
+.wt-hero .wt-frame > i:nth-child(2) {
+    top: -5%;
+    right: -20%;
+    transform: rotate(14deg) scaleX(-1);
+}
+
+.wt-hero .wt-frame > i:nth-child(3) {
+    bottom: -4%;
+    left: -22%;
+    width: min(64 * var(--wt-unit), 29vh);
+    transform: rotate(-22deg);
+}
+
+.wt-hero .wt-frame > i:is(:nth-child(1), :nth-child(4)) {
+    display: none;
+}
+
+.wt-hero__names {
+    font-size: clamp(3.25rem, 19 * var(--wt-unit), 5.75rem);
+}
+
+.wt-hero__and {
+    font-family: var(--theme-font-script);
+    font-size: 0.7em;
+}
+
+.wt-hero__date {
+    margin-top: 1rem;
+    font-weight: 500;
+}
+
+/* Written on ruled letter paper */
+.wt-quote__verse {
+    padding-inline: 0.5rem;
+    background: repeating-linear-gradient(transparent 0 calc(2.25rem - 1px), var(--theme-border) 0 2.25rem);
+    font-family: var(--theme-font-body);
+    font-size: 1.125rem;
+    font-style: italic;
+    line-height: 2.25rem;
+}
+
+.wt-quote__verse cite {
+    margin-top: 0;
+}
+
+.wt-person__photo {
+    width: 66%;
+    rotate: 2deg;
+}
+
+.wt-person:last-of-type .wt-person__photo {
+    rotate: -2.5deg;
+}
+
+.wt-person__name {
+    font-size: 1.625rem;
+}
+
+.wt-couple__and {
+    margin-block: 0.75rem;
+    font-size: 5rem;
+}
+
+/* Event cards are postcards: message left, postmark right */
+.wt-card {
+    border: 0;
+    box-shadow: 0 0.6rem 1.8rem -0.9rem rgb(94 24 48 / 0.35);
+}
+
+.wt-event {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 7.75rem;
+    justify-items: start;
+    align-content: start;
+    gap: 0.35rem 1rem;
+    padding: 2.25rem 1.25rem 1.75rem 1.5rem;
+    background:
+        var(--fr-airmail) top / 100% 0.5rem no-repeat,
+        var(--fr-airmail) bottom / 100% 0.5rem no-repeat,
+        var(--theme-surface);
+    text-align: start;
+}
+
+.wt-event__date {
+    grid-area: 1 / 2 / span 3;
+    display: grid;
+    grid-template-columns: 1fr;
+    place-content: center;
+    align-self: start;
+    width: 7.5rem;
+    aspect-ratio: 1;
+    border: 2px solid var(--theme-primary);
+    border-radius: 50%;
+    outline: 1px solid var(--theme-primary);
+    outline-offset: -0.5rem;
+    color: var(--theme-primary);
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-align: center;
+    rotate: 9deg;
+}
+
+.wt-event__day {
+    padding: 0;
+    color: inherit;
+    font-size: 2.25rem;
+    line-height: 1.05;
+}
+
+.wt-event__place {
+    grid-column: 1 / -1;
+    padding-top: 0.75rem;
+}
+
+.wt-event .wt-button {
+    grid-column: 1 / -1;
+    margin-top: 0.75rem;
+}
+
+.wt-story__chapter {
+    padding: 1rem 1rem 1.75rem;
+    background: var(--theme-surface);
+    box-shadow: 0 0.6rem 1.8rem -0.9rem rgb(94 24 48 / 0.35);
+}
+
+.wt-story__chapter:nth-child(odd) {
+    rotate: -0.8deg;
+}
+
+.wt-story__chapter:nth-child(even) {
+    rotate: 0.8deg;
+}
+
+.wt-story__title {
+    font-family: var(--theme-font-script);
+    font-size: 2.5rem;
+    font-weight: 400;
+}
+
+.wt-closing .wt-photo {
+    clip-path: polygon(0 0, 100% 0, 100% 84%, 50% 100%, 0 84%);
+}
+
+@media (max-height: 30rem) {
+    .wt {
+        --fr-flap: 5.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wt-cover,
+    .wt-cover::before,
+    .wt-cover::after,
+    .wt-cover__board {
+        transition: none;
+    }
+}

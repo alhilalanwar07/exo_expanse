@@ -1,0 +1,271 @@
+/*
+ * Lembayung Anggun: violet dusk under hanging wisteria. The cover is a folded card that opens
+ * like a pair of wings; bride and groom stand side by side.
+ */
+@import './core.css';
+@import './pola/pintu.css';
+
+.wt {
+    --se-dusk: linear-gradient(#2a2058, var(--theme-primary) 55%, #5b48a3);
+    --se-wisteria: linear-gradient(#8fae7a 0 9%, #b9a3ea 22%, #8468cf 60%, #dccff8);
+    --se-oval: 50% / 50%;
+
+    background: linear-gradient(var(--theme-bg), var(--theme-surface) 60rem);
+}
+
+/* Two leaves of the card, hinged on the outer edges */
+.wt-cover {
+    perspective: 70rem;
+}
+
+.wt-cover::before,
+.wt-cover::after {
+    background: linear-gradient(90deg, transparent 88%, rgb(20 12 56 / 0.2)), var(--se-dusk);
+    transform-origin: left;
+    transition: transform 1250ms cubic-bezier(0.5, 0, 0.35, 1) 250ms;
+}
+
+.wt-cover::after {
+    transform-origin: right;
+    scale: none;
+    background: linear-gradient(270deg, transparent 88%, rgb(20 12 56 / 0.2)), var(--se-dusk);
+}
+
+.wt.is-open .wt-cover::before {
+    transform: rotateY(-100deg);
+    translate: none;
+}
+
+.wt.is-open .wt-cover::after {
+    transform: rotateY(100deg);
+    translate: none;
+}
+
+/* Wisteria from above, butterflies below */
+.wt-frame {
+    inset: 0;
+    overflow: hidden;
+}
+
+.wt-frame > i {
+    top: -0.5rem;
+    width: 58%;
+    background: var(--se-wisteria);
+    mask: var(--theme-ornament-wisteria) top / contain no-repeat;
+    aspect-ratio: 420 / 350;
+}
+
+.wt-frame > i:nth-child(2) {
+    top: -2.5rem;
+    width: 66%;
+}
+
+.wt-frame > i:nth-child(n + 3) {
+    top: auto;
+    bottom: 17%;
+    left: 9%;
+    width: 3.25rem;
+    background: var(--theme-accent);
+    mask: var(--theme-ornament-butterfly) center / contain no-repeat;
+    aspect-ratio: 200 / 130;
+    transform: rotate(-24deg);
+}
+
+.wt-frame > i:nth-child(4) {
+    right: 11%;
+    bottom: 26%;
+    left: auto;
+    width: 2.25rem;
+    transform: rotate(18deg);
+}
+
+.wt-cover .wt-frame > i:nth-child(n + 3) {
+    bottom: 8%;
+}
+
+.wt-cover .wt-frame > i:nth-child(4) {
+    bottom: 15%;
+}
+
+.wt-cover__content {
+    position: relative;
+    padding-top: 7rem;
+}
+
+.wt-cover__photo,
+.wt-person__photo {
+    border-radius: var(--se-oval);
+}
+
+.wt-cover__photo {
+    width: min(56%, 28vh);
+    border: 0.3rem solid rgb(255 255 255 / 0.85);
+}
+
+.wt-cover__names {
+    font-size: clamp(3rem, 16 * var(--wt-unit), 5.25rem);
+}
+
+.wt-hero__content {
+    padding-top: 5rem;
+}
+
+.wt-hero__names {
+    font-size: clamp(4.25rem, 27 * var(--wt-unit), 8.25rem);
+    line-height: 1;
+}
+
+.wt-hero__and {
+    margin-block: 0.25rem;
+    font-size: 0.32em;
+}
+
+.wt-hero__date {
+    margin-top: 1.25rem;
+    font-size: 1.0625rem;
+}
+
+.wt-title,
+.wt-card__title,
+.wt-story__title,
+.wt-person__name,
+.wt-couple__greeting,
+.wt-event__day,
+.wt-countdown__units dd,
+.wt-account__number,
+.wt-cover__guest-name {
+    font-weight: 400;
+}
+
+.wt-title {
+    font-size: clamp(2.125rem, 9.6 * var(--wt-unit), 2.875rem);
+}
+
+.wt-title::after {
+    aspect-ratio: 5.2;
+}
+
+/* Side by side, with wisteria over both */
+.wt-couple .wt-section__body {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 2.5rem 1.1rem;
+}
+
+.wt-couple__welcome {
+    grid-column: 1 / -1;
+}
+
+.wt-person {
+    position: relative;
+}
+
+.wt-person__photo {
+    width: 100%;
+    aspect-ratio: 3 / 4.3;
+    border: 0.3rem solid var(--theme-surface);
+    box-shadow: 0 1.25rem 2rem -1rem rgb(53 42 110 / 0.55);
+}
+
+.wt-person:has(.wt-person__photo)::before {
+    content: '';
+    position: absolute;
+    top: -1.4rem;
+    left: -8%;
+    width: 116%;
+    aspect-ratio: 420 / 350;
+    background: var(--se-wisteria);
+    mask: var(--theme-ornament-wisteria) top / contain no-repeat;
+}
+
+.wt-person:last-of-type:has(.wt-person__photo)::before {
+    scale: -1 1;
+}
+
+.wt-person__name {
+    font-size: clamp(1.125rem, 5.6 * var(--wt-unit), 1.5rem);
+    line-height: 1.2;
+}
+
+.wt-person__parents {
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+.wt-couple__and {
+    display: none;
+}
+
+.wt-section--deep {
+    background: var(--se-dusk);
+}
+
+.wt-countdown__units > div {
+    flex-direction: column;
+}
+
+/* The date is a medallion that sits on the top edge of the card */
+.wt-card {
+    border: 0;
+    border-radius: 1.5rem;
+    box-shadow: 0 1.25rem 2.5rem -1.5rem rgb(53 42 110 / 0.5);
+}
+
+.wt-event {
+    margin-top: 4rem;
+    padding-top: 0;
+}
+
+.wt-event__date {
+    order: -1;
+    grid-template-columns: 1fr;
+    place-content: center;
+    width: 9.5rem;
+    aspect-ratio: 1;
+    margin-top: -4rem;
+    border-radius: 50%;
+    background: var(--theme-primary);
+    color: var(--theme-on-primary);
+    font-size: 0.875rem;
+    line-height: 1.35;
+}
+
+.wt-event__day {
+    color: inherit;
+    font-size: 3.5rem;
+    line-height: 1.05;
+}
+
+.wt-button {
+    border-radius: 2rem;
+}
+
+/* Pairs of photos are the two wings of a butterfly */
+.wt-gallery__grid > a {
+    border-radius: 7rem 1rem 1rem 3.5rem;
+}
+
+.wt-gallery__grid > a:nth-child(even) {
+    border-radius: 1rem 7rem 3.5rem 1rem;
+}
+
+.wt-gallery__grid > .is-wide,
+.wt-gallery__grid > .is-wide:nth-child(even) {
+    border-radius: 1.5rem;
+}
+
+.wt-photo:not(.wt-person__photo) {
+    border-radius: 1.5rem;
+}
+
+.wt-story__chapter .wt-photo {
+    border-radius: 50%;
+}
+
+.wt-story__date {
+    font-family: var(--theme-font-script);
+    font-size: 1.75rem;
+    line-height: 1.2;
+}

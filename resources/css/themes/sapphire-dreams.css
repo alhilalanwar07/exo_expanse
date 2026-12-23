@@ -1,0 +1,283 @@
+/*
+ * Mimpi Safir: a chart of the night sky. The dome of stars is drawn up over the horizon to
+ * open the cover; photos are moons, and the story is joined up like a constellation.
+ */
+@import './core.css';
+
+.wt {
+    --sd-stars: var(--theme-ornament-stars) 0 0 / 20rem;
+    --sd-halo:
+        0 0 0 0.45rem color-mix(in srgb, var(--theme-accent) 22%, transparent),
+        0 0 0 1.3rem color-mix(in srgb, var(--theme-accent) 10%, transparent),
+        0 0 4.5rem 0.5rem color-mix(in srgb, var(--theme-accent) 45%, transparent);
+
+    background: linear-gradient(var(--theme-deep), var(--theme-bg) 60rem);
+}
+
+/* Dome: the board is cut to a circle whose centre is above the screen */
+.wt-cover {
+    transition-delay: 1500ms;
+}
+
+.wt-cover__board {
+    background: linear-gradient(#050d28, var(--theme-deep) 40%, #1a3270);
+    clip-path: circle(170vmax at 50% -30%);
+    transition: clip-path 1500ms cubic-bezier(0.55, 0, 0.55, 1);
+}
+
+.wt.is-open .wt-cover__board {
+    clip-path: circle(0 at 50% -30%);
+    opacity: 1;
+}
+
+.wt-frame {
+    inset: 0;
+    overflow: hidden;
+}
+
+/* Stars, the chart, and one bright star */
+.wt-frame > i:nth-child(1) {
+    width: 100%;
+    height: 100%;
+    background: var(--theme-heading);
+    mask: var(--sd-stars);
+    aspect-ratio: auto;
+}
+
+.wt-frame > i:nth-child(2) {
+    top: 50%;
+    right: auto;
+    left: 50%;
+    width: calc(148 * var(--wt-unit));
+    background: var(--theme-accent);
+    mask: var(--theme-ornament-chart) center / contain no-repeat;
+    opacity: 0.42;
+    transform: none;
+    translate: -50% -50%;
+}
+
+.wt-frame > i:nth-child(3) {
+    top: 11%;
+    bottom: auto;
+    left: 76%;
+    width: 2.75rem;
+    background: var(--theme-heading);
+    mask: var(--theme-ornament-spark) center / contain no-repeat;
+    transform: none;
+}
+
+.wt-frame > i:nth-child(4) {
+    display: none;
+}
+
+.wt-cover .wt-frame > i:nth-child(2) {
+    top: 36%;
+    width: calc(128 * var(--wt-unit));
+}
+
+.wt-cover__content {
+    position: relative;
+}
+
+/* Photos are moons with a halo */
+.wt-cover__photo,
+.wt-person__photo {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow: var(--sd-halo);
+}
+
+.wt-cover__photo {
+    width: min(60%, 28vh);
+    margin-block: 1.75rem;
+}
+
+.wt-cover__names {
+    font-size: clamp(2.5rem, 13 * var(--wt-unit), 4.25rem);
+}
+
+.wt-cover__guest-name,
+.wt-title,
+.wt-card__title,
+.wt-story__title,
+.wt-person__name,
+.wt-event__day,
+.wt-countdown__units dd {
+    font-weight: 400;
+}
+
+/* Title page, with the horizon still glowing */
+.wt-hero {
+    overflow: hidden;
+    background: radial-gradient(ellipse 110% 34% at 50% 104%, rgb(185 203 245 / 0.42), transparent), linear-gradient(#050d28, var(--theme-deep) 45%, #1c367a);
+}
+
+.wt-hero__names {
+    font-size: clamp(4rem, 25 * var(--wt-unit), 7.75rem);
+    line-height: 1.05;
+}
+
+.wt-hero__and {
+    margin-block: 0.25rem;
+}
+
+.wt-hero__date {
+    margin-top: 1.5rem;
+}
+
+.wt-title {
+    font-size: clamp(2.25rem, 10 * var(--wt-unit), 3rem);
+}
+
+.wt-person__photo {
+    width: 68%;
+    margin-block: 1.75rem 2.75rem;
+}
+
+.wt-person__name {
+    font-size: 2rem;
+}
+
+/* The moon waxes from days to seconds */
+.wt-section--deep {
+    background: var(--theme-deep);
+}
+
+.wt-countdown__units > div {
+    align-items: center;
+}
+
+.wt-countdown__units > div::after {
+    content: '';
+    width: 2.75rem;
+    aspect-ratio: 1;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background: #1a3270;
+    box-shadow: inset 0.55rem 0 0 var(--theme-heading);
+}
+
+.wt-countdown__units > div:nth-child(2)::after {
+    background: linear-gradient(90deg, var(--theme-heading) 50%, #1a3270 0);
+    box-shadow: none;
+}
+
+.wt-countdown__units > div:nth-child(3)::after {
+    background: var(--theme-heading);
+    box-shadow: inset -0.65rem 0 0 -0.05rem #1a3270;
+}
+
+.wt-countdown__units > div:nth-child(4)::after {
+    background: var(--theme-heading);
+    box-shadow: 0 0 1.5rem color-mix(in srgb, var(--theme-accent) 60%, transparent);
+}
+
+/* Day and month hang on one line through the date */
+.wt-card {
+    border-color: color-mix(in srgb, var(--theme-accent) 40%, transparent);
+    border-radius: 1.75rem;
+    background: linear-gradient(165deg, var(--theme-surface), color-mix(in srgb, var(--theme-surface) 40%, var(--theme-bg)));
+}
+
+.wt-event {
+    padding-block: 2.5rem;
+}
+
+.wt-event__date {
+    align-items: center;
+}
+
+.wt-event__date > :not(.wt-event__day) {
+    border-bottom: 1px solid var(--theme-accent);
+    padding-bottom: 0.4rem;
+}
+
+.wt-event__day {
+    display: grid;
+    place-content: center;
+    width: 7.25rem;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1px solid var(--theme-accent);
+    border-radius: 50%;
+    outline: 1px dashed color-mix(in srgb, var(--theme-accent) 60%, transparent);
+    outline-offset: 0.4rem;
+    font-size: 3.5rem;
+}
+
+.wt-gallery__grid {
+    gap: 0.75rem;
+}
+
+.wt-gallery__grid > a {
+    aspect-ratio: 1;
+    border-radius: 50%;
+}
+
+.wt-gallery__grid > .is-wide,
+.wt-photo:not(.wt-person__photo) {
+    border-radius: 1.75rem;
+}
+
+/* A constellation: one star for each chapter, joined by a line to the next */
+.wt-story__list {
+    gap: 0;
+}
+
+.wt-story__chapter {
+    position: relative;
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    align-content: center;
+    column-gap: 1.5rem;
+    padding-bottom: 6rem;
+    text-align: start;
+}
+
+.wt-story__chapter:last-child {
+    padding-bottom: 0;
+}
+
+.wt-story__chapter .wt-photo {
+    grid-row: 1 / span 4;
+    align-self: center;
+    aspect-ratio: 1;
+    margin: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0.35rem color-mix(in srgb, var(--theme-accent) 20%, transparent);
+}
+
+.wt-story__chapter:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: 3.5rem;
+    bottom: 0.75rem;
+    left: 3.5rem;
+    height: 4.25rem;
+    background:
+        radial-gradient(circle, var(--theme-heading) 0.16rem, transparent 0.2rem),
+        linear-gradient(to top right, transparent calc(50% - 0.6px), var(--theme-accent) 0 calc(50% + 0.6px), transparent 0);
+}
+
+.wt-story__chapter:nth-child(even)::after {
+    transform: scaleX(-1);
+}
+
+.wt-story__chapter:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr) 7rem;
+    text-align: end;
+}
+
+.wt-story__chapter:nth-child(even) .wt-photo {
+    grid-column: 2;
+}
+
+.wt-story__title {
+    font-size: 1.625rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wt-cover__board {
+        transition: none;
+    }
+}

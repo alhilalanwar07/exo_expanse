@@ -1,0 +1,238 @@
+/*
+ * Agung Bali: a split gate of red brick against the evening sky, hung with marigolds.
+ * The two halves part to let the guest in; events stand between brick pillars.
+ */
+@import './core.css';
+@import './pola/pintu.css';
+
+.wt {
+    --ab-stone: color-mix(in srgb, var(--theme-accent) 45%, var(--theme-bg));
+    --ab-brick: var(--theme-ornament-brick) 0 0 / 3rem, var(--theme-primary);
+    --ab-crown: polygon(
+        0 100%, 0 3.6rem, 9% 3.6rem, 9% 2.4rem, 20% 2.4rem, 20% 1.2rem, 34% 1.2rem, 34% 0,
+        66% 0, 66% 1.2rem, 80% 1.2rem, 80% 2.4rem, 91% 2.4rem, 91% 3.6rem, 100% 3.6rem, 100% 100%
+    );
+    --ab-sky: radial-gradient(circle at 50% 34vh, #fff7e0 0 min(38 * var(--wt-unit), 21vh), rgb(255 247 224 / 0.45) calc(min(38 * var(--wt-unit), 21vh) + 1px) min(46 * var(--wt-unit), 25vh), transparent calc(min(46 * var(--wt-unit), 25vh) + 1px)), linear-gradient(#f3a63a, var(--theme-bg) 60%, var(--theme-surface));
+
+    background: var(--theme-surface);
+}
+
+/* Gate */
+.wt-cover::before,
+.wt-cover::after {
+    background:
+        var(--theme-ornament-gate) right bottom / auto 94% no-repeat,
+        radial-gradient(circle at 100% 24%, #fff7e0 0 8rem, rgb(255 236 190 / 0.5) 8.1rem 10.5rem, transparent 10.6rem),
+        linear-gradient(#ef9a34, #f7cf8c 70%);
+}
+
+.wt-cover__content {
+    width: min(100% - 5rem, 19rem);
+    margin-block: auto 9vh;
+    padding: 4.25rem 1.25rem 2rem;
+    background: var(--theme-deep);
+    clip-path: var(--ab-crown);
+}
+
+.wt-cover .wt-frame {
+    display: none;
+}
+
+.wt-cover__photo {
+    width: min(46%, 17vh);
+    clip-path: polygon(0 100%, 0 12%, 14% 12%, 14% 6%, 30% 6%, 30% 0, 70% 0, 70% 6%, 86% 6%, 86% 12%, 100% 12%, 100% 100%);
+}
+
+.wt-cover__names {
+    font-size: clamp(1.75rem, 8 * var(--wt-unit), 2.5rem);
+    font-weight: 700;
+}
+
+.wt-cover__guest-name {
+    font-size: 1.25rem;
+}
+
+/* Title page: the names in front of the sun, the open gate below them */
+.wt-hero {
+    overflow: hidden;
+    background: var(--ab-sky);
+}
+
+.wt-hero::before,
+.wt-hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 48vh;
+    aspect-ratio: 1 / 3;
+    background: var(--theme-ornament-gate) center / contain no-repeat;
+    translate: -8% 0;
+}
+
+.wt-hero::after {
+    right: 0;
+    left: auto;
+    scale: -1 1;
+    translate: 8% 0;
+}
+
+.wt-hero .wt-frame {
+    inset: 0;
+}
+
+.wt-hero .wt-frame > i {
+    width: 50.5%;
+    height: 5.25rem;
+    background: var(--theme-primary);
+    mask: var(--theme-ornament-title) 0 -0.75rem / 200% auto no-repeat;
+    aspect-ratio: auto;
+}
+
+.wt-hero .wt-frame > i:nth-child(n + 3) {
+    display: none;
+}
+
+.wt-hero__content {
+    align-self: start;
+    padding: 12vh 0 32vh;
+}
+
+.wt-hero__names {
+    margin-block: 0.75rem;
+    font-size: clamp(2.25rem, 13 * var(--wt-unit), 4rem);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.wt-hero__and {
+    font-size: 0.7em;
+}
+
+.wt-hero__date {
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+/* Marigold garland under a title and along the top of dark sections */
+.wt-title {
+    font-size: clamp(1.625rem, 7 * var(--wt-unit), 2.125rem);
+    font-weight: 700;
+}
+
+.wt-title::after {
+    width: min(100%, 20rem);
+}
+
+.wt-section:not(.wt-section--deep) .wt-title::after {
+    background: linear-gradient(90deg, #d9781b, #f0a024 50%, #d9781b);
+}
+
+.wt-couple__greeting,
+.wt-person__name,
+.wt-card__title,
+.wt-story__title {
+    font-size: 1.375rem;
+    font-weight: 700;
+}
+
+/* A photo in a crowned niche, the name on its brick plinth */
+.wt-person__photo {
+    width: 78%;
+    margin-bottom: 0;
+    clip-path: var(--ab-crown);
+}
+
+.wt-person__name {
+    width: 100%;
+    margin-top: -0.5rem;
+    margin-bottom: 0.75rem;
+    padding: 1rem;
+    border-block: 0.4rem solid var(--ab-stone);
+    background: var(--theme-primary);
+    color: var(--theme-on-primary);
+}
+
+.wt-couple__and {
+    margin-block: 1rem;
+    font-size: 2.5rem;
+}
+
+/* Two pillars with a garland between them */
+.wt-event {
+    position: relative;
+    padding: 7rem 3.1rem 2.25rem;
+    border: 0;
+    border-block: 0.6rem solid var(--ab-stone);
+    background: var(--theme-surface);
+}
+
+.wt-event::before,
+.wt-event::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 1.9rem;
+    border-block: 0.5rem solid var(--theme-deep);
+    background: var(--ab-brick);
+    outline: 0.2rem solid var(--ab-stone);
+}
+
+.wt-event::after {
+    right: 0;
+    left: auto;
+}
+
+.wt-event .wt-card__title::before {
+    content: '';
+    position: absolute;
+    top: 0.75rem;
+    right: 1.9rem;
+    left: 1.9rem;
+    aspect-ratio: 4;
+    background: linear-gradient(90deg, #d9781b, #f0a024 50%, #d9781b);
+    mask: var(--theme-ornament-title) center / 150% auto no-repeat;
+}
+
+.wt-event__date {
+    grid-template-columns: 1fr;
+}
+
+.wt-event__day {
+    font-size: 4rem;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.wt-countdown__units dd {
+    font-size: clamp(1.75rem, 9.5 * var(--wt-unit), 2.75rem);
+    font-weight: 700;
+}
+
+.wt-section--deep {
+    border-block: 0.6rem solid var(--ab-stone);
+}
+
+.wt-section--deep,
+.wt-footer {
+    background: var(--theme-ornament-brick) 0 0 / 4rem, var(--theme-deep);
+}
+
+.wt-card:not(.wt-event) {
+    border-width: 0.4rem 0;
+    border-color: var(--ab-stone);
+}
+
+/* Photos set like bricks, with mortar between them */
+.wt-gallery__grid {
+    gap: 0.4rem;
+    padding: 0.4rem;
+    border-block: 0.6rem solid var(--ab-stone);
+    background: var(--theme-primary);
+}
+
+.wt-story__chapter .wt-photo {
+    aspect-ratio: 4 / 3;
+    clip-path: polygon(0 0, 100% 0, 100% 84%, 91% 84%, 91% 89%, 80% 89%, 80% 94%, 66% 94%, 66% 100%, 34% 100%, 34% 94%, 20% 94%, 20% 89%, 9% 89%, 9% 84%, 0 84%);
+}

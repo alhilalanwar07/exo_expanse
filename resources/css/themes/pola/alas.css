@@ -1,0 +1,43 @@
+/*
+ * Square photos lie on a plate that is a little larger than they are.
+ * A theme paints the plate: ::before of .wt-cover__content and .wt-person.
+ */
+@layer wedding {
+    .wt-cover__photo,
+    .wt-person__photo {
+        aspect-ratio: 1;
+        margin: 0;
+    }
+
+    .wt-cover__content:has(.wt-cover__photo),
+    .wt-person:has(.wt-person__photo) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+    }
+
+    .wt-cover__content:has(.wt-cover__photo)::before,
+    .wt-person:has(.wt-person__photo)::before {
+        content: '';
+        width: 100%;
+        aspect-ratio: 1;
+    }
+
+    .wt-cover__content::before,
+    .wt-cover__photo {
+        grid-area: 2 / 1;
+        place-self: center;
+    }
+
+    .wt-person::before,
+    .wt-person__photo {
+        grid-area: 1 / 1;
+        place-self: center;
+    }
+
+    @media (max-height: 30rem) {
+        .wt-cover__content:has(.wt-cover__photo)::before {
+            display: none;
+        }
+    }
+}

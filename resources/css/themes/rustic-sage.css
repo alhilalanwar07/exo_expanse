@@ -1,0 +1,365 @@
+/*
+ * Hijau Pedesaan: a parcel in kraft paper. The twine comes undone and the paper opens;
+ * inside, photos hang from a line with wooden pegs, and events are written on tags.
+ */
+@import './core.css';
+
+.wt {
+    --rs-paper: var(--theme-ornament-paper) 0 0 / 16rem;
+    --rs-line: var(--theme-ornament-twine) 0 0 / auto 100% repeat-x;
+    --rs-print: 0 0.5rem 1.1rem -0.35rem rgb(60 44 16 / 0.5);
+
+    background: var(--rs-paper), var(--theme-bg);
+}
+
+/* Parcel: the pseudo-elements are the two halves of the paper, the frame is the twine */
+.wt-cover {
+    transition-delay: 1700ms;
+}
+
+.wt-cover::before,
+.wt-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 50%;
+    background:
+        linear-gradient(transparent 70%, rgb(74 50 12 / 0.3)),
+        linear-gradient(rgb(140 98 38 / 0.3) 0 0),
+        var(--rs-paper);
+    transition: translate 1000ms cubic-bezier(0.6, 0, 0.35, 1) 650ms;
+}
+
+.wt-cover::after {
+    inset: 50% 0 0;
+    background:
+        linear-gradient(rgb(140 98 38 / 0.3) 0 0),
+        var(--rs-paper);
+}
+
+.wt.is-open .wt-cover::before {
+    translate: 0 -101%;
+}
+
+.wt.is-open .wt-cover::after {
+    translate: 0 101%;
+}
+
+.wt-cover__board {
+    z-index: 1;
+    background: transparent;
+    transition: none;
+}
+
+.wt.is-open .wt-cover__board {
+    opacity: 1;
+}
+
+.wt-cover .wt-frame {
+    inset: 0;
+    overflow: hidden;
+}
+
+.wt-cover .wt-frame > i {
+    transition: transform 600ms cubic-bezier(0.5, 0, 0.8, 0.5) 150ms;
+}
+
+.wt-cover .wt-frame > i:nth-child(-n + 2) {
+    top: 50%;
+    left: 50%;
+    width: 130vmax;
+    height: 1rem;
+    margin: -0.5rem 0 0 -65vmax;
+    background: var(--rs-line);
+    mask: none;
+    aspect-ratio: auto;
+    filter: drop-shadow(0 0.25rem 0.2rem rgb(60 44 16 / 0.5));
+}
+
+.wt-cover .wt-frame > i:nth-child(1) {
+    transform: rotate(90deg);
+}
+
+.wt-cover .wt-frame > i:nth-child(2) {
+    transform: none;
+}
+
+.wt-cover .wt-frame > i:nth-child(n + 3) {
+    display: none;
+}
+
+.wt.is-open .wt-cover .wt-frame > i:nth-child(1) {
+    transform: rotate(90deg) translateX(-100%);
+}
+
+.wt.is-open .wt-cover .wt-frame > i:nth-child(2) {
+    transform: translateX(100%);
+}
+
+/* The label tied to the parcel */
+.wt-cover__content {
+    --theme-text: var(--wt-light-text);
+    --theme-heading: var(--wt-light-heading);
+    --theme-primary: var(--wt-light-primary);
+    --theme-on-primary: var(--wt-light-on-primary);
+
+    position: relative;
+    width: min(100% - 4rem, 21rem);
+    padding: 4.5rem 1.5rem 2rem;
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    box-shadow: 0 0.75rem 1.5rem -0.5rem rgb(60 44 16 / 0.55);
+    transition:
+        opacity 350ms,
+        transform 450ms;
+}
+
+.wt-cover__content::before {
+    content: '';
+    position: absolute;
+    top: -3.4rem;
+    left: 50%;
+    width: 11.5rem;
+    aspect-ratio: 400 / 250;
+    background: var(--theme-ornament-bow) center / contain no-repeat;
+    filter: drop-shadow(0 0.2rem 0.15rem rgb(60 44 16 / 0.45));
+    translate: -50% 0;
+}
+
+.wt.is-open .wt-cover__content {
+    opacity: 0;
+    transform: translateY(2rem);
+}
+
+.wt-cover__photo {
+    width: min(58%, 23vh);
+}
+
+.wt-cover__names {
+    color: var(--theme-heading);
+    font-size: clamp(2.75rem, 14 * var(--wt-unit), 4.25rem);
+    line-height: 1.1;
+}
+
+/* Sunflowers at the foot of the title page */
+.wt-hero {
+    overflow: hidden;
+}
+
+.wt-hero .wt-frame {
+    inset: 0;
+}
+
+.wt-hero .wt-frame > i {
+    top: auto;
+    background: var(--theme-ornament-corner) center / contain no-repeat;
+    mask: none;
+    filter: drop-shadow(0 0.4rem 0.5rem rgb(60 44 16 / 0.45));
+}
+
+.wt-hero .wt-frame > i:nth-child(1) {
+    top: -4%;
+    right: -20%;
+    left: auto;
+    width: min(62 * var(--wt-unit), 28vh);
+    transform: rotate(24deg);
+}
+
+.wt-hero .wt-frame > i:nth-child(2) {
+    top: min(17%, 36 * var(--wt-unit));
+    right: -9%;
+    width: min(32 * var(--wt-unit), 17vh);
+    transform: rotate(-60deg);
+}
+
+.wt-hero .wt-frame > i:nth-child(3) {
+    bottom: -7%;
+    left: -18%;
+    width: min(58 * var(--wt-unit), 27vh);
+    transform: rotate(110deg);
+}
+
+.wt-hero .wt-frame > i:nth-child(4) {
+    bottom: 14%;
+    left: -10%;
+    right: auto;
+    width: min(28 * var(--wt-unit), 15vh);
+    transform: rotate(-20deg);
+}
+
+.wt-hero__names {
+    margin-top: 1rem;
+    font-size: clamp(4rem, 26 * var(--wt-unit), 7.75rem);
+    line-height: 1;
+}
+
+.wt-hero__and {
+    margin-block: 0.75rem 0.25rem;
+}
+
+.wt-hero__date {
+    margin-top: 1.25rem;
+    font-family: var(--theme-font-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+/* A line across the page with a print pegged to it */
+.wt-section {
+    overflow-x: clip;
+}
+
+.wt-person,
+.wt-story__chapter {
+    position: relative;
+}
+
+.wt-person:has(.wt-person__photo)::before,
+.wt-gallery__grid > a::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 60rem;
+    height: 0.6rem;
+    background: var(--rs-line);
+    filter: drop-shadow(0 0.15rem 0.1rem rgb(60 44 16 / 0.4));
+    translate: -50% 0;
+}
+
+.wt-person:has(.wt-person__photo)::after,
+.wt-gallery__grid > a::after {
+    content: '';
+    position: absolute;
+    top: -0.7rem;
+    left: 50%;
+    width: 46%;
+    height: 2.75rem;
+    background:
+        var(--theme-ornament-peg) left / contain no-repeat,
+        var(--theme-ornament-peg) right / contain no-repeat;
+    translate: -50% 0;
+}
+
+.wt-person__photo {
+    width: 70%;
+    margin-top: 0.9rem;
+}
+
+.wt-person__photo,
+.wt-gallery__grid img,
+.wt-story__chapter .wt-photo,
+.wt-closing .wt-photo,
+.wt-quote .wt-photo {
+    padding: 0.6rem;
+    background: var(--theme-surface);
+    box-shadow: var(--rs-print);
+}
+
+.wt-person__photo {
+    rotate: -1.5deg;
+}
+
+.wt-person:last-of-type .wt-person__photo {
+    rotate: 1.5deg;
+}
+
+.wt-couple__and {
+    margin-bottom: 1rem;
+    font-size: 5rem;
+}
+
+.wt-gallery__grid {
+    gap: 2.25rem 0.9rem;
+}
+
+.wt-gallery__grid > a {
+    position: relative;
+    overflow: visible;
+    padding-top: 0.9rem;
+}
+
+.wt-gallery__grid > a::before {
+    width: calc(100% + 3rem);
+}
+
+.wt-gallery__grid > a::after {
+    width: 1.1rem;
+    background: var(--theme-ornament-peg) center / contain no-repeat;
+}
+
+/* Events are luggage tags on a loop of twine */
+.wt-event {
+    position: relative;
+    margin-top: 2.5rem;
+    padding: 4.25rem 1.5rem 2rem;
+    border: 0;
+    background: radial-gradient(circle at 50% 2rem, transparent 0.5rem, var(--theme-accent) 0.55rem 0.8rem, var(--theme-surface) 0.85rem);
+    clip-path: polygon(22% 0, 78% 0, 100% 3.75rem, 100% 100%, 0 100%, 0 3.75rem);
+}
+
+.wt-events .wt-section__body {
+    filter: drop-shadow(0 0.5rem 0.6rem rgb(60 44 16 / 0.35));
+}
+
+.wt-event__date {
+    padding-block: 0.75rem;
+    border-block: 2px dashed var(--theme-border);
+}
+
+.wt-event__day {
+    font-weight: 700;
+}
+
+/* The story climbs a length of twine, one sunflower for each chapter */
+.wt-story__list {
+    position: relative;
+    padding-inline-start: 3rem;
+    text-align: start;
+}
+
+.wt-story__list::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0.9rem;
+    width: 0.5rem;
+    height: 100%;
+    background: repeating-linear-gradient(-32deg, #8f6b36 0 1px, #dcb97c 2px 5px, #a47d42 7px);
+    border-radius: 0.25rem;
+}
+
+.wt-story__chapter::before {
+    content: '';
+    position: absolute;
+    top: -0.6rem;
+    left: -3.4rem;
+    width: 3.4rem;
+    aspect-ratio: 1;
+    background: var(--theme-ornament-corner) center / contain no-repeat;
+}
+
+/* Running stitch along the green cloth */
+.wt-section--deep {
+    outline: 2px dashed color-mix(in srgb, var(--theme-deep-accent) 70%, transparent);
+    outline-offset: -0.9rem;
+}
+
+.wt-card:not(.wt-event) {
+    border: 2px dashed var(--theme-border);
+}
+
+@media (max-height: 30rem) {
+    .wt-cover__content {
+        margin-top: 4rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wt-cover,
+    .wt-cover::before,
+    .wt-cover::after,
+    .wt-cover__content,
+    .wt-cover .wt-frame > i {
+        transition: none;
+    }
+}

@@ -19,6 +19,9 @@
         --wt-space: calc(4rem + 6 * var(--wt-unit));
         --wt-radius: 2px;
 
+        /* A theme without an ornament shows nothing in its place */
+        --wt-no-ornament: linear-gradient(transparent, transparent);
+
         /* The light colors, kept for cards that sit inside a dark section */
         --wt-light-text: var(--theme-text);
         --wt-light-muted: var(--theme-muted);
@@ -223,7 +226,7 @@
         width: clamp(4.5rem, 24 * var(--wt-unit), 7.5rem);
         aspect-ratio: 1;
         background: var(--wt-foil);
-        mask: var(--theme-ornament-corner) center / contain no-repeat;
+        mask: var(--theme-ornament-corner, var(--wt-no-ornament)) center / contain no-repeat;
     }
 
     .wt-frame > i:nth-child(2n) {
@@ -253,7 +256,9 @@
         padding: 5rem var(--wt-gutter) 7rem;
     }
 
+    /* Positioned, so the words stand above the ornaments */
     .wt-hero__content {
+        position: relative;
         width: min(100%, var(--wt-column));
     }
 
@@ -326,7 +331,7 @@
         aspect-ratio: 6;
         margin: 0.75rem auto 0;
         background: var(--wt-foil);
-        mask: var(--theme-ornament-title) center / contain no-repeat;
+        mask: var(--theme-ornament-title, var(--wt-no-ornament)) center / contain no-repeat;
     }
 
     .wt-photo {
@@ -355,6 +360,7 @@
         font-size: 1.75rem;
         font-weight: 600;
         line-height: 1.25;
+        overflow-wrap: anywhere;
         text-wrap: balance;
     }
 

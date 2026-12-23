@@ -1,0 +1,352 @@
+/*
+ * Hantam Lurus: a two-colour printed poster. Straight lines, solid blocks and type as large as
+ * the page allows. The cover is four slats that shoot up one after another.
+ */
+@import './core.css';
+
+.wt {
+    --hl-bleed: calc(100% + 2 * var(--wt-gutter));
+    --hl-rule: 0.6rem solid var(--theme-accent);
+    --wt-radius: 0;
+
+    text-align: start;
+}
+
+/* Extra-wide letters for everything that is set large */
+.wt-title,
+.wt-card__title,
+.wt-story__title,
+.wt-story__date,
+.wt-person__name,
+.wt-couple__greeting,
+.wt-cover__names,
+.wt-cover__guest-name,
+.wt-hero__names,
+.wt-closing__names,
+.wt-event__day,
+.wt-countdown__units dd {
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+}
+
+.wt-cover {
+    transition-delay: 1300ms;
+}
+
+.wt-cover__board {
+    background: transparent;
+    transition: none;
+}
+
+.wt.is-open .wt-cover__board {
+    opacity: 1;
+}
+
+.wt-frame {
+    display: none;
+}
+
+.wt-cover .wt-frame {
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.wt-cover .wt-frame > i {
+    position: static;
+    width: calc(100% + 1px);
+    background: var(--theme-deep);
+    mask: none;
+    aspect-ratio: auto;
+    transform: none;
+    transition: transform 650ms cubic-bezier(0.75, 0, 0.2, 1);
+}
+
+.wt.is-open .wt-cover .wt-frame > i {
+    transform: translateY(-101%);
+}
+
+.wt.is-open .wt-cover .wt-frame > i:nth-child(1) {
+    transition-delay: 500ms;
+}
+
+.wt.is-open .wt-cover .wt-frame > i:nth-child(2) {
+    transition-delay: 200ms;
+}
+
+.wt.is-open .wt-cover .wt-frame > i:nth-child(3) {
+    transition-delay: 620ms;
+}
+
+.wt.is-open .wt-cover .wt-frame > i:nth-child(4) {
+    transition-delay: 350ms;
+}
+
+.wt-cover__content {
+    position: relative;
+    align-items: stretch;
+    gap: 0;
+    min-height: 100%;
+    margin: 0 auto;
+    padding: 0 0 max(1.5rem, env(safe-area-inset-bottom));
+    transition: opacity 220ms;
+}
+
+.wt.is-open .wt-cover__content {
+    opacity: 0;
+}
+
+.wt-cover__content > * {
+    margin-inline: var(--wt-gutter);
+}
+
+.wt-cover__photo {
+    order: -1;
+    flex: 1 1 12rem;
+    width: 100%;
+    min-height: 12rem;
+    margin: 0 0 1.5rem;
+    border-bottom: 0.6rem solid var(--theme-on-deep);
+    aspect-ratio: auto;
+}
+
+.wt-cover__subtitle {
+    margin-top: auto;
+}
+
+.wt-cover__names {
+    width: auto;
+    margin-block: 0.25rem 1.25rem;
+    font-size: clamp(2.75rem, 15.5 * var(--wt-unit), 4.75rem);
+    line-height: 1;
+}
+
+.wt-cover__guest {
+    margin-bottom: 1.5rem;
+    padding-top: 1rem;
+    border-top: 0.2rem solid var(--theme-on-deep);
+}
+
+/* Title page: two blocks of ink above names as wide as the paper */
+.wt-hero {
+    grid-template-rows: minmax(6rem, 1fr) auto;
+    align-items: end;
+    justify-items: start;
+    padding: 0 var(--wt-gutter) 6.5rem;
+}
+
+.wt-hero::before,
+.wt-hero::after {
+    content: '';
+    grid-area: 1 / 1;
+    justify-self: end;
+    background: var(--theme-primary);
+}
+
+.wt-hero::before {
+    align-self: stretch;
+    width: calc(50% + var(--wt-gutter));
+    margin: 0 calc(-1 * var(--wt-gutter)) min(5rem, 22 * var(--wt-unit)) 0;
+}
+
+.wt-hero::after {
+    width: 25%;
+    height: min(5rem, 22 * var(--wt-unit));
+    margin-inline-end: 25%;
+    background: var(--theme-accent);
+}
+
+.wt-hero__content {
+    grid-row: 2;
+    padding-top: 1.5rem;
+}
+
+.wt-hero__names {
+    margin-block: 0.5rem 1.25rem;
+    font-size: clamp(4.5rem, 33 * var(--wt-unit), 9.9rem);
+    line-height: 0.88;
+}
+
+.wt-hero__and {
+    color: var(--theme-primary);
+    font-size: 0.5em;
+    line-height: 1.1;
+}
+
+.wt-hero__date {
+    padding-top: 0.75rem;
+    border-top: var(--hl-rule);
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.wt-hero__next {
+    right: var(--wt-gutter);
+    left: auto;
+    translate: none;
+}
+
+.wt-section__body {
+    align-items: flex-start;
+    gap: 2rem;
+}
+
+.wt-title {
+    padding-top: 1rem;
+    border-top: var(--hl-rule);
+    font-size: clamp(2.25rem, 11.5 * var(--wt-unit), 3.5rem);
+    line-height: 0.98;
+}
+
+.wt-title::after {
+    content: none;
+}
+
+.wt-quote__verse {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+/* A square photo on a block of ink */
+.wt-person {
+    align-items: flex-start;
+}
+
+.wt-person__photo {
+    width: calc(100% - 1.25rem);
+    aspect-ratio: 1;
+    margin-bottom: 2.25rem;
+    box-shadow: 1.25rem 1.25rem 0 var(--theme-primary);
+}
+
+.wt-person:last-of-type .wt-person__photo {
+    align-self: flex-end;
+    box-shadow: -1.25rem 1.25rem 0 var(--theme-accent);
+}
+
+.wt-person__name {
+    font-size: 1.875rem;
+    line-height: 1.05;
+}
+
+.wt-couple__and {
+    font-stretch: 125%;
+    font-size: 6rem;
+    font-weight: 800;
+    line-height: 0.9;
+}
+
+/* Four numbers in four boxes */
+.wt-countdown__units {
+    grid-template-columns: 1fr 1fr;
+    border: 0.2rem solid var(--theme-text);
+}
+
+.wt-countdown__units > div {
+    padding: 1rem;
+}
+
+.wt-countdown__units > div:nth-child(even) {
+    border-inline-start: 0.2rem solid var(--theme-text);
+}
+
+.wt-countdown__units > div:nth-child(n + 3) {
+    border-top: 0.2rem solid var(--theme-text);
+}
+
+.wt-countdown__units dd {
+    font-size: clamp(3rem, 19 * var(--wt-unit), 5.7rem);
+    line-height: 0.95;
+}
+
+.wt-countdown__units dt {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* The date is as wide as the screen */
+.wt-card {
+    align-items: flex-start;
+    padding: 1.5rem;
+    border: 0.2rem solid var(--theme-accent);
+}
+
+.wt-event {
+    gap: 0.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.wt-event + .wt-event {
+    margin-top: 2.5rem;
+}
+
+.wt-event__date {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    padding-bottom: 0.75rem;
+    border-bottom: var(--hl-rule);
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.wt-event__date > span {
+    justify-content: start;
+}
+
+.wt-event__day {
+    grid-column: 1 / -1;
+    order: -1;
+    padding: 0;
+    margin-inline-start: -0.05em;
+    color: var(--theme-primary);
+    font-size: clamp(10rem, 58 * var(--wt-unit), 17.4rem);
+    line-height: 0.82;
+}
+
+.wt-gallery__grid {
+    gap: 0;
+    width: var(--hl-bleed);
+    margin-inline: calc(-1 * var(--wt-gutter));
+}
+
+.wt-photo:not(.wt-person__photo) {
+    width: var(--hl-bleed);
+    max-width: none;
+    margin-inline: calc(-1 * var(--wt-gutter));
+}
+
+/* Year and photo share a block */
+.wt-story__list {
+    gap: 3rem;
+}
+
+.wt-story__chapter .wt-photo {
+    aspect-ratio: 16 / 9;
+    margin-bottom: 0;
+}
+
+.wt-story__date {
+    width: fit-content;
+    margin: 0 0 1rem calc(-1 * var(--wt-gutter));
+    padding: 0.5rem 1.25rem 0.5rem var(--wt-gutter);
+    background: var(--theme-primary);
+    color: var(--theme-on-primary);
+    font-size: 2.25rem;
+    line-height: 1.1;
+}
+
+.wt-footer {
+    align-items: flex-start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wt-cover,
+    .wt-cover__content,
+    .wt-cover .wt-frame > i {
+        transition: none;
+    }
+}

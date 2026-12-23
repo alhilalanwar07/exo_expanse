@@ -1,0 +1,245 @@
+/*
+ * Bunga Putih: blind-embossed white paper. Nothing is printed but the words;
+ * every ornament is light and shadow. The cover opens like a blossom from the middle.
+ */
+@import './core.css';
+@import './pola/lubang.css';
+@import './pola/alas.css';
+
+.wt {
+    --wb-raised: -0.3rem -0.3rem 0.7rem #fff, 0.35rem 0.45rem 0.9rem rgb(93 112 118 / 0.28);
+    --wb-pressed: inset 0.25rem 0.3rem 0.6rem rgb(93 112 118 / 0.3), inset -0.25rem -0.3rem 0.6rem #fff;
+}
+
+.wt-cover {
+    --wt-hole: polygon(
+        evenodd,
+        0 0,
+        100% 0,
+        100% 100%,
+        0 100%,
+        0 0,
+        calc(50% + 0.936 * var(--wt-hole-size)) calc(50% + 0.000 * var(--wt-hole-size)),
+        calc(50% + 0.855 * var(--wt-hole-size)) calc(50% + 0.151 * var(--wt-hole-size)),
+        calc(50% + 0.688 * var(--wt-hole-size)) calc(50% + 0.250 * var(--wt-hole-size)),
+        calc(50% + 0.575 * var(--wt-hole-size)) calc(50% + 0.332 * var(--wt-hole-size)),
+        calc(50% + 0.561 * var(--wt-hole-size)) calc(50% + 0.471 * var(--wt-hole-size)),
+        calc(50% + 0.558 * var(--wt-hole-size)) calc(50% + 0.665 * var(--wt-hole-size)),
+        calc(50% + 0.468 * var(--wt-hole-size)) calc(50% + 0.811 * var(--wt-hole-size)),
+        calc(50% + 0.297 * var(--wt-hole-size)) calc(50% + 0.816 * var(--wt-hole-size)),
+        calc(50% + 0.127 * var(--wt-hole-size)) calc(50% + 0.721 * var(--wt-hole-size)),
+        calc(50% + 0.000 * var(--wt-hole-size)) calc(50% + 0.664 * var(--wt-hole-size)),
+        calc(50% + -0.127 * var(--wt-hole-size)) calc(50% + 0.721 * var(--wt-hole-size)),
+        calc(50% + -0.297 * var(--wt-hole-size)) calc(50% + 0.816 * var(--wt-hole-size)),
+        calc(50% + -0.468 * var(--wt-hole-size)) calc(50% + 0.811 * var(--wt-hole-size)),
+        calc(50% + -0.558 * var(--wt-hole-size)) calc(50% + 0.665 * var(--wt-hole-size)),
+        calc(50% + -0.561 * var(--wt-hole-size)) calc(50% + 0.471 * var(--wt-hole-size)),
+        calc(50% + -0.575 * var(--wt-hole-size)) calc(50% + 0.332 * var(--wt-hole-size)),
+        calc(50% + -0.688 * var(--wt-hole-size)) calc(50% + 0.250 * var(--wt-hole-size)),
+        calc(50% + -0.855 * var(--wt-hole-size)) calc(50% + 0.151 * var(--wt-hole-size)),
+        calc(50% + -0.936 * var(--wt-hole-size)) calc(50% + 0.000 * var(--wt-hole-size)),
+        calc(50% + -0.855 * var(--wt-hole-size)) calc(50% + -0.151 * var(--wt-hole-size)),
+        calc(50% + -0.688 * var(--wt-hole-size)) calc(50% + -0.250 * var(--wt-hole-size)),
+        calc(50% + -0.575 * var(--wt-hole-size)) calc(50% + -0.332 * var(--wt-hole-size)),
+        calc(50% + -0.561 * var(--wt-hole-size)) calc(50% + -0.471 * var(--wt-hole-size)),
+        calc(50% + -0.558 * var(--wt-hole-size)) calc(50% + -0.665 * var(--wt-hole-size)),
+        calc(50% + -0.468 * var(--wt-hole-size)) calc(50% + -0.811 * var(--wt-hole-size)),
+        calc(50% + -0.297 * var(--wt-hole-size)) calc(50% + -0.816 * var(--wt-hole-size)),
+        calc(50% + -0.127 * var(--wt-hole-size)) calc(50% + -0.721 * var(--wt-hole-size)),
+        calc(50% + -0.000 * var(--wt-hole-size)) calc(50% + -0.664 * var(--wt-hole-size)),
+        calc(50% + 0.127 * var(--wt-hole-size)) calc(50% + -0.721 * var(--wt-hole-size)),
+        calc(50% + 0.297 * var(--wt-hole-size)) calc(50% + -0.816 * var(--wt-hole-size)),
+        calc(50% + 0.468 * var(--wt-hole-size)) calc(50% + -0.811 * var(--wt-hole-size)),
+        calc(50% + 0.558 * var(--wt-hole-size)) calc(50% + -0.665 * var(--wt-hole-size)),
+        calc(50% + 0.561 * var(--wt-hole-size)) calc(50% + -0.471 * var(--wt-hole-size)),
+        calc(50% + 0.575 * var(--wt-hole-size)) calc(50% + -0.332 * var(--wt-hole-size)),
+        calc(50% + 0.688 * var(--wt-hole-size)) calc(50% + -0.250 * var(--wt-hole-size)),
+        calc(50% + 0.855 * var(--wt-hole-size)) calc(50% + -0.151 * var(--wt-hole-size)),
+        calc(50% + 0.936 * var(--wt-hole-size)) calc(50% + 0.000 * var(--wt-hole-size)),
+        0 0
+    );
+}
+
+/* Embossed branches in two opposite corners */
+.wt-frame {
+    inset: 0;
+    overflow: hidden;
+}
+
+.wt-frame > i {
+    width: min(82 * var(--wt-unit), 44vh);
+    background: var(--theme-ornament-corner) center / contain no-repeat;
+    mask: none;
+}
+
+.wt-frame > i:nth-child(1) {
+    translate: -6% -6%;
+}
+
+/* Turned through its diagonal, so the light still comes from the same side */
+.wt-frame > i:nth-child(4) {
+    translate: 38% 42%;
+    transform: none;
+}
+
+.wt-frame > i:is(:nth-child(2), :nth-child(3)) {
+    display: none;
+}
+
+.wt-cover .wt-frame > i {
+    width: min(66 * var(--wt-unit), 36vh);
+}
+
+.wt-cover__names,
+.wt-hero__names,
+.wt-closing__names {
+    letter-spacing: 0.01em;
+}
+
+.wt-hero__names {
+    font-size: clamp(3.5rem, 20 * var(--wt-unit), 6rem);
+    line-height: 1;
+}
+
+.wt-hero__and {
+    margin-block: 0.4rem;
+}
+
+.wt-hero__date {
+    margin-top: 1.5rem;
+}
+
+/* Photos are cut to a blossom and laid on an embossed plate */
+.wt-cover__photo,
+.wt-person__photo {
+    mask: var(--theme-ornament-silhouette) center / contain no-repeat;
+}
+
+.wt-cover__content::before,
+.wt-person::before {
+    background: var(--theme-ornament-plate) center / contain no-repeat;
+}
+
+.wt-cover__content::before {
+    width: min(76%, 34vh);
+}
+
+.wt-cover__photo {
+    width: min(64%, 28.6vh);
+}
+
+.wt-person__photo {
+    width: 84%;
+}
+
+.wt-title,
+.wt-card__title,
+.wt-story__title,
+.wt-person__name,
+.wt-couple__greeting,
+.wt-event__day,
+.wt-countdown__units dd,
+.wt-cover__guest-name {
+    font-weight: 400;
+}
+
+.wt-title {
+    font-size: clamp(2.25rem, 10 * var(--wt-unit), 3rem);
+}
+
+.wt-title::after {
+    width: min(100%, 19rem);
+    background: var(--theme-ornament-title) center / contain no-repeat;
+    mask: none;
+}
+
+.wt-person__name {
+    font-size: 2rem;
+}
+
+.wt-button {
+    border-radius: 3rem;
+}
+
+/* Plates pressed out of the paper */
+.wt-card {
+    border: 0;
+    border-radius: 2rem;
+    background: var(--theme-bg);
+    box-shadow: var(--wb-raised);
+}
+
+.wt-photo:not(.wt-person__photo) {
+    padding: 0.7rem;
+    border-radius: 2rem;
+    background: var(--theme-bg);
+    box-shadow: var(--wb-raised);
+}
+
+.wt-section--deep .wt-card {
+    box-shadow: 0.35rem 0.45rem 0.9rem rgb(93 112 118 / 0.28);
+}
+
+.wt-event__date {
+    grid-template-columns: 1fr;
+    justify-items: center;
+}
+
+.wt-event__day {
+    display: grid;
+    place-content: center;
+    width: 8.5rem;
+    aspect-ratio: 1;
+    margin-block: 0.75rem;
+    padding: 0;
+    border-radius: 50%;
+    box-shadow: var(--wb-pressed);
+    font-size: 4.5rem;
+}
+
+.wt-countdown__units {
+    gap: 0.6rem;
+}
+
+.wt-countdown__units > div {
+    justify-content: center;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow:
+        inset 0.2rem 0.25rem 0.5rem rgb(93 112 118 / 0.4),
+        inset -0.2rem -0.25rem 0.5rem #fff;
+}
+
+.wt-countdown__units dd {
+    font-size: clamp(1.75rem, 9 * var(--wt-unit), 2.5rem);
+}
+
+.wt-countdown__units dt {
+    line-height: 1.2;
+}
+
+/* Every four photos form one blossom */
+.wt-gallery__grid {
+    --wb-petal: calc((min(100 * var(--wt-unit), var(--wt-column)) - 2 * var(--wt-gutter) - 0.6rem) / 2);
+
+    gap: 0.6rem;
+}
+
+.wt-gallery__grid > a {
+    grid-column: auto;
+    width: var(--wb-petal);
+    height: var(--wb-petal);
+    border-radius: 50% 50% 0;
+}
+
+.wt-gallery__grid > a:nth-child(4n + 2) {
+    border-radius: 50% 50% 50% 0;
+}
+
+.wt-gallery__grid > a:nth-child(4n + 3) {
+    border-radius: 50% 0 50% 50%;
+}
+
+.wt-gallery__grid > a:nth-child(4n) {
+    border-radius: 0 50% 50%;
+}
