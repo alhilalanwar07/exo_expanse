@@ -453,8 +453,9 @@ class ThemeBuilder extends Component
         }
 
         // Generate Livewire component class + Blade view
-        $generator = new ThemeGeneratorService;
-        $generator->generate($theme);
+        if (! (new ThemeGeneratorService)->generate($theme)) {
+            $message = 'Data tema disimpan. Desain tema bawaan tidak berubah dari halaman ini.';
+        }
 
         // Refresh view_file from the generated theme
         $theme->refresh();

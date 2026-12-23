@@ -2,11 +2,13 @@
 
 namespace Tests\Feature\Themes;
 
+use App\Livewire\Admin\ThemeManagement;
 use App\Models\Theme;
 use App\Services\ImageService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 
 class SyncWeddingThemesTest extends TestCase
 {
@@ -38,6 +40,19 @@ class SyncWeddingThemesTest extends TestCase
         $this->artisan('themes:sync-wedding');
         $this->assertSame('/lama.jpg', $unchanged->refresh()->thumbnail_url);
         $this->assertDatabaseCount('themes', 2);
+    }
+
+    public function test_an_admin_updates_the_pictures_from_the_theme_page(): void
+    {
+        $theme = $this->theme('royal-gold');
+
+        Livewire::test(ThemeManagement::class)
+            ->call('syncWeddingPictures')
+            ->assertDispatched('toast', message: 'Gambar 1 tema pernikahan diperbarui.')
+            ->call('syncWeddingPictures')
+            ->assertDispatched('toast', message: 'Semua gambar tema pernikahan sudah yang terbaru.');
+
+        $this->assertSame(self::THUMBNAIL, $theme->refresh()->thumbnail_url);
     }
 
     public function test_a_lost_upload_gives_way_to_the_picture_that_ships_with_the_theme(): void

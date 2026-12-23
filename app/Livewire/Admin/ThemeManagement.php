@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Domain\Invitations\StarterThemeCatalog;
+use App\Domain\Invitations\Wedding\WeddingThemeCatalog;
 use App\Enums\InvitationType;
 use App\Models\Theme;
 use App\Services\ImageService;
@@ -53,6 +54,16 @@ class ThemeManagement extends Component
         $count = count($synced);
 
         $this->dispatch('toast', message: "{$count} tema starter multi-acara berhasil disinkronkan.", type: 'success');
+    }
+
+    /**
+     * Show the current design of the wedding themes in the catalog.
+     */
+    public function syncWeddingPictures(): void
+    {
+        $count = WeddingThemeCatalog::sync()->count();
+
+        $this->dispatch('toast', message: $count > 0 ? "Gambar {$count} tema pernikahan diperbarui." : 'Semua gambar tema pernikahan sudah yang terbaru.', type: 'success');
     }
 
     public function toggleActive($id)

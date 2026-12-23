@@ -10,14 +10,31 @@ class ThemeGeneratorService
 {
     /**
      * Generate both the Livewire component class and the Blade view for a theme.
+     * Themes that ship with the app are written by hand and are left as they are.
+     *
+     * @return bool whether files were generated
      */
-    public function generate(Theme $theme): void
+    public function generate(Theme $theme): bool
     {
+        if ($this->isHandmade($theme)) {
+            return false;
+        }
+
         $this->generateComponentClass($theme);
         $this->generateBladeView($theme);
 
         // Update theme's view_file to point to the generated view
-        $theme->update(['view_file' => 'themes.' . $theme->slug]);
+        $theme->update(['view_file' => 'themes.'.$theme->slug]);
+
+        return true;
+    }
+
+    private function isHandmade(Theme $theme): bool
+    {
+        $view = resource_path("views/livewire/themes/{$theme->slug}.blade.php");
+
+        return config("wedding-themes.{$theme->slug}") !== null
+            || (file_exists($view) && ! $this->isGenerated($view));
     }
 
     /**
@@ -26,11 +43,11 @@ class ThemeGeneratorService
     public function generateComponentClass(Theme $theme): string
     {
         $className = Str::studly($theme->slug);
-        $viewName = 'livewire.themes.' . $theme->slug;
+        $viewName = 'livewire.themes.'.$theme->slug;
         $filePath = app_path("Livewire/Themes/{$className}.php");
 
         // Don't overwrite if manually created
-        if (file_exists($filePath) && !$this->isGenerated($filePath)) {
+        if (file_exists($filePath) && ! $this->isGenerated($filePath)) {
             return $filePath;
         }
 
@@ -101,7 +118,7 @@ PHP;
 
         // Ensure directory exists
         $dir = dirname($filePath);
-        if (!is_dir($dir)) {
+        if (! is_dir($dir)) {
             mkdir($dir, 0755, true);
         }
 
@@ -143,7 +160,7 @@ PHP;
         // Build Google Fonts URL
         $fonts = collect([$headingFont, $accentFont, $bodyFont])
             ->unique()
-            ->map(fn($f) => str_replace(' ', '+', $f))
+            ->map(fn ($f) => str_replace(' ', '+', $f))
             ->implode('&family=');
         $fontsUrl = "https://fonts.googleapis.com/css2?family={$fonts}&display=swap";
 
@@ -173,7 +190,9 @@ PHP;
         $navSectionsData = [];
         $navSlideIdx = 0;
         foreach ($enabledSections as $section) {
-            if ($section['id'] === 'cover') continue;
+            if ($section['id'] === 'cover') {
+                continue;
+            }
             $navSlideIdx++;
             $navSectionsData[] = array_merge($section, ['_slideIndex' => $navSlideIdx]);
         }
@@ -391,7 +410,7 @@ BLADE;
 
         // Ensure directory exists
         $dir = dirname($filePath);
-        if (!is_dir($dir)) {
+        if (! is_dir($dir)) {
             mkdir($dir, 0755, true);
         }
 
