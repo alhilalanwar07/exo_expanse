@@ -61,6 +61,8 @@ return [
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
+                // Kept open between visits: the web host allows only 20 new connections a second
+                PDO::ATTR_PERSISTENT => (bool) env('DB_PERSISTENT', true),
             ]) : [],
         ],
 
