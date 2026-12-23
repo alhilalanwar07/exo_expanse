@@ -500,8 +500,8 @@
                 <div class="mt-20">
                     <button @click="
                         @php $order = $invitation->custom_styles['name_order'] ?? 'groom_first'; @endphp
-                        const title = 'The Wedding of {{ $order === 'bride_first' ? $invitation->bride_nickname . ' & ' . $invitation->groom_nickname : $invitation->groom_nickname . ' & ' . $invitation->bride_nickname }}';
-                        const location = '{{ $invitation->akad_venue }}';
+                        const title = @js('The Wedding of '.($order === 'bride_first' ? $invitation->bride_nickname . ' & ' . $invitation->groom_nickname : $invitation->groom_nickname . ' & ' . $invitation->bride_nickname));
+                        const location = @js((string) $invitation->akad_venue);
                         const details = 'Tanpa Mengurangi Rasa Hormat, Kami Mengundang Bapak/Ibu/Saudara/i untuk Hadir di Acara Kami.';
                         const dates = '{{ $invitation->googleCalendarDates('primary', 3) }}';
                         const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(location)}&dates=${dates}`;
@@ -567,7 +567,7 @@
             </div>
 
             <button x-data="{ copied: false }"
-                    @click="navigator.clipboard.writeText('{{ $account['account_number'] }}'); copied = true; setTimeout(() => copied = false, 2000)" 
+                    @click="navigator.clipboard.writeText(@js($account['account_number'])); copied = true; setTimeout(() => copied = false, 2000)" 
                     :style="copied ? 'background: var(--primary); color: #000; border-color: var(--primary); width: 100px;' : 'background: rgba(0,0,0,0.3); color: var(--primary); border-color: var(--primary); width: 80px;'"
                     style="padding: 8px 0; border-radius: 50px; cursor: pointer; border: 1px solid; transition: all 0.3s ease; font-size: 0.8rem; display: flex; justify-content: center; align-items: center; gap: 5px;">
                 <i class="fas" :class="copied ? 'fa-check' : 'fa-copy'"></i> 
@@ -602,7 +602,7 @@
             </div>
 
             <button x-data="{ copied: false }"
-                    @click="navigator.clipboard.writeText('{{ $invitation->bank_account }}'); copied = true; setTimeout(() => copied = false, 2000)" 
+                    @click="navigator.clipboard.writeText(@js($invitation->bank_account)); copied = true; setTimeout(() => copied = false, 2000)" 
                     :style="copied ? 'background: var(--primary); color: #000; border-color: var(--primary); width: 100px;' : 'background: rgba(0,0,0,0.3); color: var(--primary); border-color: var(--primary); width: 80px;'"
                     style="padding: 8px 0; border-radius: 50px; cursor: pointer; border: 1px solid; transition: all 0.3s ease; font-size: 0.8rem; display: flex; justify-content: center; align-items: center; gap: 5px;">
                 <i class="fas" :class="copied ? 'fa-check' : 'fa-copy'"></i> 
@@ -621,7 +621,7 @@
                 
                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
                     @foreach($invitation->photos as $photo)
-                    <div @click="lightboxOpen = true; imgUrl = '{{ $photo->url }}'" style="cursor: pointer; overflow: hidden; border-radius: 10px; border: 1px solid var(--border); height: 150px;">
+                    <div @click="lightboxOpen = true; imgUrl = @js($photo->url)" style="cursor: pointer; overflow: hidden; border-radius: 10px; border: 1px solid var(--border); height: 150px;">
                         <img src="{{ $photo->url }}" alt="Gallery" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s;" class="hover:scale-110">
                     </div>
                     @endforeach
@@ -639,7 +639,7 @@
             <div class="card" id="rsvp"
                 x-data="{
                     invitationId: {{ $invitation->id }},
-                    name: '{{ request('kpd', '') }}',
+                    name: @js((string) request('kpd')),
                     message: '',
                     status: 'confirmed',
                     pax: 1,

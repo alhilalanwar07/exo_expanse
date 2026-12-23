@@ -11,6 +11,9 @@ use Illuminate\Support\Collection;
 
 class WeddingTypeDefinition implements InvitationTypeDefinition
 {
+    /** Saved with every wedding, even when the customer never picked a color. */
+    public const DEFAULT_PRIMARY_COLOR = '#d97706';
+
     public function type(): InvitationType
     {
         return InvitationType::WEDDING;
@@ -44,7 +47,7 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
             'turut_mengundang_enabled' => true,
             'turut_mengundang' => self::defaultTurutMengundang('Bpk. Budiman', 'Ibu Siti', 'Bpk. Ahmad', 'Ibu Dewi', 'groom_first'),
             'settings' => [
-                'primary_color' => '#d97706',
+                'primary_color' => self::DEFAULT_PRIMARY_COLOR,
                 'font_heading' => 'Great Vibes',
                 'font_body' => 'Serif',
             ],
@@ -343,7 +346,7 @@ class WeddingTypeDefinition implements InvitationTypeDefinition
 
             // JSON Columns
             'custom_colors' => [
-                'primary' => $state['settings']['primary_color'] ?? '#d97706',
+                'primary' => $state['settings']['primary_color'] ?? self::DEFAULT_PRIMARY_COLOR,
             ],
             'custom_styles' => array_merge($existing?->custom_styles ?? [], [
                 'name_order' => $nameOrder,

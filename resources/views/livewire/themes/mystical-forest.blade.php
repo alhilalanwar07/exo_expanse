@@ -501,7 +501,7 @@ h1, h2, h3 { font-family: 'Cinzel', serif; letter-spacing: 2px; }
                                 <p style="opacity: 0.7; font-size: 0.9rem;">a.n {{ $account['account_name'] }}</p>
                             </div>
                         </div>
-                        <button class="btn-magic" style="width: 100%; padding: 10px;" x-data="{ copied: false }" @click="navigator.clipboard.writeText('{{ $account['account_number'] }}'); copied=true; setTimeout(()=>copied=false, 2000)">
+                        <button class="btn-magic" style="width: 100%; padding: 10px;" x-data="{ copied: false }" @click="navigator.clipboard.writeText(@js($account['account_number'])); copied=true; setTimeout(()=>copied=false, 2000)">
                             <span x-text="copied ? 'COPIED!' : 'COPY NUMBER'"></span>
                         </button>
                     </div>
@@ -516,7 +516,7 @@ h1, h2, h3 { font-family: 'Cinzel', serif; letter-spacing: 2px; }
         <section id="rsvp" class="section" style="background-image: url('https://images.unsplash.com/photo-1494913389576-9a34771f384a?w=1200');"
             x-data="{
                 invitationId: {{ $invitation->id }},
-                name: '{{ request('kpd', '') }}',
+                name: @js((string) request('kpd')),
                 message: '',
                 status: 'confirmed',
                 pax: 1,

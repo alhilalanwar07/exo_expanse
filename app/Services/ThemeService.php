@@ -29,7 +29,7 @@ class ThemeService
                 'background' => $theme->background_color ?? '#ffffff',
                 'muted' => '#6b7280',
             ],
-            $invitation->custom_colors ?? []
+            $invitation->chosenColors()
         );
 
         $customFonts = array_filter(

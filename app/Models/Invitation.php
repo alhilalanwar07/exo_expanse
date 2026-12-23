@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Invitations\Contracts\InvitationTypeDefinition;
+use App\Domain\Invitations\Definitions\WeddingTypeDefinition;
 use App\Domain\Invitations\InvitationTypeRegistry;
 use App\Enums\InvitationType;
 use Carbon\Carbon;
@@ -168,6 +169,38 @@ class Invitation extends Model
         }
 
         return $value;
+    }
+
+    /**
+     * Playable URL of the chosen music: library track, uploaded file, or external link.
+     */
+    public function musicUrl(): ?string
+    {
+        $music = $this->background_music;
+
+        if (blank($music)) {
+            return null;
+        }
+
+        return str_starts_with($music, 'http') ? $music : img_url($music);
+    }
+
+    /**
+     * Colors the customer actually picked. The wedding builder also stores its own default
+     * primary color, which must not override the palette of the theme.
+     *
+     * @return array<string, string>
+     */
+    public function chosenColors(): array
+    {
+        $colors = $this->custom_colors ?? [];
+
+        if ($this->invitationType()->isWedding()
+            && strcasecmp($colors['primary'] ?? '', WeddingTypeDefinition::DEFAULT_PRIMARY_COLOR) === 0) {
+            unset($colors['primary']);
+        }
+
+        return $colors;
     }
 
     public function theme(): BelongsTo

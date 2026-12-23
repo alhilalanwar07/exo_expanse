@@ -143,8 +143,8 @@
 }" class="antialiased min-h-screen">
 
     {{-- Audio Element --}}
-    @if($invitation->music_url)
-        <audio x-ref="audioPlayer" src="{{ img_url($invitation->music_url) }}" loop preload="auto"></audio>
+    @if($invitation->musicUrl())
+        <audio x-ref="audioPlayer" src="{{ $invitation->musicUrl() }}" loop preload="auto"></audio>
     @endif
 
     {{-- 1. COVER OVERLAY --}}
@@ -463,7 +463,7 @@
                         <p class="font-mono text-xl tracking-wider mb-2 text-gold-light select-all">{{ $bank['account_number'] ?? '' }}</p>
                         <p class="font-heading italic text-sm text-gray-400 mb-6">a.n {{ $bank['account_holder'] ?? '' }}</p>
                         
-                        <button @click="copyToClipboard('{{ $bank['account_number'] ?? '' }}', $event)" 
+                        <button @click="copyToClipboard(@js($bank['account_number'] ?? ''), $event)" 
                                 class="text-[10px] uppercase tracking-widest border border-white/20 py-2 px-6 hover:bg-white hover:text-dark transition-colors">
                             Copy Number
                         </button>
@@ -478,7 +478,7 @@
         <section id="rsvp" class="py-24 px-6 bg-cream"
             x-data="{
                 invitationId: {{ $invitation->id }},
-                name: '{{ request('kpd', '') }}',
+                name: @js((string) request('kpd')),
                 message: '',
                 status: 'confirmed',
                 pax: 1,
@@ -639,7 +639,7 @@
             <a href="#home" class="text-white/50 hover:text-gold transition-colors"><span class="sr-only">Home</span>🏠</a>
             <a href="#couple" class="text-white/50 hover:text-gold transition-colors"><span class="sr-only">Couple</span>💍</a>
             <a href="#events" class="text-white/50 hover:text-gold transition-colors"><span class="sr-only">Events</span>📅</a>
-            @if($invitation->music_url)
+            @if($invitation->musicUrl())
             <button @click="toggleAudio()" 
                     class="w-8 h-8 rounded-full bg-gold/20 flex items-center justify-center text-gold border border-gold transition-all"
                     :class="{ 'pulse-ring': isPlaying, 'opacity-50': !isPlaying }">

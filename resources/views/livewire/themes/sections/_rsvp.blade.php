@@ -9,7 +9,7 @@
 
         <div class="slide-content text-center py-10" x-data="{
             invitationId: {{ $invitation->id }},
-            name: '{{ request('kpd', '') }}',
+            name: @js((string) request('kpd')),
             message: '',
             status: 'confirmed',
             pax: 1,

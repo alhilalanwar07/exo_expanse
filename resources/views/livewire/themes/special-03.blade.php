@@ -227,8 +227,8 @@ a { color: inherit; text-decoration: none; }
         }) || document.body);
     }
 }">
-    @if($invitation->music_url)
-    <audio id="bgMusic" loop><source src="{{ img_url($invitation->music_url) }}" type="audio/mpeg"></audio>
+    @if($invitation->musicUrl())
+    <audio id="bgMusic" loop><source src="{{ $invitation->musicUrl() }}" type="audio/mpeg"></audio>
     @endif
 
     {{-- COVER OVERLAY --}}
@@ -494,7 +494,7 @@ a { color: inherit; text-decoration: none; }
                             <div style="font-weight:700;color:var(--s03-accent);margin-bottom:6px;">{{ $acc['bank'] ?? 'Bank' }}</div>
                             <div style="font-size:18px;font-weight:700;font-family:monospace;letter-spacing:2px;margin-bottom:4px;">{{ $acc['account_number'] }}</div>
                             <div style="font-size:13px;opacity:0.6;margin-bottom:10px;">a.n {{ $acc['account_name'] }}</div>
-                            <button x-data="{copied:false}" @click="navigator.clipboard.writeText('{{ $acc['account_number'] }}');copied=true;setTimeout(()=>copied=false,2000)" class="s03-btn-outline" style="font-size:11px;padding:6px 14px;">
+                            <button x-data="{copied:false}" @click="navigator.clipboard.writeText(@js($acc['account_number']));copied=true;setTimeout(()=>copied=false,2000)" class="s03-btn-outline" style="font-size:11px;padding:6px 14px;">
                                 <span x-text="copied?'Tersalin ✓':'Salin Rekening'"></span>
                             </button>
                         </div>
@@ -504,7 +504,7 @@ a { color: inherit; text-decoration: none; }
                             <div style="font-weight:700;color:var(--s03-accent);margin-bottom:6px;">{{ $invitation->bank_name }}</div>
                             <div style="font-size:18px;font-weight:700;font-family:monospace;letter-spacing:2px;margin-bottom:4px;">{{ $invitation->bank_account }}</div>
                             <div style="font-size:13px;opacity:0.6;margin-bottom:10px;">a.n {{ $invitation->bank_holder }}</div>
-                            <button x-data="{copied:false}" @click="navigator.clipboard.writeText('{{ $invitation->bank_account }}');copied=true;setTimeout(()=>copied=false,2000)" class="s03-btn-outline" style="font-size:11px;padding:6px 14px;">
+                            <button x-data="{copied:false}" @click="navigator.clipboard.writeText(@js($invitation->bank_account));copied=true;setTimeout(()=>copied=false,2000)" class="s03-btn-outline" style="font-size:11px;padding:6px 14px;">
                                 <span x-text="copied?'Tersalin ✓':'Salin Rekening'"></span>
                             </button>
                         </div>
@@ -527,7 +527,7 @@ a { color: inherit; text-decoration: none; }
 
                 </div>
                 <div class="s03-content text-center" style="padding-top:50px;overflow-y:auto;" x-data="{
-                    invitationId: {{ $invitation->id }}, name: '{{ request('kpd', '') }}', message: '', status: 'confirmed', pax: 1,
+                    invitationId: {{ $invitation->id }}, name: @js((string) request('kpd')), message: '', status: 'confirmed', pax: 1,
                     loading: false, submitted: false, error: '', wishes: [],
                     async submitForm() {
                         if(!this.name.trim()||!this.message.trim()){this.error='Mohon lengkapi nama dan ucapan.';return;}
@@ -649,7 +649,7 @@ a { color: inherit; text-decoration: none; }
                 @if($invitation->enable_rsvp || $invitation->enable_wishes)
                 <div class="s03-nav-item" data-slide="9" :class="{'active':activeSlide===9}" @click="scrollToSlide(9)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg><span>RSVP</span></div>
                 @endif
-                @if($invitation->music_url)
+                @if($invitation->musicUrl())
                 <div class="s03-nav-item" data-slide="0" @click="toggleAudio()" :class="{'active':playing}">
                     <svg x-show="playing" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
                     <svg x-show="!playing" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>

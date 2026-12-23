@@ -591,7 +591,7 @@
     $formatEventTime = fn (?string $time, string $fallback = '08:00'): string => $invitation->formatCustomTime($time, $fallback, true);
 
     // 3. Background Music (resolves music_id via Invitation accessor + uploaded path + bg-music.mp3 fallback so music icon ALWAYS appears)
-    $musicRaw = $invitation->background_music ?? $invitation->music_url ?? null;
+    $musicRaw = $invitation->background_music;
     if (! empty($musicRaw)) {
         $musicSrc = str_starts_with((string) $musicRaw, 'http')
             ? $musicRaw
@@ -1218,7 +1218,7 @@
                         @foreach($galleryPhotos as $gIdx => $photoUrl)
                             <div class="cb-gallery-item {{ $gIdx === 0 && count($galleryPhotos) % 2 === 1 ? 'cb-featured' : '' }}"
                                  wire:key="cb-gal-{{ $gIdx }}"
-                                 @click="openLightbox('{{ $photoUrl }}')">
+                                 @click="openLightbox(@js($photoUrl))">
                                 <img src="{{ $photoUrl }}" alt="Galeri {{ $gIdx + 1 }}" loading="lazy" decoding="async">
                             </div>
                         @endforeach

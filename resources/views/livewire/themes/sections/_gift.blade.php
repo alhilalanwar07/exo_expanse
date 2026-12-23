@@ -19,7 +19,7 @@
                     <div class="font-bold mb-2">{{ $acc['bank'] ?? 'Bank' }}</div>
                     <div class="text-xl font-bold font-mono tracking-widest mb-1">{{ $acc['account_number'] }}</div>
                     <div class="text-sm opacity-80 mb-3">a.n {{ $acc['account_name'] }}</div>
-                    <button x-data="{copied: false}" @click="navigator.clipboard.writeText('{{ $acc['account_number'] }}'); copied=true; setTimeout(()=>copied=false, 2000)" class="btn-primary" style="padding: 6px 12px; font-size: 12px;">
+                    <button x-data="{copied: false}" @click="navigator.clipboard.writeText(@js($acc['account_number'])); copied=true; setTimeout(()=>copied=false, 2000)" class="btn-primary" style="padding: 6px 12px; font-size: 12px;">
                         <span x-text="copied ? 'Tersalin' : 'Salin Rekening'"></span>
                     </button>
                 </div>
@@ -30,7 +30,7 @@
                     <div class="font-bold mb-2">{{ $invitation->bank_name }}</div>
                     <div class="text-xl font-bold font-mono tracking-widest mb-1">{{ $invitation->bank_account }}</div>
                     <div class="text-sm opacity-80 mb-3">a.n {{ $invitation->bank_holder }}</div>
-                    <button x-data="{copied: false}" @click="navigator.clipboard.writeText('{{ $invitation->bank_account }}'); copied=true; setTimeout(()=>copied=false, 2000)" class="btn-primary" style="padding: 6px 12px; font-size: 12px;">
+                    <button x-data="{copied: false}" @click="navigator.clipboard.writeText(@js($invitation->bank_account)); copied=true; setTimeout(()=>copied=false, 2000)" class="btn-primary" style="padding: 6px 12px; font-size: 12px;">
                         <span x-text="copied ? 'Tersalin' : 'Salin Rekening'"></span>
                     </button>
                 </div>

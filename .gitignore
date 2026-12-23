@@ -24,7 +24,11 @@ test.php
 /storage/pail
 /database/seeders
 /vendor
-/tests
+# Tes lokal tetap diabaikan; hanya tes tema yang ikut repo.
+/tests/*
+!/tests/Feature/
+/tests/Feature/*
+!/tests/Feature/Themes/
 /mobile
 Homestead.json
 Homestead.yaml

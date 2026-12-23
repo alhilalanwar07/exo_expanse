@@ -347,7 +347,7 @@ body {
                         <p class="text-cyan font-bold uppercase tracking-widest mb-2 text-sm">{{ $account['bank'] }}</p>
                         <p class="font-mono text-silver text-xl mb-1 tracking-widest">{{ $account['account_number'] }}</p>
                         <p class="text-sm text-text-muted mb-4">a.n {{ $account['account_name'] }}</p>
-                        <button class="btn-cyan text-xs py-2 px-6" @click="navigator.clipboard.writeText('{{ $account['account_number'] }}'); alert('Tersalin!')">Salin Rekening</button>
+                        <button class="btn-cyan text-xs py-2 px-6" @click="navigator.clipboard.writeText(@js($account['account_number'])); alert('Tersalin!')">Salin Rekening</button>
                     </div>
                     @endforeach
                 @elseif($invitation->bank_name)
@@ -355,7 +355,7 @@ body {
                         <p class="text-cyan font-bold uppercase tracking-widest mb-2 text-sm">{{ $invitation->bank_name }}</p>
                         <p class="font-mono text-silver text-xl mb-1 tracking-widest">{{ $invitation->bank_account }}</p>
                         <p class="text-sm text-text-muted mb-4">a.n {{ $invitation->bank_holder }}</p>
-                        <button class="btn-cyan text-xs py-2 px-6" @click="navigator.clipboard.writeText('{{ $invitation->bank_account }}'); alert('Tersalin!')">Salin Rekening</button>
+                        <button class="btn-cyan text-xs py-2 px-6" @click="navigator.clipboard.writeText(@js($invitation->bank_account)); alert('Tersalin!')">Salin Rekening</button>
                     </div>
                 @endif
                 </div>
@@ -374,7 +374,7 @@ body {
             
             <div class="max-w-md mx-auto px-4" x-data="{
                 invitationId: {{ $invitation->id }},
-                name: '{{ request('kpd', '') }}',
+                name: @js((string) request('kpd')),
                 message: '',
                 status: 'confirmed',
                 pax: 1,

@@ -149,7 +149,7 @@ a { color: inherit; text-decoration: none; }
     activeSlide: 0,
     playing: false,
     audioEl: null,
-    slides: ["cover","opening","couple","quote","lovestory","events","maps","gallery","gift","rsvp","closing"],
+    slides: ['cover', 'opening', 'couple', 'quote', 'lovestory', 'events', 'maps', 'gallery', 'gift', 'rsvp', 'closing'],
     init() { this.setupIntersectionObserver(); },
     open() {
         this.opened = true;
@@ -184,9 +184,9 @@ a { color: inherit; text-decoration: none; }
     }
 }">
 
-    @if($invitation->music_url)
+    @if($invitation->musicUrl())
     <audio id="bgMusic" loop>
-        <source src="{{ img_url($invitation->music_url) }}" type="audio/mpeg">
+        <source src="{{ $invitation->musicUrl() }}" type="audio/mpeg">
     </audio>
     @endif
 

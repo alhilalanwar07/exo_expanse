@@ -94,7 +94,7 @@
         audio: null,
         activeSection: 'home',
         invitationId: {{ $invitation->id }},
-        name: '{{ request('kpd', '') }}',
+        name: @js((string) request('kpd')),
         message: '',
         status: 'confirmed',
         pax: 1,
@@ -564,7 +564,7 @@
                                     <p class="font-serif text-2xl text-text-dark dark:text-text-light font-bold mb-1">{{ $account['account_number'] }}</p>
                                     <p class="text-sm text-gray-500 dark:text-gray-400">a.n {{ $account['account_name'] }}</p>
                                 </div>
-                                <button @click="navigator.clipboard.writeText('{{ $account['account_number'] }}'); copied = true; setTimeout(() => copied = false, 2000)"
+                                <button @click="navigator.clipboard.writeText(@js($account['account_number'])); copied = true; setTimeout(() => copied = false, 2000)"
                                         class="px-6 py-2 rounded-full border border-primary/30 text-primary text-sm font-bold uppercase tracking-wider hover:bg-primary hover:text-white transition-all flex items-center gap-2">
                                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" x-show="!copied">
                                         <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"/>
@@ -587,7 +587,7 @@
                                     <p class="font-serif text-2xl text-text-dark dark:text-text-light font-bold mb-1">{{ $invitation->bank_account }}</p>
                                     <p class="text-sm text-gray-500 dark:text-gray-400">a.n {{ $invitation->bank_holder }}</p>
                                 </div>
-                                <button @click="navigator.clipboard.writeText('{{ $invitation->bank_account }}'); copied = true; setTimeout(() => copied = false, 2000)"
+                                <button @click="navigator.clipboard.writeText(@js($invitation->bank_account)); copied = true; setTimeout(() => copied = false, 2000)"
                                         class="px-6 py-2 rounded-full border border-primary/30 text-primary text-sm font-bold uppercase tracking-wider hover:bg-primary hover:text-white transition-all flex items-center gap-2">
                                     <span class="material-icons" style="font-size: 16px;" x-text="copied ? 'check' : 'content_copy'"></span>
                                     <span x-text="copied ? 'Copied' : 'Copy'"></span>

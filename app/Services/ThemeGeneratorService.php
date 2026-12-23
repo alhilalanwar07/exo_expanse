@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Theme;
+use Illuminate\Support\Js;
 use Illuminate\Support\Str;
 
 class ThemeGeneratorService
@@ -148,7 +149,7 @@ PHP;
 
         // Build slide names for Alpine data
         $slideNames = $enabledSections->pluck('id')->toArray();
-        $slidesJson = json_encode($slideNames);
+        $slidesJs = Js::from($slideNames);
 
         // Build sections includes
         $slideIndex = 0;
@@ -331,7 +332,7 @@ a { color: inherit; text-decoration: none; }
     activeSlide: 0,
     playing: false,
     audioEl: null,
-    slides: {$slidesJson},
+    slides: {$slidesJs},
     init() { this.setupIntersectionObserver(); },
     open() {
         this.opened = true;
@@ -366,9 +367,9 @@ a { color: inherit; text-decoration: none; }
     }
 }">
 
-    @if(\$invitation->music_url)
+    @if(\$invitation->musicUrl())
     <audio id="bgMusic" loop>
-        <source src="{{ img_url(\$invitation->music_url) }}" type="audio/mpeg">
+        <source src="{{ \$invitation->musicUrl() }}" type="audio/mpeg">
     </audio>
     @endif
 
