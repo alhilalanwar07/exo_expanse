@@ -6,6 +6,7 @@ use App\Models\Invitation;
 use App\Models\Theme;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 
 /**
@@ -49,6 +50,8 @@ class AdatBugisThemeTest extends TestCase
 
     public function test_chosen_color_and_background_photo_reach_the_page(): void
     {
+        Storage::fake('public')->put('bg/kain.jpg', 'foto');
+
         $this->open(['text_color' => '#1F4E3D', 'background_image' => 'bg/kain.jpg'])
             ->assertSee('bugis-custom-text', false)
             ->assertSee('bugis-custom-bg', false)

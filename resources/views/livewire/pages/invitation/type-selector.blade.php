@@ -60,7 +60,7 @@
                     <div>
                         {{-- Subtle Theme Preview Header --}}
                         <div class="relative h-32 bg-slate-100 dark:bg-slate-800 overflow-hidden border-b border-slate-200/70 dark:border-slate-800">
-                            @if($sampleTheme?->thumbnail_url)
+                            @if($sampleTheme?->protected_thumbnail)
                                 <img
                                     src="{{ $sampleTheme->protected_thumbnail }}"
                                     alt="Preview {{ $type->label() }}"

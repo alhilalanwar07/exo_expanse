@@ -23,6 +23,7 @@ use App\Livewire\Themes\ModernElegance;
 use App\Livewire\Themes\RoyalGold;
 use App\Livewire\Themes\SilentHaven3d;
 use App\Livewire\Themes\WeddingWalasuji;
+use App\Support\Database\PatientMySqlConnector;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -37,6 +38,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind('db.connector.mysql', PatientMySqlConnector::class);
+
         $this->app->singleton(InvitationTypeRegistry::class, function (): InvitationTypeRegistry {
             return new InvitationTypeRegistry([
                 new WeddingTypeDefinition,

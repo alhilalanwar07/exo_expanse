@@ -101,7 +101,7 @@
 
                     <!-- Thumbnail area -->
                     <div class="aspect-[9/16] bg-slate-100 dark:bg-slate-900 relative overflow-hidden group">
-                        @if($theme->thumbnail_url)
+                        @if($theme->protected_thumbnail)
                             <img src="{{ $theme->protected_thumbnail }}" alt="{{ $theme->name }}" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500">
                         @else
                             <div class="w-full h-full flex flex-col items-center justify-center text-slate-400 dark:text-slate-500">

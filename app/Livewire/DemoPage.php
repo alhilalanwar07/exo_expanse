@@ -165,7 +165,7 @@ class DemoPage extends Component
         $this->themeCssVariables = $themeService->generateCssVariables($themeConfig);
         $this->googleFontsUrl = $themeService->getGoogleFontsUrl($themeConfig['fonts']);
 
-        $ogMeta = app(ImageService::class)->resolveOgImageMetadata(null, $theme?->thumbnail_url);
+        $ogMeta = app(ImageService::class)->resolveOgImageMetadata(null, $theme?->catalogImage());
         $typeLabel = $this->invitation->invitationType()->label();
         $themeSuffix = $this->activeThemeName !== '' ? " ({$this->activeThemeName})" : '';
 

@@ -631,7 +631,7 @@
                             class="relative cursor-pointer rounded-2xl overflow-hidden border-2 transition-all duration-300 {{ $selectedThemeId === $theme->id ? 'border-amber-500 shadow-lg shadow-amber-500/20' : 'border-slate-200 dark:border-slate-700 hover:border-amber-300' }} group bg-white dark:bg-slate-800"
                         >
                             <div class="aspect-[3/4] bg-slate-100 dark:bg-slate-800 relative overflow-hidden">
-                                @if($theme->thumbnail_url)
+                                @if($theme->protected_thumbnail)
                                     <img src="{{ $theme->protected_thumbnail }}" alt="{{ $theme->name }}" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500">
                                 @else
                                     <div

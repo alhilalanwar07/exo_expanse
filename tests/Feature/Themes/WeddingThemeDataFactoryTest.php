@@ -165,6 +165,8 @@ class WeddingThemeDataFactoryTest extends TestCase
 
     public function test_stories_skip_empty_rows_and_understand_the_old_format(): void
     {
+        Storage::fake('public')->put('story/a.jpg', 'foto');
+
         $stories = $this->wedding([], ['love_story' => [
             ['title' => 'Kenal', 'date' => '2020', 'story' => 'Teks lama', 'image' => 'story/a.jpg'],
             ['title' => '', 'description' => ' ', 'date' => ''],
@@ -173,6 +175,33 @@ class WeddingThemeDataFactoryTest extends TestCase
         $this->assertCount(1, $stories);
         $this->assertSame('Teks lama', $stories[0]->description);
         $this->assertSame(img_url('story/a.jpg'), $stories[0]->photoUrl);
+    }
+
+    public function test_a_photo_whose_file_is_gone_is_left_out(): void
+    {
+        $styles = ['quote_image' => 'quote.jpg', 'closing_image' => 'closing.jpg', 'background_image' => 'bg.jpg', 'photobooth_frame' => 'frame.png'];
+        $invitation = $this->invitation($styles, [
+            'cover_image' => 'cover.jpg', 'groom_photo' => 'groom.jpg', 'bride_photo' => 'bride.jpg',
+            'love_story' => [['title' => 'Kenal', 'image' => 'story.jpg']],
+        ]);
+        $invitation->photos()->createMany([['path' => 'gone.jpg', 'order' => 0], ['path' => 'kept.jpg', 'order' => 1]]);
+
+        $disk = Storage::fake('public');
+        $disk->put('kept.jpg', 'foto');
+        $wedding = $this->make($invitation->fresh());
+
+        foreach ([
+            $wedding->cover->photoUrl, $wedding->couple->groom->photoUrl, $wedding->couple->bride->photoUrl,
+            $wedding->quote->photoUrl, $wedding->closingPhotoUrl, $wedding->appearance->backgroundUrl, $wedding->photobooth->framePath,
+        ] as $photo) {
+            $this->assertNull($photo);
+        }
+
+        $this->assertSame([img_url('kept.jpg')], array_column($wedding->gallery->photos, 'url'));
+        $this->assertSame(img_url('kept.jpg'), $wedding->stories[0]->photoUrl, 'Kisah memakai foto galeri yang masih ada');
+
+        $disk->put('cover.jpg', 'foto');
+        $this->assertSame(img_url('cover.jpg'), $this->make($invitation)->cover->photoUrl);
     }
 
     public function test_gallery_keeps_wide_photos_wide(): void

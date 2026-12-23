@@ -82,6 +82,15 @@
     width: min(64%, 31vh);
 }
 
+/* Short phones: the button has to stay in view */
+@media (max-height: 42rem) {
+    .wt-cover__photo {
+        width: min(48%, 20vh);
+        border-width: 1.1rem;
+        border-image-width: 1.1rem;
+    }
+}
+
 .wt-cover__names {
     font-size: clamp(2.5rem, 13 * var(--wt-unit), 4.25rem);
 }
@@ -96,7 +105,7 @@
     position: absolute;
     bottom: 0;
     left: 50%;
-    width: calc(200 * var(--wt-unit));
+    width: min(200 * var(--wt-unit), 92vh);
     aspect-ratio: 2;
     background: repeating-conic-gradient(from 270deg at 50% 100%, var(--theme-accent) 0 0.5deg, transparent 0.6deg 7.4deg, var(--theme-accent) 7.5deg);
     mask: radial-gradient(circle at 50% 100%, transparent 14%, #000 14.2% 30%, transparent 30.2% 31%, #000 31.2% 41%, transparent 41.2%);
@@ -129,12 +138,25 @@
 }
 
 /* Poiret One is a single hairline weight; a thin stroke keeps it readable at these sizes */
+.wt-cover__names,
+.wt-closing__names,
 .wt-title,
 .wt-card__title,
 .wt-story__title,
 .wt-person__name,
 .wt-cover__guest-name {
     -webkit-text-stroke: 0.02em;
+}
+
+/* Verses and account numbers are read in the body face */
+.wt-quote__verse,
+.wt-account__number {
+    font-family: var(--theme-font-body);
+    font-weight: 400;
+}
+
+.wt-quote__verse {
+    font-size: 1.1875rem;
 }
 
 .wt-person__photo {

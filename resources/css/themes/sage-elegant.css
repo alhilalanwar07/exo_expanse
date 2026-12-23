@@ -10,7 +10,8 @@
     --se-wisteria: linear-gradient(#8fae7a 0 9%, #b9a3ea 22%, #8468cf 60%, #dccff8);
     --se-oval: 50% / 50%;
 
-    background: linear-gradient(var(--theme-bg), var(--theme-surface) 60rem);
+    /* Pale enough for text, violet enough for the white cards to stand on */
+    background: linear-gradient(var(--theme-bg), color-mix(in srgb, var(--theme-bg) 45%, var(--theme-surface)) 60rem);
 }
 
 /* Two leaves of the card, hinged on the outer edges */
@@ -104,6 +105,43 @@
 
 .wt-cover__names {
     font-size: clamp(3rem, 16 * var(--wt-unit), 5.25rem);
+}
+
+/* Short screens: the wisteria is drawn up and the butterflies leave, so the button stays in view */
+@media (max-height: 42rem) {
+    .wt-frame > i {
+        top: -1.75rem;
+    }
+
+    .wt-frame > i:nth-child(2) {
+        top: -4.5rem;
+    }
+
+    .wt-cover .wt-frame > i:nth-child(n + 3) {
+        display: none;
+    }
+
+    .wt-cover__content {
+        padding-top: 4.5rem;
+    }
+
+    .wt-cover__photo {
+        width: min(42%, 18vh);
+    }
+}
+
+@media (max-height: 30rem) {
+    .wt-frame > i:nth-child(-n + 2) {
+        translate: 0 -66%;
+    }
+
+    .wt-frame > i:nth-child(n + 3) {
+        display: none;
+    }
+
+    .wt-cover__content {
+        padding-top: 2rem;
+    }
 }
 
 .wt-hero__content {
@@ -213,7 +251,7 @@
     box-shadow: 0 1.25rem 2.5rem -1.5rem rgb(53 42 110 / 0.5);
 }
 
-.wt-event {
+.wt-event:has(.wt-event__date) {
     margin-top: 4rem;
     padding-top: 0;
 }

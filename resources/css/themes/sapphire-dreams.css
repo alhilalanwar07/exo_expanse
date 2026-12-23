@@ -96,6 +96,14 @@
     font-size: clamp(2.5rem, 13 * var(--wt-unit), 4.25rem);
 }
 
+/* Short phones: the button has to stay in view */
+@media (max-height: 42rem) {
+    .wt-cover__photo {
+        width: min(44%, 19vh);
+        margin-block: 1.4rem;
+    }
+}
+
 .wt-cover__guest-name,
 .wt-title,
 .wt-card__title,
@@ -123,6 +131,23 @@
 
 .wt-hero__date {
     margin-top: 1.5rem;
+}
+
+/* Italiana is a hairline face: verses and account numbers are read in the body face instead */
+.wt-quote__verse,
+.wt-account__number {
+    font-family: var(--theme-font-body);
+    font-weight: 400;
+}
+
+.wt-quote__verse {
+    font-size: 1.1875rem;
+}
+
+.wt-cover__guest-name,
+.wt-card__title,
+.wt-story__title {
+    -webkit-text-stroke: 0.015em;
 }
 
 .wt-title {

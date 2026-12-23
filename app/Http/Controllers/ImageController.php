@@ -59,12 +59,12 @@ class ImageController extends Controller
     public function ogImage(Request $request, string $token)
     {
         $path = ImageService::decodePath($token);
+        $fullPath = $path ? ImageService::locate($path) : null;
 
-        if (! $path || ! Storage::disk('public')->exists($path)) {
+        if ($fullPath === null) {
             abort(404);
         }
 
-        $fullPath = Storage::disk('public')->path($path);
         $imageService = app(ImageService::class);
         $cachedPath = $imageService->getOgJpegCachePath($path, $fullPath);
 
@@ -72,7 +72,7 @@ class ImageController extends Controller
             return $this->serveFileWithCache($request, $cachedPath, 'image/jpeg', 31536000, true);
         }
 
-        $mime = Storage::disk('public')->mimeType($path) ?: 'image/jpeg';
+        $mime = mime_content_type($fullPath) ?: 'image/jpeg';
 
         return $this->serveFileWithCache($request, $fullPath, $mime, 86400);
     }

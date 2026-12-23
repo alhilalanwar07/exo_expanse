@@ -196,6 +196,7 @@ class WeddingThemeDataFactory
     private function gallery(Invitation $invitation, ThemeManifest $theme): GalleryData
     {
         $photos = $invitation->photos
+            ->filter(fn ($photo) => $this->uploadUrl($photo->path) !== null)
             ->map(fn ($photo) => new GalleryPhotoData(
                 $photo->url,
                 ImageRatio::of(Storage::disk('public')->path($photo->path)),
@@ -307,12 +308,12 @@ class WeddingThemeDataFactory
 
     private function photobooth(Invitation $invitation, CoverData $cover): PhotoboothData
     {
-        $frame = $this->style($invitation, 'photobooth_frame');
+        $frame = $this->uploadUrl($this->style($invitation, 'photobooth_frame'));
 
         return new PhotoboothData(
             enabled: $this->isOn($invitation, 'photobooth_enabled'),
             filename: 'photobooth-'.(Str::slug($cover->title) ?: 'undangan').'.jpg',
-            framePath: $frame === '' ? null : (string) parse_url(img_url($frame), PHP_URL_PATH),
+            framePath: $frame === null ? null : (string) parse_url($frame, PHP_URL_PATH),
         );
     }
 
@@ -378,7 +379,7 @@ class WeddingThemeDataFactory
     private function photo(Invitation $invitation, ThemeManifest $theme, ?string $path, string $demoSlot): ?string
     {
         if (filled($path)) {
-            return img_url($path);
+            return $this->uploadUrl($path);
         }
 
         return $this->isDemo($invitation) ? $theme->demoPhoto($demoSlot) : null;
@@ -391,10 +392,14 @@ class WeddingThemeDataFactory
     {
         $path = trim((string) $path);
 
-        if ($path === '') {
-            return null;
-        }
+        return Str::startsWith($path, ['http', '/']) ? $path : $this->uploadUrl($path);
+    }
 
-        return Str::startsWith($path, ['http', '/']) ? $path : img_url($path);
+    /**
+     * Null when the file is gone, so the page is laid out without the photo instead of around a broken one.
+     */
+    private function uploadUrl(?string $path): ?string
+    {
+        return filled($path) && Storage::disk('public')->exists($path) ? img_url($path) : null;
     }
 }

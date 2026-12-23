@@ -113,7 +113,7 @@
 /* A clearing with light from above */
 .wt-hero,
 .wt-section--deep {
-    background-image: var(--mf-fireflies), radial-gradient(ellipse 80% 55% at 50% 0, rgb(150 190 120 / 0.28), transparent);
+    background-image: var(--mf-fireflies), radial-gradient(ellipse 80% 55% at 50% 0, rgb(150 190 120 / 0.15), transparent);
 }
 
 .wt-hero {
@@ -145,7 +145,8 @@
 }
 
 .wt-hero__names {
-    font-size: clamp(4.5rem, 30 * var(--wt-unit), 9rem);
+    margin-top: 0.75rem;
+    font-size: clamp(4.25rem, 28 * var(--wt-unit), 8.5rem);
     line-height: 0.95;
 }
 

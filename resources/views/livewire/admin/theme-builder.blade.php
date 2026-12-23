@@ -155,7 +155,7 @@
                                 <div class="flex items-start gap-4">
                                     @if($themeId)
                                         @php $theme = \App\Models\Theme::find($themeId); @endphp
-                                        @if($theme && $theme->thumbnail_url)
+                                        @if($theme?->protected_thumbnail)
                                             <div class="w-20 h-32 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 flex-shrink-0 bg-slate-100 dark:bg-slate-900">
                                                 <img src="{{ $theme->protected_thumbnail }}" class="w-full h-full object-cover object-top">
                                             </div>
