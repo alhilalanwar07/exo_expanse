@@ -5,6 +5,9 @@
     {{-- Homepage --}}
     <url>
         <loc>{{ url('/') }}</loc>
+        @if($themesUpdatedAt)
+        <lastmod>{{ $themesUpdatedAt->toW3cString() }}</lastmod>
+        @endif
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
     </url>
@@ -15,6 +18,16 @@
         <changefreq>daily</changefreq>
         <priority>0.9</priority>
     </url>
+
+    {{-- Info Pages --}}
+    @foreach(['about', 'contact', 'terms', 'privacy'] as $page)
+    <url>
+        <loc>{{ route($page) }}</loc>
+        <lastmod>{{ config('site.pages_updated_at') }}</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.4</priority>
+    </url>
+    @endforeach
 
     {{-- Articles --}}
     @foreach($articles as $article)

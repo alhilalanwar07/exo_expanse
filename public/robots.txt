@@ -1,8 +1,9 @@
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /admin/
 Disallow: /dashboard
 Disallow: /login
 Disallow: /register
 
-Sitemap: https://exoinvite.com/sitemap.xml
+Sitemap: https://exoinvite.site/sitemap.xml

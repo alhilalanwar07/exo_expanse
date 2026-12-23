@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'paths' => ['api/*', 'sanctum/csrf-cookie'],
+    'paths' => ['api/*', 'sanctum/csrf-cookie', 'mcp', '.well-known/mcp/*'],
     'allowed_methods' => ['*'],
     'allowed_origins' => ['*'], // Izinkan akses dari mobile app
     'allowed_origins_patterns' => [],

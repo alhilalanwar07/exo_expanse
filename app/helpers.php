@@ -29,3 +29,13 @@ if (! function_exists('og_img_url')) {
         return ImageService::ogUrl($path);
     }
 }
+
+if (! function_exists('site_url')) {
+    /**
+     * Absolute URL on the canonical domain, independent of the request host.
+     */
+    function site_url(string $path = '/'): string
+    {
+        return rtrim((string) config('site.url'), '/').'/'.ltrim($path, '/');
+    }
+}
