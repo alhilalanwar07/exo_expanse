@@ -1,0 +1,110 @@
+<?php
+
+namespace Tests\Feature\Themes;
+
+use App\Models\Invitation;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\TestCase;
+use Livewire\Features\SupportTesting\Testable;
+use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+/**
+ * What the couple fills in, or switches off, in the Builder decides what guests see.
+ */
+class WeddingThemeSectionsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /** @return array<string, array{string}> Themes built with <x-themes.wedding.*> */
+    public static function themes(): array
+    {
+        return ['royal-gold' => ['themes.royal-gold']];
+    }
+
+    #[DataProvider('themes')]
+    public function test_everything_from_the_builder_is_shown(string $theme): void
+    {
+        $this->render($theme, [
+            'cover_title' => 'Andi dan Rina',
+            'cover_subtitle' => 'Undangan Pernikahan',
+            'quote_title' => 'Ayat pilihan kami',
+            'quran_verse' => "Baris satu\nbaris dua",
+            'quran_ref' => 'QS. An-Nisa: 1',
+            'welcome_message' => 'Dengan penuh syukur kami mengundang Anda.',
+            'groom_child_order' => 'Putra Kedua Dari',
+            'gift_recipient' => 'Ibu Rina',
+            'gift_address' => 'Jl. Kado No. 7',
+            'hashtag' => '#AndiRinaSelamanya',
+            'turut_mengundang' => 'Keluarga besar Makassar',
+            'streaming_link' => 'https://stream.example/x',
+            'unduh_mantu_date' => '2027-03-01',
+            'unduh_mantu_venue' => 'Gedung Serbaguna',
+        ], [
+            'groom_father' => 'Hasan',
+            'instagram_groom' => '@andi',
+            'love_story' => [['title' => 'Bertemu', 'date' => '2020', 'description' => 'Di kampus']],
+            'bank_accounts' => [['bank' => 'BCA', 'account_number' => '1234567890', 'account_name' => 'Andi']],
+            'enable_gift' => true,
+        ])->assertSeeInOrder([
+            'Undangan Pernikahan', 'Andi dan Rina', '#AndiRinaSelamanya',
+            'Ayat pilihan kami', 'Baris satu<br />', 'QS. An-Nisa: 1',
+            'Dengan penuh syukur kami mengundang Anda.', 'Putra Kedua Dari', 'Bpk. Hasan', 'instagram.com/andi',
+            'id="countdown"', 'Akad nikah', 'Resepsi', 'Unduh mantu', 'Gedung Serbaguna', 'https://stream.example/x',
+            'Bertemu', 'Di kampus', '1234 5678 90', 'Ibu Rina', 'Jl. Kado No. 7',
+            'id="rsvp"', 'Keluarga besar Makassar',
+        ], false);
+    }
+
+    #[DataProvider('themes')]
+    public function test_sections_without_content_are_left_out(string $theme): void
+    {
+        $page = $this->render($theme, [
+            'event_type' => 'akad_only',
+            'countdown_enabled' => false,
+            'hashtag_enabled' => false,
+            'photobooth_enabled' => false,
+            'turut_mengundang_enabled' => false,
+        ], ['love_story' => null, 'enable_gift' => false, 'enable_rsvp' => false, 'enable_wishes' => false]);
+
+        $page->assertSee('Akad nikah');
+
+        foreach (['id="countdown"', 'id="gallery"', 'id="story"', 'id="gift"', 'id="rsvp"', 'Resepsi', 'Photobooth', 'Turut mengundang'] as $absent) {
+            $page->assertDontSee($absent, false);
+        }
+    }
+
+    #[DataProvider('themes')]
+    public function test_missing_details_never_become_sample_text(string $theme): void
+    {
+        $this->render($theme, [], [
+            'groom_father' => null, 'groom_mother' => null, 'bride_father' => null, 'bride_mother' => null,
+            'akad_date' => null, 'resepsi_date' => null,
+            'groom_photo' => null, 'bride_photo' => null, 'cover_image' => null,
+        ])
+            ->assertDontSee('Lorem')
+            ->assertDontSee('Putra dari')
+            ->assertDontSee('id="countdown"', false)
+            ->assertDontSee('assets/foto/', false);
+    }
+
+    #[DataProvider('themes')]
+    public function test_chosen_color_and_background_photo_reach_the_page(string $theme): void
+    {
+        $this->render($theme, ['text_color' => '#800000', 'background_image' => 'bg/kain.jpg'])
+            ->assertSee('--theme-text:#800000', false)
+            ->assertSee('wt--photo-bg', false)
+            ->assertSee(e('--theme-bg-photo:url("'.img_url('bg/kain.jpg').'")'), false);
+    }
+
+    /**
+     * @param  array<string, mixed>  $styles
+     * @param  array<string, mixed>  $attributes
+     */
+    private function render(string $theme, array $styles = [], array $attributes = []): Testable
+    {
+        return Livewire::test($theme, [
+            'invitation' => Invitation::factory()->create(['custom_styles' => $styles, ...$attributes]),
+        ]);
+    }
+}

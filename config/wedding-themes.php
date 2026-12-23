@@ -12,6 +12,17 @@
 | bank_logos  Potongan nama bank => logo. Nama yang lebih spesifik lebih dulu
 | demo        Foto yang hanya tampil di mode demo, tidak pernah di undangan pelanggan
 |
+| Khusus tema yang memakai komponen <x-themes.wedding.*>:
+|
+| colors      Palet tema, menjadi variabel CSS --theme-<nama>. Pasangan teks dan
+|             latarnya dijaga >= 4,5:1 oleh WeddingThemePaletteTest
+| fonts       Keluarga font per peran: heading, body, script
+| fonts_url   Stylesheet Google Fonts untuk keluarga di atas
+| ornaments   Bentuk SVG yang diwarnai lewat CSS mask, dan tekstur. Yang dikenal
+|             komponen bersama: corner (empat sudut) dan title (bawah judul)
+|
+| Asal dan lisensi setiap aset dicatat di docs/ASET_TEMA.md.
+|
 */
 
 return [
@@ -59,6 +70,54 @@ return [
             'bca' => '1200px-Bank_Central_Asia.svg-1.png',
             'bni' => 'bank_bni-1.png',
             'aceh' => 'bank_bank-aceh-1.png',
+        ],
+    ],
+
+    'royal-gold' => [
+        'colors' => [
+            'bg' => '#FDF8F0',
+            'surface' => '#FFFDF9',
+            'text' => '#3F382C',
+            'heading' => '#7A5A12',
+            'muted' => '#6B6150',
+            'primary' => '#7A5A12',
+            'on-primary' => '#FFFFFF',
+            'accent' => '#C9A227',
+            'border' => '#E3D5B4',
+            'deep' => '#231A12',
+            'on-deep' => '#F3E9D6',
+            'deep-accent' => '#DDBB55',
+        ],
+        'fonts' => [
+            'heading' => "'Cormorant Garamond', Georgia, serif",
+            'body' => "'Montserrat', system-ui, sans-serif",
+            'script' => "'Great Vibes', cursive",
+        ],
+        'fonts_url' => 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap',
+        'ornaments' => [
+            'corner' => 'ornamen/sudut.svg',
+            'title' => 'ornamen/hiasan.svg',
+            'leather' => 'ornamen/kulit.webp',
+        ],
+        'demo' => [
+            'groom' => 'foto/groom.webp',
+            'bride' => 'foto/bride.webp',
+            'cover' => 'foto/cover.webp',
+            'quote' => 'foto/quote.webp',
+            'closing' => 'foto/closing.webp',
+            'gallery' => [
+                'foto/galeri-2.webp',
+                'foto/galeri-3.webp',
+                'foto/galeri-1.webp',
+                'foto/galeri-5.webp',
+                'foto/galeri-6.webp',
+                'foto/galeri-4.webp',
+            ],
+            'stories' => [
+                'foto/galeri-1.webp',
+                'foto/closing.webp',
+                'foto/quote.webp',
+            ],
         ],
     ],
 

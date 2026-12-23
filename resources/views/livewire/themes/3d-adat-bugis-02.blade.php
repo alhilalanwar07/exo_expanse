@@ -1702,13 +1702,13 @@
                         <div class="elementor-element elementor-element-7d28a885 elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"fadeInUp","_animation_delay":250,"_animation_mobile":"fadeInDown"}'
                             data-widget_type="heading.default">
-                            <p class="elementor-heading-title elementor-size-default">{{ $wedding->couple->first()->childOrder }}
+                            <p class="elementor-heading-title elementor-size-default">{{ $wedding->couple->first()->childOrder ?: ($wedding->couple->first()->isBride ? 'Putri Pertama Dari' : 'Putra Pertama Dari') }}
                             </p>
                         </div>
                         <div class="elementor-element elementor-element-4ebd532b elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"fadeInUp","_animation_delay":300,"_animation_mobile":"fadeInDown"}'
                             data-widget_type="heading.default">
-                            <p class="elementor-heading-title elementor-size-default">{{ $wedding->couple->first()->parents }}</p>
+                            <p class="elementor-heading-title elementor-size-default">{{ $wedding->couple->first()->parents ?: 'Bpk. Lorem & Ibu Lorema' }}</p>
                         </div>
                         @if($wedding->couple->first()->instagram !== '')
                             <div class="elementor-element elementor-element-7ceeffae elementor-align-center animated-slow wdsdv-enabled--yes elementor-invisible elementor-widget elementor-widget-button"
@@ -1756,13 +1756,13 @@
                         <div class="elementor-element elementor-element-6450c259 elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"fadeInUp","_animation_delay":250,"_animation_mobile":"fadeInDown"}'
                             data-widget_type="heading.default">
-                            <p class="elementor-heading-title elementor-size-default">{{ $wedding->couple->second()->childOrder }}
+                            <p class="elementor-heading-title elementor-size-default">{{ $wedding->couple->second()->childOrder ?: ($wedding->couple->second()->isBride ? 'Putri Pertama Dari' : 'Putra Pertama Dari') }}
                             </p>
                         </div>
                         <div class="elementor-element elementor-element-100da207 elementor-invisible elementor-widget elementor-widget-heading"
                             data-settings='{"_animation":"fadeInUp","_animation_delay":300,"_animation_mobile":"fadeInDown"}'
                             data-widget_type="heading.default">
-                            <p class="elementor-heading-title elementor-size-default">{{ $wedding->couple->second()->parents }}</p>
+                            <p class="elementor-heading-title elementor-size-default">{{ $wedding->couple->second()->parents ?: 'Bpk. Lorem & Ibu Lorema' }}</p>
                         </div>
                         @if($wedding->couple->second()->instagram !== '')
                             <div class="elementor-element elementor-element-db60ba5 elementor-align-center animated-slow wdsdv-enabled--yes elementor-invisible elementor-widget elementor-widget-button"
@@ -2414,9 +2414,9 @@
                                     {!! nl2br(e($wedding->turutMengundang)) !!}
                                 @else
                                     <strong>Keluarga Besar Mempelai Wanita</strong><br />
-                                    {{ $wedding->couple->bride->parents }}<br /><br />
+                                    {{ $wedding->couple->bride->parents ?: 'Bpk. Lorem & Ibu Lorema' }}<br /><br />
                                     <strong>Keluarga Besar Mempelai Pria</strong><br />
-                                    {{ $wedding->couple->groom->parents }}
+                                    {{ $wedding->couple->groom->parents ?: 'Bpk. Lorem & Ibu Lorema' }}
                                 @endif
                             </div>
                         </div>

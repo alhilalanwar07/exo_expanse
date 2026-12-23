@@ -54,6 +54,29 @@ final readonly class ThemeManifest
         return array_map($this->asset(...), $this->config['demo']['stories'] ?? []);
     }
 
+    /** @return array<string, string> Role => hex color; see the tokens in resources/css/themes/core.css */
+    public function colors(): array
+    {
+        return $this->config['colors'] ?? [];
+    }
+
+    /** @return array<string, string> Role (heading, body, script) => CSS font-family */
+    public function fonts(): array
+    {
+        return $this->config['fonts'] ?? [];
+    }
+
+    public function fontsUrl(): ?string
+    {
+        return $this->config['fonts_url'] ?? null;
+    }
+
+    /** @return array<string, string> Name => URL of a single-color shape, painted through a CSS mask */
+    public function ornaments(): array
+    {
+        return array_map($this->asset(...), $this->config['ornaments'] ?? []);
+    }
+
     /**
      * The first logo whose key occurs in the bank name, so list specific names first.
      */

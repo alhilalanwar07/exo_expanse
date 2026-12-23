@@ -19,6 +19,7 @@ class WeddingThemeRsvpTest extends TestCase
         return [
             '3d-silent-haven' => ['themes.3d-silent-haven'],
             '3d-adat-bugis-02' => ['themes.3d-adat-bugis-02'],
+            'royal-gold' => ['themes.royal-gold'],
         ];
     }
 

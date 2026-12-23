@@ -1,0 +1,1090 @@
+/*
+ * Structure and behaviour shared by every wedding theme built with
+ * <x-themes.wedding.*>. A theme stylesheet imports this file and adds its own
+ * look; because these rules sit in a layer, the theme's rules always win.
+ *
+ * Colors, fonts and ornaments come from config/wedding-themes.php as
+ * --theme-* variables on the .wt element:
+ *   bg surface text heading muted primary on-primary accent border
+ *   deep on-deep deep-accent: the dark sections and the cover
+ *   foil-dark foil-light, deep-foil-dark deep-foil-light: ends of the metallic gradient
+ *   font-heading font-body font-script, ornament-<name>
+ */
+@layer wedding {
+    .wt {
+        /* 1% of the page's column, so sizes match on phones and in the desktop panel */
+        --wt-unit: 1vw;
+        --wt-column: 30rem;
+        --wt-gutter: max(1.5rem, 7 * var(--wt-unit));
+        --wt-space: calc(4rem + 6 * var(--wt-unit));
+        --wt-radius: 2px;
+
+        /* The light colors, kept for cards that sit inside a dark section */
+        --wt-light-text: var(--theme-text);
+        --wt-light-muted: var(--theme-muted);
+        --wt-light-heading: var(--theme-heading);
+        --wt-light-primary: var(--theme-primary);
+        --wt-light-on-primary: var(--theme-on-primary);
+
+        position: relative;
+        min-height: 100vh;
+        min-height: 100dvh;
+        background: var(--theme-bg);
+        color: var(--theme-text);
+        font-family: var(--theme-font-body);
+        font-size: 0.9375rem;
+        line-height: 1.75;
+        text-align: center;
+        overflow-wrap: break-word;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Dark parts repaint their contents by giving the same tokens other values. */
+    .wt-cover,
+    .wt-section--deep {
+        --theme-text: var(--theme-on-deep);
+        --theme-muted: var(--theme-on-deep);
+        --theme-heading: var(--theme-deep-accent);
+        --theme-primary: var(--theme-deep-accent);
+        --theme-on-primary: var(--theme-deep);
+        --theme-accent: var(--theme-deep-accent);
+        --theme-foil-dark: var(--theme-deep-foil-dark);
+        --theme-foil-light: var(--theme-deep-foil-light);
+
+        color: var(--theme-text);
+    }
+
+    .wt-section--deep .wt-card {
+        --theme-text: var(--wt-light-text);
+        --theme-muted: var(--wt-light-muted);
+        --theme-heading: var(--wt-light-heading);
+        --theme-primary: var(--wt-light-primary);
+        --theme-on-primary: var(--wt-light-on-primary);
+
+        color: var(--theme-text);
+    }
+
+    /* Declared again on dark parts, because a variable keeps the colors of where it is declared */
+    .wt,
+    .wt-cover,
+    .wt-section--deep {
+        --wt-foil: linear-gradient(
+            105deg,
+            var(--theme-foil-dark),
+            var(--theme-accent) 30%,
+            var(--theme-foil-light) 50%,
+            var(--theme-accent) 70%,
+            var(--theme-foil-dark)
+        );
+    }
+
+    .wt-locked,
+    .wt-locked body {
+        overflow: hidden;
+    }
+
+    .wt [data-one-line] {
+        display: block;
+        width: 100%;
+        white-space: nowrap;
+    }
+
+    .wt-icon {
+        width: 1.25rem;
+        height: 1.25rem;
+        flex: none;
+    }
+
+    /* Buttons and links */
+    .wt-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        min-height: 2.875rem;
+        padding: 0.5rem 1.5rem;
+        border: 1px solid var(--theme-primary);
+        border-radius: var(--wt-radius);
+        background: transparent;
+        color: var(--theme-primary);
+        font: 600 0.875rem/1.3 var(--theme-font-body);
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 160ms, color 160ms;
+    }
+
+    .wt-button--solid {
+        background: var(--theme-primary);
+        color: var(--theme-on-primary);
+    }
+
+    /* On touch screens a hover style would stay behind after the tap */
+    @media (hover: hover) {
+        .wt-button:hover {
+            background: var(--theme-primary);
+            color: var(--theme-on-primary);
+        }
+    }
+
+    .wt-button:disabled {
+        opacity: 0.6;
+        cursor: progress;
+    }
+
+    .wt-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        color: var(--theme-primary);
+        font-weight: 500;
+        overflow-wrap: anywhere;
+    }
+
+    .wt-link:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+    }
+
+    /* Sidebar, large screens only */
+    .wt-side {
+        display: none;
+    }
+
+    /* Cover */
+    .wt-cover {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        overflow: hidden;
+        transition: visibility 0s 900ms;
+    }
+
+    .wt-cover__board {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        overflow-y: auto;
+        background: var(--theme-deep);
+        transition: opacity 900ms;
+    }
+
+    .wt-cover__content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(0.75rem, 2.4vh, 1.5rem);
+        width: min(100%, var(--wt-column));
+        margin: auto;
+        padding: max(3.5rem, env(safe-area-inset-top)) var(--wt-gutter) max(3.5rem, env(safe-area-inset-bottom));
+    }
+
+    .wt-cover__photo {
+        width: min(62%, 30vh);
+        aspect-ratio: 3 / 4;
+        object-fit: cover;
+    }
+
+    .wt-cover__names {
+        font-family: var(--theme-font-script);
+        font-size: clamp(2.5rem, 12.5 * var(--wt-unit), 4rem);
+        line-height: 1.25;
+    }
+
+    .wt-cover__guest-name {
+        font-family: var(--theme-font-heading);
+        font-size: 1.5rem;
+        font-weight: 600;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+
+    .wt.is-open .wt-cover {
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    .wt.is-open .wt-cover__board {
+        opacity: 0;
+    }
+
+    /* Four corners from the theme's ornament */
+    .wt-frame {
+        position: absolute;
+        inset: 0.75rem;
+        pointer-events: none;
+    }
+
+    .wt-frame > i {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: clamp(4.5rem, 24 * var(--wt-unit), 7.5rem);
+        aspect-ratio: 1;
+        background: var(--wt-foil);
+        mask: var(--theme-ornament-corner) center / contain no-repeat;
+    }
+
+    .wt-frame > i:nth-child(2n) {
+        left: auto;
+        right: 0;
+        transform: scaleX(-1);
+    }
+
+    .wt-frame > i:nth-child(n + 3) {
+        top: auto;
+        bottom: 0;
+        transform: scaleY(-1);
+    }
+
+    .wt-frame > i:nth-child(4) {
+        transform: scale(-1);
+    }
+
+    /* Hero */
+    .wt-hero {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        place-items: center;
+        min-height: 100vh;
+        min-height: 100svh;
+        padding: 5rem var(--wt-gutter) 7rem;
+    }
+
+    .wt-hero__content {
+        width: min(100%, var(--wt-column));
+    }
+
+    .wt-hero__names {
+        color: var(--theme-heading);
+        font-family: var(--theme-font-script);
+        font-size: clamp(3.5rem, 23 * var(--wt-unit), 7rem);
+        font-weight: 400;
+        line-height: 1.15;
+    }
+
+    .wt-hero__and {
+        display: block;
+        font-family: var(--theme-font-heading);
+        font-size: 0.4em;
+        line-height: 1.2;
+    }
+
+    .wt-hero__next {
+        position: absolute;
+        bottom: calc(5.25rem + env(safe-area-inset-bottom));
+        left: 50%;
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        translate: -50% 0;
+        color: var(--theme-primary);
+        cursor: pointer;
+    }
+
+    /* Sections */
+    .wt-section {
+        padding: var(--wt-space) var(--wt-gutter);
+    }
+
+    /* Neighbours on the same paper share one gap */
+    .wt-section:not(.wt-section--deep) + .wt-section:not(.wt-section--deep) {
+        scroll-margin-top: 3rem;
+        padding-top: 0;
+    }
+
+    .wt-section__body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+        width: min(100%, var(--wt-column));
+        margin-inline: auto;
+    }
+
+    .wt-section--deep {
+        background: var(--theme-deep);
+    }
+
+    .wt-title {
+        width: 100%;
+        color: var(--theme-heading);
+        font-family: var(--theme-font-heading);
+        font-size: clamp(2rem, 9 * var(--wt-unit), 2.625rem);
+        font-weight: 600;
+        line-height: 1.15;
+        text-wrap: balance;
+    }
+
+    .wt-title::after {
+        content: '';
+        display: block;
+        width: min(100%, 17rem);
+        aspect-ratio: 6;
+        margin: 0.75rem auto 0;
+        background: var(--wt-foil);
+        mask: var(--theme-ornament-title) center / contain no-repeat;
+    }
+
+    .wt-photo {
+        width: 100%;
+        height: auto;
+        object-fit: cover;
+    }
+
+    .wt-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+        width: 100%;
+        padding: 2.5rem 1.5rem;
+        border: 1px solid var(--theme-border);
+        border-radius: var(--wt-radius);
+        background: var(--theme-surface);
+    }
+
+    .wt-card__title,
+    .wt-story__title,
+    .wt-person__name {
+        color: var(--theme-heading);
+        font-family: var(--theme-font-heading);
+        font-size: 1.75rem;
+        font-weight: 600;
+        line-height: 1.25;
+        text-wrap: balance;
+    }
+
+    /* Quote */
+    .wt-quote__verse {
+        font-family: var(--theme-font-heading);
+        font-size: 1.3125rem;
+        line-height: 1.6;
+        text-wrap: pretty;
+    }
+
+    .wt-quote__verse cite {
+        display: block;
+        margin-top: 1rem;
+        color: var(--theme-heading);
+        font-style: normal;
+        font-weight: 600;
+    }
+
+    /* Couple */
+    .wt-person {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100%;
+    }
+
+    .wt-person__photo {
+        width: 74%;
+        aspect-ratio: 3 / 4;
+        margin-bottom: 1rem;
+    }
+
+    .wt-couple__and {
+        color: var(--theme-heading);
+        font-family: var(--theme-font-script);
+        font-size: 3.5rem;
+        line-height: 1;
+    }
+
+    /* Countdown */
+    .wt-countdown__units {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        width: 100%;
+    }
+
+    .wt-countdown__units > div {
+        display: flex;
+        flex-direction: column-reverse;
+    }
+
+    .wt-countdown__units dt {
+        font-size: 0.8125rem;
+    }
+
+    .wt-countdown__units dd {
+        color: var(--theme-heading);
+        font-family: var(--theme-font-heading);
+        font-size: clamp(2.25rem, 12 * var(--wt-unit), 3.5rem);
+        font-variant-numeric: lining-nums tabular-nums;
+        font-weight: 600;
+        line-height: 1.1;
+    }
+
+    /* Events */
+    .wt-event__date {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        width: 100%;
+        font-weight: 500;
+        line-height: 1.5;
+    }
+
+    .wt-event__date > span {
+        display: grid;
+        place-content: center;
+    }
+
+    .wt-event__day {
+        padding-inline: 1.25rem;
+        color: var(--theme-heading);
+        font-family: var(--theme-font-heading);
+        font-size: 3.75rem;
+        font-variant-numeric: lining-nums;
+        font-weight: 600;
+        line-height: 1;
+    }
+
+    .wt-event__venue {
+        font-weight: 600;
+    }
+
+    /* Gallery */
+    .wt-gallery__video {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border: 0;
+    }
+
+    .wt-gallery__grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-auto-flow: dense;
+        gap: 0.625rem;
+        width: 100%;
+    }
+
+    .wt-gallery__grid > a {
+        overflow: hidden;
+        aspect-ratio: 3 / 4;
+    }
+
+    .wt-gallery__grid > .is-wide,
+    .wt-gallery__grid > a:only-child {
+        grid-column: 1 / -1;
+    }
+
+    .wt-gallery__grid img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Story */
+    .wt-story__list {
+        display: grid;
+        gap: 3.5rem;
+        width: 100%;
+    }
+
+    .wt-story__chapter .wt-photo {
+        aspect-ratio: 3 / 2;
+        margin-bottom: 1.25rem;
+    }
+
+    .wt-story__date {
+        color: var(--theme-muted);
+    }
+
+    /* Gift */
+    .wt-account__logo {
+        width: auto;
+        height: 2.25rem;
+        object-fit: contain;
+    }
+
+    .wt-account__brand {
+        padding: 0.35rem 0.9rem;
+        border-radius: var(--wt-radius);
+        font-weight: 700;
+    }
+
+    .wt-account__number {
+        font-family: var(--theme-font-heading);
+        font-size: clamp(1.5rem, 7.2 * var(--wt-unit), 2rem);
+        font-variant-numeric: lining-nums tabular-nums;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    /* RSVP */
+    .wt-form {
+        display: grid;
+        gap: 1.25rem;
+        width: 100%;
+        text-align: start;
+    }
+
+    .wt-field label,
+    .wt-field legend {
+        display: block;
+        margin-bottom: 0.4rem;
+        font-weight: 600;
+    }
+
+    /* 16px keeps iOS from zooming into the field */
+    .wt-field :is(input[type='text'], select, textarea) {
+        width: 100%;
+        min-height: 3rem;
+        padding: 0.65rem 0.9rem;
+        border: 1px solid var(--theme-muted);
+        border-radius: var(--wt-radius);
+        background-color: var(--theme-surface);
+        color: var(--theme-text);
+        font: 400 1rem/1.5 var(--theme-font-body);
+    }
+
+    .wt-field :is(input, select, textarea):focus {
+        border-color: var(--theme-primary);
+        box-shadow: 0 0 0 1px var(--theme-primary);
+        outline: none;
+    }
+
+    .wt-field__error {
+        margin-top: 0.35rem;
+        color: var(--theme-danger, #a3261b);
+        font-size: 0.875rem;
+    }
+
+    .wt-choices {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.5rem;
+    }
+
+    .wt-choices label {
+        position: relative;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    .wt-choices input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .wt-choices span {
+        display: grid;
+        place-items: center;
+        min-height: 3rem;
+        padding: 0.25rem 0.4rem;
+        border: 1px solid var(--theme-muted);
+        border-radius: var(--wt-radius);
+        background: var(--theme-surface);
+        font-size: 0.875rem;
+        line-height: 1.25;
+        text-align: center;
+    }
+
+    .wt-choices input:checked + span {
+        border-color: var(--theme-primary);
+        background: var(--theme-primary);
+        color: var(--theme-on-primary);
+    }
+
+    .wt-choices input:focus-visible + span {
+        outline: 2px solid var(--theme-primary);
+        outline-offset: 2px;
+    }
+
+    .wt-form__success {
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--theme-primary);
+        border-radius: var(--wt-radius);
+        text-align: center;
+    }
+
+    .wt-rsvp__count {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.25rem 1.5rem;
+        color: var(--theme-heading);
+        font-weight: 600;
+    }
+
+    .wt-wishes {
+        width: 100%;
+        max-height: 30rem;
+        overflow-y: auto;
+        text-align: start;
+    }
+
+    .wt-wishes li {
+        padding: 1rem 0.25rem;
+        border-top: 1px solid var(--theme-border);
+    }
+
+    .wt-wishes__name {
+        color: var(--theme-heading);
+        font-weight: 600;
+    }
+
+    .wt-wishes__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1rem;
+        margin-top: 0.25rem;
+        color: var(--theme-muted);
+        font-size: 0.8125rem;
+    }
+
+    /* Closing and footer */
+    .wt-closing__names {
+        color: var(--theme-heading);
+        font-family: var(--theme-font-script);
+        font-size: clamp(2.5rem, 12.5 * var(--wt-unit), 4rem);
+        line-height: 1.3;
+    }
+
+    .wt-footer {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 2.5rem var(--wt-gutter) calc(6.5rem + env(safe-area-inset-bottom));
+        background: var(--theme-deep);
+        color: var(--theme-on-deep);
+        font-size: 0.8125rem;
+    }
+
+    .wt-footer img {
+        height: 1.75rem;
+        width: auto;
+    }
+
+    .wt-footer a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+    }
+
+    .wt-footer__cta {
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+    }
+
+    /* Floating controls */
+    .wt-controls {
+        position: fixed;
+        right: 0;
+        bottom: calc(0.75rem + env(safe-area-inset-bottom));
+        left: 0;
+        z-index: 30;
+        display: grid;
+        justify-items: center;
+        gap: 0.625rem;
+        padding-inline: 0.75rem;
+        pointer-events: none;
+    }
+
+    .wt-toolbar,
+    .wt-menu {
+        border: 1px solid var(--theme-border);
+        border-radius: var(--wt-radius);
+        background: var(--theme-surface);
+        color: var(--theme-primary);
+        box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+        pointer-events: auto;
+    }
+
+    .wt-toolbar {
+        position: relative;
+        display: flex;
+        overflow: hidden;
+    }
+
+    .wt-toolbar button {
+        display: grid;
+        place-items: center;
+        width: 3rem;
+        height: 3rem;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .wt-toolbar button:focus-visible {
+        outline-offset: -4px;
+    }
+
+    .wt-toolbar button[aria-pressed='true'],
+    .wt-toolbar button[aria-expanded='true'] {
+        background: var(--theme-primary);
+        color: var(--theme-on-primary);
+    }
+
+    .wt-toolbar__speed {
+        font-weight: 600;
+    }
+
+    .wt-toolbar__progress {
+        position: absolute;
+        inset: 0 0 auto;
+        height: 2px;
+        background: var(--theme-accent);
+        transform-origin: left;
+    }
+
+    .wt-menu {
+        width: min(100%, 21rem);
+        max-height: calc(100vh - 7rem);
+        max-height: calc(100dvh - 7rem);
+        overflow-y: auto;
+        padding: 1rem 1.25rem;
+        text-align: start;
+    }
+
+    .wt-menu__title {
+        color: var(--theme-heading);
+        font-family: var(--theme-font-heading);
+        font-size: 1.375rem;
+        font-weight: 600;
+    }
+
+    .wt-menu a {
+        display: flex;
+        align-items: center;
+        min-height: 2.75rem;
+        border-top: 1px solid var(--theme-border);
+        color: var(--theme-text);
+    }
+
+    .wt-menu a:hover {
+        color: var(--theme-primary);
+    }
+
+    .wt-toast {
+        position: fixed;
+        right: 0;
+        bottom: calc(5rem + env(safe-area-inset-bottom));
+        left: 0;
+        z-index: 60;
+        display: grid;
+        place-items: center;
+        padding-inline: 1rem;
+        pointer-events: none;
+    }
+
+    .wt-toast p {
+        padding: 0.65rem 1.1rem;
+        border-radius: var(--wt-radius);
+        background: var(--theme-deep);
+        color: var(--theme-on-deep);
+        box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+    }
+
+    /* Lightbox */
+    .wt-lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: grid;
+        place-items: center;
+        padding: 4rem 0.75rem;
+        background: rgb(10 8 6 / 0.98);
+        color: #fff;
+        touch-action: pan-y pinch-zoom;
+    }
+
+    .wt-lightbox img {
+        max-width: 100%;
+        max-height: calc(100vh - 8rem);
+        max-height: calc(100dvh - 8rem);
+        object-fit: contain;
+    }
+
+    .wt-lightbox button {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        width: 3rem;
+        height: 3rem;
+        cursor: pointer;
+    }
+
+    .wt-lightbox__close {
+        top: calc(0.5rem + env(safe-area-inset-top));
+        right: 0.5rem;
+    }
+
+    .wt-lightbox__previous,
+    .wt-lightbox__next {
+        bottom: calc(0.5rem + env(safe-area-inset-bottom));
+    }
+
+    .wt-lightbox__previous {
+        left: calc(50% - 6rem);
+    }
+
+    .wt-lightbox__next {
+        right: calc(50% - 6rem);
+    }
+
+    .wt-lightbox__position {
+        position: absolute;
+        bottom: calc(1.1rem + env(safe-area-inset-bottom));
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Photobooth */
+    .wt-booth {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        gap: 0.5rem;
+        padding: env(safe-area-inset-top) 0 calc(0.75rem + env(safe-area-inset-bottom));
+        background: #0d0a08;
+        color: #fff;
+    }
+
+    .wt-booth__bar {
+        display: grid;
+        grid-template-columns: 3rem 1fr 3rem;
+        align-items: center;
+        padding: 0.5rem;
+        font-weight: 600;
+    }
+
+    .wt-booth__icon {
+        display: grid;
+        place-items: center;
+        width: 3rem;
+        height: 3rem;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+
+    .wt-booth__icon:disabled,
+    .wt-booth__shutter:disabled {
+        opacity: 0.35;
+        cursor: default;
+    }
+
+    .wt-booth__icon[aria-pressed='true'] {
+        background: #fff;
+        color: #0d0a08;
+    }
+
+    .wt-booth__stage {
+        display: grid;
+        place-items: center;
+        min-height: 0;
+    }
+
+    .wt-booth__shot {
+        position: relative;
+        height: 100%;
+        max-width: 100%;
+        aspect-ratio: 9 / 16;
+        overflow: hidden;
+        background: #201914;
+    }
+
+    .wt-booth__shot > :is(video, canvas, img, .wt-booth__flash) {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .wt-booth__shot > img {
+        object-fit: contain;
+    }
+
+    .wt-booth__message {
+        position: absolute;
+        inset: 0 1.5rem auto;
+        top: 38%;
+        padding: 1rem;
+        background: rgb(13 10 8 / 0.82);
+    }
+
+    .wt-booth__countdown {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font: 600 7rem/1 var(--theme-font-heading);
+    }
+
+    .wt-booth__flash {
+        background: #fff;
+    }
+
+    .wt-booth__panel {
+        display: grid;
+        gap: 0.5rem;
+    }
+
+    .wt-booth__options {
+        display: flex;
+        gap: 0.25rem;
+        justify-content: safe center;
+        overflow-x: auto;
+        padding-inline: 0.75rem;
+        scrollbar-width: none;
+    }
+
+    .wt-booth__options button {
+        flex: none;
+        min-height: 2.75rem;
+        padding-inline: 0.85rem;
+        border-bottom: 2px solid transparent;
+        font-size: 0.8125rem;
+        cursor: pointer;
+    }
+
+    .wt-booth__options button[aria-pressed='true'] {
+        border-color: var(--theme-accent);
+        font-weight: 600;
+    }
+
+    .wt-booth__actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+        padding-inline: 0.75rem;
+    }
+
+    .wt-booth__shutter {
+        width: 4.25rem;
+        height: 4.25rem;
+        border: 4px solid #0d0a08;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 0 0 3px #fff;
+        cursor: pointer;
+    }
+
+    .wt-booth__action {
+        min-height: 3rem;
+        padding: 0.75rem 1rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .wt-booth__action--main {
+        border-radius: var(--wt-radius);
+        background: #fff;
+        color: #0d0a08;
+    }
+
+    /* The couple's own background photo stays in place behind the scrolling page, under a veil of paper */
+    .wt--photo-bg .wt-page {
+        isolation: isolate;
+    }
+
+    .wt--photo-bg .wt-page::before {
+        content: '';
+        position: sticky;
+        top: 0;
+        z-index: -1;
+        display: block;
+        height: 100vh;
+        margin-bottom: -100vh;
+        background: var(--theme-bg-photo) center / cover;
+        opacity: 0.14;
+    }
+
+    /* From here on the column is 30rem wide, no matter how wide the screen is */
+    @media (min-width: 30rem) {
+        .wt {
+            --wt-unit: 0.3rem;
+        }
+    }
+
+    /* Phones held sideways */
+    @media (max-height: 30rem) {
+        .wt-cover__photo {
+            display: none;
+        }
+
+        .wt-hero {
+            padding-block: 3.5rem 6rem;
+        }
+
+        .wt-hero__next {
+            display: none;
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .wt {
+            --wt-panel: 30rem;
+
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) var(--wt-panel);
+        }
+
+        .wt-side {
+            position: sticky;
+            top: 0;
+            display: grid;
+            grid-template-rows: 100%;
+            align-items: end;
+            height: 100vh;
+            overflow: hidden;
+            background: var(--theme-deep);
+            color: #fff;
+        }
+
+        .wt-side > * {
+            grid-area: 1 / 1;
+        }
+
+        .wt-side__photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .wt-side__text {
+            z-index: 1;
+            padding: 9rem 3.5rem 3rem;
+            background: linear-gradient(transparent, rgb(20 13 7 / 0.78));
+            font-size: 1.0625rem;
+            text-align: start;
+        }
+
+        .wt-side__names {
+            font-family: var(--theme-font-script);
+            font-size: clamp(3.5rem, 5.5vw, 6rem);
+            line-height: 1.25;
+        }
+
+        .wt-page {
+            grid-column: 2;
+        }
+
+        .wt-cover,
+        .wt-controls,
+        .wt-toast {
+            left: auto;
+            width: var(--wt-panel);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .wt-cover,
+        .wt-cover__board {
+            transition: none;
+        }
+    }
+}

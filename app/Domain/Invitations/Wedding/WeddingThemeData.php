@@ -13,6 +13,7 @@ use App\Domain\Invitations\Wedding\Data\MusicData;
 use App\Domain\Invitations\Wedding\Data\PhotoboothData;
 use App\Domain\Invitations\Wedding\Data\QuoteData;
 use App\Domain\Invitations\Wedding\Data\StoryData;
+use App\Domain\Invitations\Wedding\Support\ThemeTokens;
 use Carbon\CarbonInterface;
 
 /**
@@ -47,4 +48,9 @@ final readonly class WeddingThemeData
         public AppearanceData $appearance,
         public PhotoboothData $photobooth,
     ) {}
+
+    public function cssVariables(): string
+    {
+        return ThemeTokens::css($this->theme, $this->appearance);
+    }
 }
