@@ -3,11 +3,11 @@
 namespace App\Livewire;
 
 use App\Domain\Invitations\InvitationTypeRegistry;
+use App\Domain\Invitations\ThemeTemplates;
 use App\Enums\InvitationType;
 use App\Models\Invitation;
 use App\Models\Theme;
 use App\Services\ImageService;
-use App\Services\ThemeService;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -30,13 +30,7 @@ class DemoPage extends Component
     public bool $isEmbedded = false;
 
     #[Locked]
-    public string $themeComponent = 'themes.generic';
-
-    #[Locked]
-    public string $themeCssVariables = '';
-
-    #[Locked]
-    public string $googleFontsUrl = '';
+    public string $themeComponent = ThemeTemplates::CUSTOM;
 
     #[Locked]
     public ?array $metadata = null;
@@ -53,7 +47,7 @@ class DemoPage extends Component
     /** @var array<int, array{value: string, label: string, emoji: string, is_new: bool, theme_count: int, url: string}> */
     public array $availableDemoTypes = [];
 
-    public function mount(ThemeService $themeService): void
+    public function mount(): void
     {
         $this->isEmbedded = request()->boolean('embed');
 
@@ -114,7 +108,7 @@ class DemoPage extends Component
         $this->availableDemoTypes = $demoTypes;
 
         // Generate theme rendering data
-        $this->resolveTheme($themeService);
+        $this->resolveTheme();
     }
 
     public function activeTypeEnum(): InvitationType
@@ -151,19 +145,11 @@ class DemoPage extends Component
         return auth()->check() ? 'Pakai Tema Ini' : 'Buat Undangan';
     }
 
-    private function resolveTheme(ThemeService $themeService): void
+    private function resolveTheme(): void
     {
         $theme = $this->invitation->theme;
 
-        if ($theme) {
-            $this->themeComponent = $theme->view_file ?? 'themes.'.$theme->slug;
-        } else {
-            $this->themeComponent = 'themes.generic';
-        }
-
-        $themeConfig = $themeService->getThemeConfig($this->invitation);
-        $this->themeCssVariables = $themeService->generateCssVariables($themeConfig);
-        $this->googleFontsUrl = $themeService->getGoogleFontsUrl($themeConfig['fonts']);
+        $this->themeComponent = $theme?->component() ?? ThemeTemplates::CUSTOM;
 
         $ogMeta = app(ImageService::class)->resolveOgImageMetadata(null, $theme?->catalogImage());
         $typeLabel = $this->invitation->invitationType()->label();

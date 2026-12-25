@@ -50,12 +50,17 @@
                             'colors' => ['label' => 'Warna', 'icon' => 'M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01'],
                             'fonts' => ['label' => 'Tipografi', 'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
                             'layout' => ['label' => 'Layout', 'icon' => 'M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z'],
-                            'sections' => ['label' => 'Sections', 'icon' => 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10'],
-                            'advanced' => ['label' => 'Advanced', 'icon' => 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z'],
+                            'sections' => ['label' => 'Bagian', 'icon' => 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10'],
+                            'advanced' => ['label' => 'Lanjutan', 'icon' => 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z'],
                         ];
+                        if (! $this->isCustom) {
+                            $tabs = \Illuminate\Support\Arr::only($tabs, ['metadata', 'advanced']);
+                        }
                     @endphp
                     @foreach($tabs as $key => $tab)
                         <button
+                            type="button"
+                            wire:key="tab-{{ $key }}"
                             @click="activeTab = '{{ $key }}'"
                             :class="activeTab === '{{ $key }}'
                                 ? 'border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-900/20'
@@ -96,7 +101,7 @@
                             {{-- Invitation Type --}}
                             <div>
                                 <label for="tb-type" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Jenis Acara <span class="text-rose-500">*</span></label>
-                                <select id="tb-type" wire:model="invitation_type" class="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-colors text-sm">
+                                <select id="tb-type" wire:model.live="invitation_type" class="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-colors text-sm">
                                     @foreach($this->invitationTypeOptions as $value => $label)
                                         <option value="{{ $value }}">{{ $label }}</option>
                                     @endforeach
@@ -117,12 +122,19 @@
 
                             {{-- View File --}}
                             <div class="md:col-span-2">
-                                <label for="tb-view" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Template Blade <span class="text-rose-500">*</span></label>
-                                <select id="tb-view" wire:model="view_file" class="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-colors text-sm">
-                                    @foreach($this->availableViewFiles as $value => $label)
+                                <label for="tb-view" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Desain <span class="text-rose-500">*</span></label>
+                                <select id="tb-view" wire:model.live="view_file" aria-describedby="tb-view-note" class="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-colors text-sm">
+                                    @foreach($this->templates as $value => $label)
                                         <option value="{{ $value }}">{{ $label }}</option>
                                     @endforeach
                                 </select>
+                                <p id="tb-view-note" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                                    @if($this->isCustom)
+                                        Urutan bagian sama di semua tema. Warna, huruf, bentuk, dan isinya mengikuti tab di atas.
+                                    @else
+                                        Warna, huruf, dan bagian sudah menjadi satu dengan desain ini, jadi tidak diatur dari halaman ini.
+                                    @endif
+                                </p>
                                 @error('view_file') <span class="text-rose-500 text-xs mt-1 block font-medium">{{ $message }}</span> @enderror
                             </div>
 
@@ -175,6 +187,7 @@
                         </div>
                     </div>
 
+                    @if($this->isCustom)
                     {{-- ═══════════════════════ TAB: COLORS ═══════════════════════ --}}
                     <div x-show="activeTab === 'colors'" x-cloak>
                         {{-- Color Presets --}}
@@ -200,15 +213,16 @@
                         <div class="h-px bg-slate-200 dark:bg-slate-700 mb-6"></div>
 
                         {{-- Color Pickers --}}
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Warna yang membuat tulisan sulit dibaca digelapkan atau diterangkan sedikit secara otomatis.</p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                             @php
                                 $colorFields = [
-                                    'primary_color' => ['label' => 'Primary', 'desc' => 'Warna utama tema'],
-                                    'secondary_color' => ['label' => 'Secondary', 'desc' => 'Warna pendamping'],
-                                    'accent_color' => ['label' => 'Accent', 'desc' => 'Warna aksen/highlight'],
-                                    'text_color' => ['label' => 'Text', 'desc' => 'Warna teks body'],
-                                    'heading_color' => ['label' => 'Heading', 'desc' => 'Warna judul/heading'],
-                                    'background_color' => ['label' => 'Background', 'desc' => 'Warna latar belakang'],
+                                    'primary_color' => ['label' => 'Utama', 'desc' => 'Tombol dan tanggal acara'],
+                                    'secondary_color' => ['label' => 'Bagian pekat', 'desc' => 'Sampul, hitung mundur, tanda kasih'],
+                                    'accent_color' => ['label' => 'Aksen', 'desc' => 'Ornamen dan garis'],
+                                    'text_color' => ['label' => 'Tulisan', 'desc' => 'Paragraf dan keterangan'],
+                                    'heading_color' => ['label' => 'Judul', 'desc' => 'Judul bagian dan nama mempelai'],
+                                    'background_color' => ['label' => 'Latar', 'desc' => 'Latar halaman'],
                                 ];
                             @endphp
 
@@ -220,7 +234,7 @@
                                         <div class="relative">
                                             <input type="color" wire:model.live="{{ $field }}" class="w-10 h-10 rounded-lg border-2 border-white dark:border-slate-600 shadow-sm cursor-pointer appearance-none [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-md [&::-webkit-color-swatch]:border-none">
                                         </div>
-                                        <input type="text" wire:model.live.debounce.300ms="{{ $field }}" class="flex-1 px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-sm font-mono text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 uppercase" maxlength="9" placeholder="#000000">
+                                        <input type="text" wire:model.live.debounce.300ms="{{ $field }}" aria-label="Kode warna {{ $info['label'] }}" class="flex-1 min-w-0 px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-sm font-mono text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 uppercase" maxlength="9" placeholder="#000000">
                                     </div>
                                     @error($field) <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
                                 </div>
@@ -238,9 +252,9 @@
                         <div class="space-y-6">
                             @php
                                 $fontFields = [
-                                    'heading_font' => ['label' => 'Font Heading', 'desc' => 'Untuk judul utama, nama pengantin, dll.', 'sample' => 'Ahmad & Siti'],
-                                    'body_font' => ['label' => 'Font Body', 'desc' => 'Untuk paragraf, deskripsi, dan konten.', 'sample' => 'Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan...'],
-                                    'accent_font' => ['label' => 'Font Accent', 'desc' => 'Untuk elemen dekoratif dan aksen.', 'sample' => 'The Wedding of'],
+                                    'heading_font' => ['label' => 'Huruf judul', 'desc' => 'Judul bagian, tanggal, dan nama lengkap.', 'sample' => 'Waktu dan tempat'],
+                                    'body_font' => ['label' => 'Huruf isi', 'desc' => 'Paragraf, ayat, tombol, dan formulir.', 'sample' => 'Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan...'],
+                                    'accent_font' => ['label' => 'Huruf nama', 'desc' => 'Nama mempelai di sampul dan pembuka.', 'sample' => 'Ahmad & Siti'],
                                 ];
                             @endphp
 
@@ -268,8 +282,8 @@
 
                             {{-- Heading Size --}}
                             <div class="p-5 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-700">
-                                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Ukuran Heading</label>
-                                <p class="text-[11px] text-slate-400 mb-3">Ukuran font untuk judul utama ({{ $heading_size }}px)</p>
+                                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Ukuran judul bagian</label>
+                                <p class="text-[11px] text-slate-400 mb-3">Ukuran terbesar ({{ $heading_size }}px). Di layar sempit judul mengecil sendiri.</p>
                                 <div class="flex items-center gap-4">
                                     <span class="text-xs text-slate-400 font-mono w-8">16</span>
                                     <input type="range" wire:model.live="heading_size" min="16" max="72" step="2" class="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-600">
@@ -290,8 +304,8 @@
                         <div class="space-y-6">
                             {{-- Container Width --}}
                             <div class="p-5 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-700">
-                                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Lebar Container</label>
-                                <p class="text-[11px] text-slate-400 mb-3">Lebar maksimum kontainer tema ({{ $container_max_width }}px)</p>
+                                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Lebar kolom undangan</label>
+                                <p class="text-[11px] text-slate-400 mb-3">Lebar terbesar di tablet dan komputer ({{ $container_max_width }}px). Di HP kolom memenuhi layar.</p>
                                 <div class="flex items-center gap-4">
                                     <span class="text-xs text-slate-400 font-mono w-8">300</span>
                                     <input type="range" wire:model.live="container_max_width" min="300" max="800" step="10" class="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-600">
@@ -302,8 +316,8 @@
 
                             {{-- Border Radius --}}
                             <div class="p-5 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-700">
-                                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Border Radius</label>
-                                <p class="text-[11px] text-slate-400 mb-3">Tingkat kelengkungan sudut elemen</p>
+                                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Lengkung sudut</label>
+                                <p class="text-[11px] text-slate-400 mb-3">Foto, kartu, dan kolom isian</p>
                                 <div class="grid grid-cols-4 sm:grid-cols-6 gap-2">
                                     @php
                                         $radiusOptions = ['0px', '4px', '8px', '12px', '16px', '20px', '24px', '28px', '32px', '9999px'];
@@ -323,7 +337,7 @@
                             {{-- Button Style --}}
                             <div class="p-5 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-700">
                                 <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Gaya Tombol</label>
-                                <p class="text-[11px] text-slate-400 mb-3">Bentuk tombol di dalam tema</p>
+                                <p class="text-[11px] text-slate-400 mb-3">Bentuk semua tombol di undangan</p>
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                     @php
                                         $buttonStyles = [
@@ -349,8 +363,8 @@
 
                             {{-- Overlay Opacity --}}
                             <div class="p-5 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-700">
-                                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Overlay Opacity</label>
-                                <p class="text-[11px] text-slate-400 mb-3">Transparansi overlay pada gambar latar ({{ $overlay_opacity }}%)</p>
+                                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Kepekatan foto sampul</label>
+                                <p class="text-[11px] text-slate-400 mb-3">Lapisan warna bagian pekat di atas foto sampul ({{ $overlay_opacity }}%)</p>
                                 <div class="flex items-center gap-4">
                                     <span class="text-xs text-slate-400 font-mono w-4">0</span>
                                     <input type="range" wire:model.live="overlay_opacity" min="0" max="100" step="5" class="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-600">
@@ -363,80 +377,57 @@
 
                     {{-- ═══════════════════════ TAB: SECTIONS ═══════════════════════ --}}
                     <div x-show="activeTab === 'sections'" x-cloak>
+                        @php
+                            $configLabels = [
+                                'title_text' => 'Tulisan di atas nama',
+                                'button_text' => 'Tulisan di tombol',
+                                'quote_title' => 'Sumber kutipan',
+                                'quote_text' => 'Isi kutipan',
+                            ];
+                        @endphp
                         <div class="space-y-6">
                             {{-- Section List --}}
                             <div>
-                                <div class="flex items-center justify-between mb-4">
-                                    <div>
-                                        <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-300">Bagian Undangan</h3>
-                                        <p class="text-[11px] text-slate-400 mt-0.5">Toggle on/off dan atur urutan bagian undangan</p>
-                                    </div>
-                                </div>
+                                <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-300">Bagian Undangan</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-4">Urutannya sama di semua tema. Bagian dengan tombol geser bisa disembunyikan dari tema ini.</p>
 
                                 <div class="space-y-2">
-                                    @foreach(collect($sectionsConfig)->sortBy('order') as $idx => $section)
-                                        @php
-                                            $def = $this->sectionDefinitions[$section['id']] ?? null;
-                                            if (!$def) continue;
-                                        @endphp
-                                        <div wire:key="section-{{ $section['id'] }}" class="group p-4 rounded-xl border transition-all {{ $section['enabled'] ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700' : 'bg-slate-50 dark:bg-slate-900/50 border-slate-100 dark:border-slate-800 opacity-60' }}">
+                                    @foreach($sectionsConfig as $id => $section)
+                                        @php $info = \App\Domain\Invitations\Wedding\ThemeSections::describe($id); @endphp
+                                        <div wire:key="section-{{ $id }}" class="p-4 rounded-xl border transition-colors {{ $section['enabled'] ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700' : 'bg-slate-50 dark:bg-slate-900/50 border-slate-100 dark:border-slate-800' }}">
                                             <div class="flex items-center gap-3">
-                                                {{-- Icon --}}
-                                                <span class="text-xl flex-shrink-0">{{ $def['icon'] }}</span>
-
-                                                {{-- Info --}}
+                                                <span class="text-xl flex-shrink-0" aria-hidden="true">{{ $info['icon'] }}</span>
                                                 <div class="flex-1 min-w-0">
-                                                    <div class="text-sm font-semibold text-slate-700 dark:text-slate-300">{{ $def['label'] }}</div>
-                                                    <div class="text-[11px] text-slate-400 truncate">{{ $def['description'] }}</div>
+                                                    <div class="text-sm font-semibold text-slate-700 dark:text-slate-300">{{ $info['label'] }}</div>
+                                                    <div class="text-xs text-slate-500 dark:text-slate-400">{{ $info['description'] }}</div>
                                                 </div>
 
-                                                {{-- Reorder --}}
-                                                <div class="flex gap-1">
-                                                    <button wire:click="moveSection('{{ $section['id'] }}', 'up')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors" title="Pindah ke atas">
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
-                                                    </button>
-                                                    <button wire:click="moveSection('{{ $section['id'] }}', 'down')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors" title="Pindah ke bawah">
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                                                    </button>
-                                                </div>
-
-                                                {{-- Toggle --}}
-                                                <label class="relative cursor-pointer flex-shrink-0">
-                                                    <input type="checkbox" wire:click="toggleSection('{{ $section['id'] }}')" {{ $section['enabled'] ? 'checked' : '' }} class="sr-only peer">
-                                                    <div class="w-10 h-5 bg-slate-200 dark:bg-slate-700 rounded-full peer-checked:bg-indigo-600 peer-focus:ring-4 peer-focus:ring-indigo-500/20 transition-colors"></div>
-                                                    <div class="absolute left-[2px] top-[2px] w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-5"></div>
-                                                </label>
+                                                @if($info['optional'])
+                                                    <label class="relative cursor-pointer flex-shrink-0">
+                                                        <span class="sr-only">Tampilkan {{ $info['label'] }}</span>
+                                                        <input type="checkbox" wire:model.live="sectionsConfig.{{ $id }}.enabled" class="sr-only peer">
+                                                        <span class="block w-10 h-5 bg-slate-200 dark:bg-slate-700 rounded-full peer-checked:bg-indigo-600 peer-focus-visible:ring-4 peer-focus-visible:ring-indigo-500/20 transition-colors"></span>
+                                                        <span class="absolute left-[2px] top-[2px] w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-5"></span>
+                                                    </label>
+                                                @else
+                                                    <span class="text-xs text-slate-400 flex-shrink-0">Selalu tampil</span>
+                                                @endif
                                             </div>
 
-                                            {{-- Section-specific config (expandable) --}}
-                                            @if($section['enabled'] && in_array($section['id'], ['cover', 'quote', 'opening']))
-                                            <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/50" x-data="{expanded: false}">
-                                                <button @click="expanded = !expanded" class="text-xs text-indigo-600 dark:text-indigo-400 font-medium flex items-center gap-1 hover:underline">
-                                                    <svg class="w-3 h-3 transition-transform" :class="expanded && 'rotate-90'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                                                    Konfigurasi
-                                                </button>
-                                                <div x-show="expanded" x-collapse class="mt-3 space-y-3">
-                                                    @if($section['id'] === 'cover')
+                                            @if($section['enabled'] && $section['config'] !== [])
+                                                <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/50 space-y-3">
+                                                    @foreach($section['config'] as $key => $value)
                                                         <div>
-                                                            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Teks Judul</label>
-                                                            <input type="text" value="{{ $section['config']['title_text'] ?? 'The Wedding Of' }}" wire:change="updateSectionConfig('cover', 'title_text', $event.target.value)" class="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300">
+                                                            <label for="tb-{{ $key }}" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">{{ $configLabels[$key] }}</label>
+                                                            @if($key === 'quote_text')
+                                                                <textarea id="tb-{{ $key }}" wire:model.blur="sectionsConfig.{{ $id }}.config.{{ $key }}" rows="4" class="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"></textarea>
+                                                            @else
+                                                                <input type="text" id="tb-{{ $key }}" wire:model.blur="sectionsConfig.{{ $id }}.config.{{ $key }}" class="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                                                            @endif
+                                                            @error("sectionsConfig.{$id}.config.{$key}") <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
                                                         </div>
-                                                        <div>
-                                                            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Teks Tombol</label>
-                                                            <input type="text" value="{{ $section['config']['button_text'] ?? 'Buka Undangan' }}" wire:change="updateSectionConfig('cover', 'button_text', $event.target.value)" class="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300">
-                                                        </div>
-                                                    @elseif($section['id'] === 'quote')
-                                                        <div>
-                                                            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Judul Kutipan</label>
-                                                            <input type="text" value="{{ $section['config']['quote_title'] ?? 'QS. Ar-Rum 21' }}" wire:change="updateSectionConfig('quote', 'quote_title', $event.target.value)" class="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300">
-                                                        </div>
-                                                        <div>
-                                                            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Isi Kutipan</label>
-                                                            <textarea wire:change="updateSectionConfig('quote', 'quote_text', $event.target.value)" rows="4" class="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300">{{ $section['config']['quote_text'] ?? '' }}</textarea>
-                                                        </div>
-                                                    @endif
+                                                    @endforeach
                                                 </div>
-                                            </div>
                                             @endif
                                         </div>
                                     @endforeach
@@ -448,24 +439,19 @@
                             {{-- Frame Ornaments --}}
                             <div>
                                 <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Frame / Ornamen</h3>
-                                <p class="text-[11px] text-slate-400 mb-4">Upload gambar ornamen bingkai di setiap slide. Max 2MB per gambar.</p>
+                                <p class="text-[11px] text-slate-400 mb-4">Gambar di sudut dan sisi sampul serta pembuka, sebaiknya PNG atau WebP tanpa latar. Tanpa gambar, tema memakai ranting daun sewarna aksen. Maks. 2 MB per gambar.</p>
 
                                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                                    @foreach(['tl' => 'Kiri Atas', 'tr' => 'Kanan Atas', 'bl' => 'Kiri Bawah', 'br' => 'Kanan Bawah', 'left' => 'Sisi Kiri', 'right' => 'Sisi Kanan'] as $pos => $label)
+                                    @foreach(\App\Domain\Invitations\Wedding\CustomTheme::FRAME_POSITIONS as $pos => $label)
                                         <div wire:key="frame-{{ $pos }}" class="text-center">
                                             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">{{ $label }}</label>
 
                                             {{-- Preview --}}
                                             <div class="relative w-full aspect-square rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 flex items-center justify-center overflow-hidden mb-2 group">
                                                 @if(!empty($frameConfig[$pos]))
-                                                    @php
-                                                        $frameSrc = str_starts_with($frameConfig[$pos], '/storage/')
-                                                            ? $frameConfig[$pos]
-                                                            : asset($frameConfig[$pos]);
-                                                    @endphp
-                                                    <img src="{{ $frameSrc }}" alt="Frame {{ $pos }}" class="w-full h-full object-contain p-2">
+                                                    <img src="{{ \App\Domain\Invitations\Wedding\CustomTheme::imageUrl($frameConfig[$pos]) }}" alt="" class="w-full h-full object-contain p-2">
                                                     {{-- Remove button --}}
-                                                    <button wire:click="removeFrame('{{ $pos }}')" class="absolute top-1 right-1 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg" title="Hapus">
+                                                    <button type="button" aria-label="Hapus gambar {{ $label }}" wire:click="removeFrame('{{ $pos }}')" class="absolute top-1 right-1 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg" title="Hapus">
                                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                                     </button>
                                                 @else
@@ -476,7 +462,7 @@
                                                 @endif
 
                                                 {{-- Loading overlay --}}
-                                                <div wire:loading wire:target="frameUpload_{{ $pos }}" class="absolute inset-0 bg-white/80 dark:bg-slate-900/80 flex items-center justify-center rounded-xl">
+                                                <div wire:loading wire:target="frameUploads.{{ $pos }}" class="absolute inset-0 bg-white/80 dark:bg-slate-900/80 flex items-center justify-center rounded-xl">
                                                     <svg class="w-6 h-6 animate-spin text-indigo-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
                                                 </div>
                                             </div>
@@ -485,45 +471,31 @@
                                             <label class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 rounded-lg transition-colors border border-indigo-100 dark:border-indigo-800/50 cursor-pointer">
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                                                 Upload
-                                                <input type="file" wire:model="frameUpload_{{ $pos }}" accept="image/*" class="sr-only">
+                                                <input type="file" wire:model="frameUploads.{{ $pos }}" accept="image/*" class="sr-only">
                                             </label>
-                                            @error('frameUpload_' . $pos) <span class="text-rose-500 text-[10px] mt-1 block">{{ $message }}</span> @enderror
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-
-                            <div class="h-px bg-slate-200 dark:bg-slate-700"></div>
-
-                            {{-- Nav Config --}}
-                            <div>
-                                <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Navigasi Bawah</h3>
-                                <p class="text-[11px] text-slate-400 mb-4">Warna menu navigasi bawah pada undangan</p>
-
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                    @foreach(['bg_color' => 'Background', 'active_color' => 'Warna Aktif', 'inactive_color' => 'Warna Inaktif'] as $key => $label)
-                                        <div wire:key="nav-{{ $key }}">
-                                            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">{{ $label }}</label>
-                                            <input type="text" value="{{ $navConfig[$key] ?? '' }}" wire:change="updateNavConfig('{{ $key }}', $event.target.value)" class="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 font-mono" placeholder="#000000 / rgba(...)">
+                                            @error('frameUploads.'.$pos) <span class="text-rose-500 text-[10px] mt-1 block">{{ $message }}</span> @enderror
                                         </div>
                                     @endforeach
                                 </div>
                             </div>
                         </div>
                     </div>
+                    @endif
 
                     {{-- ═══════════════════════ TAB: ADVANCED ═══════════════════════ --}}
                     <div x-show="activeTab === 'advanced'" x-cloak>
                         <div class="space-y-6">
+                            @if($this->isCustom)
                             {{-- Custom CSS --}}
                             <div>
                                 <label for="tb-css" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Custom CSS</label>
-                                <p class="text-[11px] text-slate-400 mb-3">Tambahkan CSS kustom untuk tema ini. Hindari penggunaan javascript:, &lt;script&gt;, atau expression().</p>
+                                <p class="text-[11px] text-slate-400 mb-3">Aturan tambahan yang dimuat setelah tampilan tema. Kelasnya berawalan <code>.wt</code>, misalnya <code>.wt-title</code>. Tanpa javascript:, &lt;script&gt;, atau expression().</p>
                                 <textarea id="tb-css" wire:model.blur="custom_css" rows="12" class="w-full px-4 py-3 border border-slate-200 dark:border-slate-600 rounded-xl bg-slate-900 text-emerald-400 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-colors text-sm font-mono leading-relaxed" placeholder="/* Tambahkan CSS kustom di sini */&#10;.my-class {&#10;    color: var(--color-primary);&#10;}"></textarea>
                                 @error('custom_css') <span class="text-rose-500 text-xs mt-1 block font-medium">{{ $message }}</span> @enderror
                             </div>
 
                             <div class="h-px bg-slate-200 dark:bg-slate-700"></div>
+                            @endif
 
                             {{-- Export JSON --}}
                             <div>
@@ -589,11 +561,12 @@
                             <div class="text-center text-white px-6">
                                 <svg class="w-12 h-12 mx-auto mb-3 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                 <p class="text-sm font-semibold mb-1">Klik untuk Memuat Preview</p>
-                                <p class="text-xs opacity-70">Preview akan menampilkan tema dengan data demo</p>
+                                <p class="text-xs opacity-70">Undangan contoh dengan tema seperti isi formulir ini, termasuk yang belum disimpan</p>
                             </div>
                         </div>
                     </div>
 
+                    @if($this->isCustom)
                     {{-- Color Swatch Summary --}}
                     <div class="px-4 pb-4">
                         <div class="flex items-center gap-1.5 mt-2 px-1">
@@ -610,6 +583,7 @@
                             <span class="text-[9px] text-slate-400 font-mono">BG</span>
                         </div>
                     </div>
+                    @endif
                 </div>
 
                 {{-- Quick Info Card --}}

@@ -94,7 +94,7 @@ tema ini berasal dari ekspor Elementor, dan lisensinya perlu dipastikan pemilik 
 
 ## Tema dengan desain baru
 
-Keterangan ini berlaku untuk ke-15 tema di bawah.
+Keterangan ini berlaku untuk semua tema di bawah.
 
 - **Foto demo:** Unsplash, [Unsplash License](https://unsplash.com/license), dengan bentuk URL sumber yang sama seperti
   Emas Kerajaan. Semua foto dipotong ulang, warnanya diolah ke palet tema seperti tertulis di tiap bagian, lalu disimpan
@@ -437,3 +437,25 @@ Olahan warna foto: dijadikan tiga warna: hitam, merah, dan putih kertas.
 | `foto/galeri-4.webp` | `1513151233558-d860c5398176` |
 
 `thumbnail.webp`: gambar katalog, screenshot sampul tema ini sendiri.
+
+## generic (tema buatan sendiri di Theme Builder)
+
+Dipakai semua tema yang dibuat admin, jadi foto dan ornamennya netral dan cocok dengan palet apa pun.
+
+Olahan warna foto: kejenuhan warna diturunkan, sedikit dihangatkan, dan kontrasnya dilembutkan.
+
+| Berkas | ID foto |
+|---|---|
+| `foto/cover.webp` | `1529636798458-92182e662485` |
+| `foto/groom.webp` | `1600091166971-7f9faad6c1e2` |
+| `foto/bride.webp` | `1594552072238-b8a33785b261` |
+| `foto/closing.webp` | `1507525428034-b723cf961d3e` |
+| `foto/galeri-1.webp` | `1606800052052-a08af7148866` |
+| `foto/galeri-2.webp` | `1563241527-3004b7be0ffd` |
+| `foto/galeri-3.webp` | `1535254973040-607b474cb50d` |
+| `foto/galeri-4.webp` | `1519225421980-715cb0215aed` |
+
+| Ornamen | Sumber dan lisensi | Keterangan |
+|---|---|---|
+| `ornamen/sudut.svg` | Buatan sendiri | Dua ranting berdaun yang bertemu di sudut |
+| `ornamen/hiasan.svg` | Buatan sendiri | Ranting pemisah di bawah judul |

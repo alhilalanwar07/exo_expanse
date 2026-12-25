@@ -4,7 +4,7 @@
     "name": "music"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DvjPJRP2.css",
+    "file": "assets/app-D6aY2ZpC.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -55,6 +55,15 @@
     "name": "floral-romance",
     "names": [
       "floral-romance.css"
+    ]
+  },
+  "resources/css/themes/generic.css": {
+    "file": "assets/generic-B8vNfITJ.css",
+    "src": "resources/css/themes/generic.css",
+    "isEntry": true,
+    "name": "generic",
+    "names": [
+      "generic.css"
     ]
   },
   "resources/css/themes/hantam-lurus.css": {

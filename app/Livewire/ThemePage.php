@@ -2,9 +2,9 @@
 
 namespace App\Livewire;
 
+use App\Domain\Invitations\ThemeTemplates;
 use App\Models\Invitation;
 use App\Services\ImageService;
-use App\Services\ThemeService;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -17,31 +17,17 @@ class ThemePage extends Component
     public Invitation $invitation;
 
     #[Locked]
-    public string $themeComponent = 'themes.generic';
-
-    #[Locked]
-    public string $themeCssVariables = '';
-
-    #[Locked]
-    public string $googleFontsUrl = '';
+    public string $themeComponent = ThemeTemplates::CUSTOM;
 
     #[Locked]
     public ?array $metadata = null;
 
-    public function mount(string $slug, ThemeService $themeService): void
+    public function mount(string $slug): void
     {
         $this->slug = $slug;
         $this->invitation = Invitation::where('slug', $slug)->firstOrFail();
 
-        // Resolve Theme Component
-        if ($this->invitation->theme) {
-            $this->themeComponent = $this->invitation->theme->view_file ?? 'themes.'.$this->invitation->theme->slug;
-        }
-
-        // Generate Theme CSS & Fonts using Service
-        $themeConfig = $themeService->getThemeConfig($this->invitation);
-        $this->themeCssVariables = $themeService->generateCssVariables($themeConfig);
-        $this->googleFontsUrl = $themeService->getGoogleFontsUrl($themeConfig['fonts']);
+        $this->themeComponent = $this->invitation->theme?->component() ?? ThemeTemplates::CUSTOM;
 
         // Determine OG Image: User's Cover Image -> Theme's Thumbnail -> Default
         $ogMeta = app(ImageService::class)->resolveOgImageMetadata(

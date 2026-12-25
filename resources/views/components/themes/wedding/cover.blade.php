@@ -1,4 +1,4 @@
-@props(['cover', 'guestName'])
+@props(['cover', 'guestName', 'button'])
 
 <div class="wt-cover" x-bind:inert="isOpen">
     <div class="wt-cover__board">
@@ -21,7 +21,7 @@
 
             <button type="button" class="wt-button wt-button--solid" x-on:click="openInvitation()">
                 <x-themes.wedding.icon name="book" />
-                Buka Undangan
+                {{ $button }}
             </button>
         </div>
     </div>

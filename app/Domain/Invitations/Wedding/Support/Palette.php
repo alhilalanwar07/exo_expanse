@@ -39,6 +39,18 @@ final class Palette
         return self::contrast($color, $background) >= self::READABLE;
     }
 
+    /** Whether white stands out from the color more than black does. */
+    public static function isDark(string $color): bool
+    {
+        return self::strongestOn($color) === '#FFFFFF';
+    }
+
+    /** The color that stands out most from the background. */
+    public static function clearest(string $background, string ...$colors): string
+    {
+        return collect($colors)->sortByDesc(fn (string $color) => self::contrast($color, $background))->first();
+    }
+
     /**
      * $share of $second blended into $first.
      */

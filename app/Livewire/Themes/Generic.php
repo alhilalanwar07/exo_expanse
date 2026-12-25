@@ -2,28 +2,38 @@
 
 namespace App\Livewire\Themes;
 
+use App\Domain\Invitations\Wedding\CustomTheme;
+use App\Domain\Invitations\Wedding\ThemeManifest;
 use App\Models\Invitation;
 use Livewire\Attributes\Locked;
-use Livewire\Component;
 
-class Generic extends Component
+/**
+ * Every theme made in the Theme Builder.
+ */
+class Generic extends WeddingTheme
 {
+    /**
+     * Kept here because a demo and a preview are built again after every action, without their theme.
+     *
+     * @var array<string, mixed>
+     */
     #[Locked]
-    public Invitation $invitation;
-
-    public ?array $metadata = null;
-
-    public ?string $guestName = null;
+    public array $settings = [];
 
     public function mount(Invitation $invitation, ?array $metadata = null): void
     {
-        $this->invitation = $invitation;
-        $this->metadata = $metadata;
-        $this->guestName = request('kpd', 'Tamu Undangan');
+        parent::mount($invitation, $metadata);
+
+        $this->settings = CustomTheme::settings($invitation->theme);
     }
 
-    public function render()
+    protected function slug(): string
     {
-        return view('livewire.themes.generic');
+        return CustomTheme::SLUG;
+    }
+
+    protected function manifest(): ThemeManifest
+    {
+        return CustomTheme::manifest($this->settings);
     }
 }

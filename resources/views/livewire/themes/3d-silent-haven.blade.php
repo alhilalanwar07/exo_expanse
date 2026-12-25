@@ -60,6 +60,7 @@
 
             html,
             body {
+                --font-body: 'Caudex', serif;
                 margin: 0;
                 padding: 0;
                 background-color: #E7E0D3;

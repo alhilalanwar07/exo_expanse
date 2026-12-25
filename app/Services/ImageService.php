@@ -23,9 +23,12 @@ class ImageService
     /** Custom photobooth frames: transparent overlays, served without watermark. */
     public const FRAME_DIRECTORY = 'invitations/photobooth-frames';
 
+    /** Pictures around the cover of a theme made in the Theme Builder: transparent as well. */
+    public const THEME_FRAME_DIRECTORY = 'themes/frames';
+
     public static function isUnwatermarked(string $path): bool
     {
-        return str_starts_with($path, self::FRAME_DIRECTORY.'/');
+        return Str::startsWith($path, [self::FRAME_DIRECTORY.'/', self::THEME_FRAME_DIRECTORY.'/']);
     }
 
     /**

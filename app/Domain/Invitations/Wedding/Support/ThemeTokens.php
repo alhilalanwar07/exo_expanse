@@ -33,7 +33,9 @@ final class ThemeTokens
             'foil-light' => Palette::mix($colors['accent'], '#FFFFFF', 0.25),
             'deep-foil-dark' => Palette::mix($colors['deep-accent'], '#000000', 0.38),
             'deep-foil-light' => Palette::mix($colors['deep-accent'], '#FFFFFF', 0.55),
-            'photo-accent' => self::lightest($theme->colors()['accent'], $colors['accent'], $colors['deep-accent']),
+            // The photobooth frame lies over a guest's photo, where a dark line would disappear
+            'photo-accent' => Palette::clearest('#000000', $theme->colors()['accent'], $colors['accent'], $colors['deep-accent']),
+            ...$theme->tokens(),
         ];
 
         foreach ($theme->fonts() as $role => $family) {
@@ -125,12 +127,6 @@ final class ThemeTokens
     private static function ink(string $color, string $page, string $surface): string
     {
         return Palette::readableOn(Palette::readableOn($color, $page), $surface);
-    }
-
-    /** The photobooth frame lies over a guest's photo, where a dark line would disappear. */
-    private static function lightest(string ...$colors): string
-    {
-        return collect($colors)->sortByDesc(fn (string $color) => Palette::contrast($color, '#000000'))->first();
     }
 
     private static function url(string $url): string

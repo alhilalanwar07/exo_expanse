@@ -8,6 +8,9 @@
 
 @push('styles')
     @vite(['resources/css/themes/'.$wedding->theme->slug.'.css', 'resources/js/themes/wedding/index.js'])
+    @if ($wedding->theme->customCss())
+        <style>{!! $wedding->theme->customCss() !!}</style>
+    @endif
 @endpush
 
 <div {{ $attributes->class(['wt', 'wt--photo-bg' => $wedding->appearance->backgroundUrl !== null]) }}
@@ -24,7 +27,8 @@
     <x-themes.wedding.sidebar :cover="$wedding->cover" :date="$wedding->date"
         :photo-url="$wedding->closingPhotoUrl ?? $wedding->cover->photoUrl" />
 
-    <x-themes.wedding.cover :cover="$wedding->cover" :guest-name="$guestName">
+    <x-themes.wedding.cover :cover="$wedding->cover" :guest-name="$guestName"
+        :button="$wedding->theme->words('open') ?? 'Buka Undangan'">
         {{ $coverOrnament ?? '' }}
     </x-themes.wedding.cover>
 

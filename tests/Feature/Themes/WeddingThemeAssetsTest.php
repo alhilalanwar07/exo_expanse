@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Themes;
 
+use App\Domain\Invitations\Wedding\CustomTheme;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\File;
 
@@ -34,6 +35,9 @@ class WeddingThemeAssetsTest extends TestCase
     /** @return array<string, array<string, mixed>> */
     private function themes(): array
     {
-        return array_filter(config('wedding-themes'), fn (array $theme) => isset($theme['fonts_url']));
+        return [
+            ...array_filter(config('wedding-themes'), fn (array $theme) => isset($theme['fonts_url'])),
+            CustomTheme::SLUG => [],
+        ];
     }
 }

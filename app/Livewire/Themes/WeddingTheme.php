@@ -22,6 +22,11 @@ abstract class WeddingTheme extends Component
      */
     abstract protected function slug(): string;
 
+    protected function manifest(): ThemeManifest
+    {
+        return ThemeManifest::for($this->slug());
+    }
+
     /**
      * Livewire restores a model that was never saved as an empty one, so the
      * demo has to be built again or it loses its names after the first action.
@@ -40,7 +45,7 @@ abstract class WeddingTheme extends Component
         return view('livewire.themes.'.$this->slug(), [
             ...$wishes,
             'attendingGuestsCount' => $this->attendingGuestsCount($wishes['wishes']),
-            'wedding' => $factory->make($this->invitation, ThemeManifest::for($this->slug())),
+            'wedding' => $factory->make($this->invitation, $this->manifest()),
         ]);
     }
 
