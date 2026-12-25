@@ -1252,6 +1252,45 @@
             .haven-custom-text .elementor-element-67dd464f .jet-timeline__line-progress {
                 background-color: var(--haven-text-color) !important;
             }
+
+            /* Love story cards: a light tint of the text color instead of the gold box, and every
+               text on the card (date, title, story) in the text color, so no white text is left. */
+            .haven-custom-text .elementor-element-321976f9 {
+                --haven-story-card: #FBF5EE;
+                --haven-story-card: color-mix(in srgb, var(--haven-text-color) 7%, #FFFBF6);
+                --haven-story-card-active: color-mix(in srgb, var(--haven-text-color) 13%, #FFFBF6);
+            }
+            .haven-custom-text .elementor-element-321976f9 .jet-timeline-item .timeline-item__card,
+            .haven-custom-text .elementor-element-321976f9 .jet-timeline-item .timeline-item__card-arrow {
+                background-color: var(--haven-story-card) !important;
+                border: 1px solid color-mix(in srgb, var(--haven-text-color) 30%, transparent) !important;
+            }
+            .haven-custom-text .elementor-element-321976f9 .jet-timeline-item .timeline-item__card-inner {
+                background-color: transparent !important;
+            }
+            .haven-custom-text .elementor-element-321976f9 .jet-timeline-item.is--active .timeline-item__card,
+            .haven-custom-text .elementor-element-321976f9 .jet-timeline-item.is--active .timeline-item__card-arrow {
+                background-color: var(--haven-story-card-active, var(--haven-story-card)) !important;
+                border-color: var(--haven-text-color) !important;
+            }
+            .haven-custom-text .elementor-element-321976f9 .jet-timeline-item.is--active .timeline-item__card {
+                box-shadow: 0 6px 22px color-mix(in srgb, var(--haven-text-color) 22%, transparent) !important;
+            }
+            .haven-custom-text .elementor-element-321976f9 .jet-timeline-item .timeline-item__card-arrow {
+                border-top-width: 0 !important;
+                border-right-width: 0 !important;
+            }
+            .haven-custom-text .elementor-element-321976f9 .jet-timeline-item :is(.timeline-item__meta-content, .timeline-item__card-title, .timeline-item__card-desc) {
+                color: var(--haven-text-color) !important;
+            }
+            .haven-custom-text .elementor-element-321976f9 .jet-timeline-item .timeline-item__point-content {
+                background-color: var(--haven-text-color) !important;
+                color: var(--haven-story-card) !important;
+            }
+            .haven-custom-text .elementor-element-321976f9 .jet-timeline-item .timeline-item__point-content :is(i, svg) {
+                color: var(--haven-story-card) !important;
+                fill: var(--haven-story-card) !important;
+            }
             .haven-custom-text .elementor-element-67dd464f :is(input, select, textarea) {
                 color: var(--haven-text-color) !important;
             }
