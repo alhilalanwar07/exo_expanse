@@ -270,63 +270,73 @@
                 flex-shrink: 0;
             }
 
-            /* Couple initials monogram, overlapping the bottom of the quote photo */
+            /* Couple initials crest (components/themes/haven-crest), framing the quote photo */
             /* Full width so the oval's height is measured correctly in the flex column (with the
-               default width the verse slid ~27px under the photo), plus room for the monogram. */
+               default width the verse slid ~27px under the photo), plus room for the crest. */
             .elementor-1556 .elementor-element.elementor-element-49e6337 {
                 width: 100%;
             }
-            .elementor-1556 .elementor-element.elementor-element-49e6337:has(.haven-monogram) {
-                margin-bottom: 50px !important;
+            .elementor-1556 .elementor-element.elementor-element-49e6337:has(.haven-crest) {
+                margin-bottom: 72px !important;
             }
             .haven-quote-photo {
                 position: relative;
+                width: min(67%, 250px);
+                margin: 0 auto;
+            }
+            .haven-quote-photo .haven-quote-frame {
                 width: 100%;
+                border: 0;
+                box-shadow: 0 14px 34px rgba(60, 30, 10, 0.32);
             }
-            .haven-monogram {
-                --haven-mono-ink: var(--haven-text-color, #645345);
+            .haven-crest {
+                --haven-crest-ink: var(--haven-text-color, #5B3A22);
                 position: absolute;
-                left: 50%;
-                bottom: 0;
-                transform: translate(-50%, 50%);
-                z-index: 2;
-                width: 92px;
-                height: 92px;
-                border-radius: 50%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 1px;
-                background: #FBF6EF;
-                border: 1.5px solid var(--haven-mono-ink);
-                outline: 1px solid var(--haven-mono-ink);
-                outline-offset: 3px;
-                box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
-                font-family: "Great Vibes", cursive;
-                line-height: 1;
-                color: var(--haven-mono-ink) !important;
-                white-space: nowrap;
+                left: -16%;
+                top: -3.733%;
+                width: 132%;
+                height: auto;
+                max-width: none;
+                overflow: visible;
                 pointer-events: none;
+                z-index: 2;
             }
-            .haven-monogram--solo {
+            .haven-crest--solo {
                 position: relative;
                 left: auto;
-                bottom: auto;
-                transform: none;
-                margin: 0 auto 18px;
+                top: auto;
+                display: block;
+                width: min(88%, 330px);
+                margin: 0 auto 10px;
             }
-            .haven-monogram span {
-                color: var(--haven-mono-ink) !important;
-                font-family: inherit !important;
+            .haven-crest-enamel-hi { stop-color: var(--haven-crest-ink); stop-color: color-mix(in srgb, var(--haven-crest-ink) 82%, #FFD9B8); }
+            .haven-crest-enamel { stop-color: var(--haven-crest-ink); stop-color: color-mix(in srgb, var(--haven-crest-ink) 88%, #000); }
+            .haven-crest-enamel-lo { stop-color: #2A0F0A; stop-color: color-mix(in srgb, var(--haven-crest-ink) 48%, #000); }
+            .haven-crest-laurel { filter: drop-shadow(0 1.5px 1.5px rgba(60, 30, 10, 0.35)); }
+            .haven-crest-medal { filter: drop-shadow(0 6px 9px rgba(50, 20, 8, 0.42)); }
+            .haven-crest-letters text {
+                font-family: "Cormorant", "Playfair Display", serif;
+                font-weight: 600;
+                fill: url(#havenGoldText);
             }
-            .haven-monogram .haven-monogram-letter {
-                font-size: 33px;
-                transform: translateY(2px);
+            /* The front letter is outlined in the enamel color, so the pair reads as interlaced */
+            .haven-crest-letters .haven-crest-front {
+                paint-order: stroke;
+                stroke: color-mix(in srgb, var(--haven-crest-ink) 86%, #000);
+                stroke-width: 3.5px;
+                stroke-linejoin: round;
             }
-            .haven-monogram .haven-monogram-amp {
-                font-size: 18px;
-                opacity: 0.8;
-                margin: 0 2px 0 0;
+            .haven-crest-glint {
+                transform: translateX(-60px) skewX(-18deg);
+                transform-box: fill-box;
+                animation: havenCrestGlint 5.5s ease-in-out infinite;
+            }
+            @keyframes havenCrestGlint {
+                0%, 45% { transform: translateX(-60px) skewX(-18deg); }
+                80%, 100% { transform: translateX(150px) skewX(-18deg); }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .haven-crest-glint { animation: none; }
             }
 
             .haven-couple-frame {
@@ -1565,16 +1575,12 @@
                                         loading="lazy" decoding="async" src="{{ $wedding->quote->photoUrl }}" />
                                 </div>
                                 @if($showMonogram)
-                                    <div class="haven-monogram" aria-label="Inisial {{ $monogramFirst }} dan {{ $monogramSecond }}">
-                                        <span class="haven-monogram-letter">{{ $monogramFirst }}</span><span class="haven-monogram-amp">&amp;</span><span class="haven-monogram-letter">{{ $monogramSecond }}</span>
-                                    </div>
+                                    <x-themes.haven-crest :first="$monogramFirst" :second="$monogramSecond" />
                                 @endif
                             </div>
                         </div>
                     @elseif($showMonogram)
-                        <div class="haven-monogram haven-monogram--solo" aria-label="Inisial {{ $monogramFirst }} dan {{ $monogramSecond }}">
-                            <span class="haven-monogram-letter">{{ $monogramFirst }}</span><span class="haven-monogram-amp">&amp;</span><span class="haven-monogram-letter">{{ $monogramSecond }}</span>
-                        </div>
+                        <x-themes.haven-crest :first="$monogramFirst" :second="$monogramSecond" solo />
                     @endif
                     <div class="elementor-element elementor-element-f097d69 elementor-invisible elementor-widget elementor-widget-text-editor"
                         data-settings='{"_animation":"fadeInUp","_animation_delay":300,"_animation_mobile":"fadeInDown"}'
