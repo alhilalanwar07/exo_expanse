@@ -270,6 +270,75 @@
                 flex-shrink: 0;
             }
 
+            /* Couple initials crest (components/themes/haven-crest), framing the quote photo */
+            /* Full width so the oval's height is measured correctly in the flex column (with the
+               default width the verse slid ~27px under the photo), plus room for the crest. */
+            .elementor-1556 .elementor-element.elementor-element-49e6337 {
+                width: 100%;
+            }
+            .elementor-1556 .elementor-element.elementor-element-49e6337:has(.haven-crest) {
+                margin-bottom: 72px !important;
+            }
+            .haven-quote-photo {
+                position: relative;
+                width: min(67%, 250px);
+                margin: 0 auto;
+            }
+            .haven-quote-photo .haven-quote-frame {
+                width: 100%;
+                border: 0;
+                box-shadow: 0 14px 34px rgba(60, 30, 10, 0.32);
+            }
+            .haven-crest {
+                --haven-crest-ink: var(--haven-text-color, #5B3A22);
+                position: absolute;
+                left: -16%;
+                top: -3.733%;
+                width: 132%;
+                height: auto;
+                max-width: none;
+                overflow: visible;
+                pointer-events: none;
+                z-index: 2;
+            }
+            .haven-crest--solo {
+                position: relative;
+                left: auto;
+                top: auto;
+                display: block;
+                width: min(88%, 330px);
+                margin: 0 auto 10px;
+            }
+            .haven-crest-enamel-hi { stop-color: var(--haven-crest-ink); stop-color: color-mix(in srgb, var(--haven-crest-ink) 82%, #FFD9B8); }
+            .haven-crest-enamel { stop-color: var(--haven-crest-ink); stop-color: color-mix(in srgb, var(--haven-crest-ink) 88%, #000); }
+            .haven-crest-enamel-lo { stop-color: #2A0F0A; stop-color: color-mix(in srgb, var(--haven-crest-ink) 48%, #000); }
+            .haven-crest-laurel { filter: drop-shadow(0 1.5px 1.5px rgba(60, 30, 10, 0.35)); }
+            .haven-crest-medal { filter: drop-shadow(0 6px 9px rgba(50, 20, 8, 0.42)); }
+            .haven-crest-letters text {
+                font-family: "Cormorant", "Playfair Display", serif;
+                font-weight: 600;
+                fill: url(#havenGoldText);
+            }
+            /* The front letter is outlined in the enamel color, so the pair reads as interlaced */
+            .haven-crest-letters .haven-crest-front {
+                paint-order: stroke;
+                stroke: color-mix(in srgb, var(--haven-crest-ink) 86%, #000);
+                stroke-width: 3.5px;
+                stroke-linejoin: round;
+            }
+            .haven-crest-glint {
+                transform: translateX(-60px) skewX(-18deg);
+                transform-box: fill-box;
+                animation: havenCrestGlint 5.5s ease-in-out infinite;
+            }
+            @keyframes havenCrestGlint {
+                0%, 45% { transform: translateX(-60px) skewX(-18deg); }
+                80%, 100% { transform: translateX(150px) skewX(-18deg); }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .haven-crest-glint { animation: none; }
+            }
+
             .haven-couple-frame {
                 width: min(58%, 220px);
                 aspect-ratio: 2 / 3;
@@ -1487,14 +1556,31 @@
                 <div id="sc"
                     class="has_eae_slider elementor-element elementor-element-b4f49ae e-con-full e-flex e-con e-child"
                     data-e-type="container" data-element_type="container" data-id="b4f49ae">
+                    @php
+                        $havenInitial = function ($person) {
+                            $name = trim((string) ($person->nickname ?: $person->fullName));
+
+                            return $name !== '' ? mb_strtoupper(mb_substr($name, 0, 1)) : '';
+                        };
+                        $monogramFirst = $havenInitial($wedding->couple->first());
+                        $monogramSecond = $havenInitial($wedding->couple->second());
+                        $showMonogram = $monogramFirst !== '' && $monogramSecond !== '';
+                    @endphp
                     @if($wedding->quote->photoUrl)
                         <div class="elementor-element elementor-element-49e6337 elementor-widget elementor-widget-image"
                             data-widget_type="image.default">
-                            <div class="haven-quote-frame">
-                                <img alt="{{ $wedding->cover->title }}" class="attachment-full size-full wp-image-1997"
-                                    loading="lazy" decoding="async" src="{{ $wedding->quote->photoUrl }}" />
+                            <div class="haven-quote-photo">
+                                <div class="haven-quote-frame">
+                                    <img alt="{{ $wedding->cover->title }}" class="attachment-full size-full wp-image-1997"
+                                        loading="lazy" decoding="async" src="{{ $wedding->quote->photoUrl }}" />
+                                </div>
+                                @if($showMonogram)
+                                    <x-themes.haven-crest :first="$monogramFirst" :second="$monogramSecond" />
+                                @endif
                             </div>
                         </div>
+                    @elseif($showMonogram)
+                        <x-themes.haven-crest :first="$monogramFirst" :second="$monogramSecond" solo />
                     @endif
                     <div class="elementor-element elementor-element-f097d69 elementor-invisible elementor-widget elementor-widget-text-editor"
                         data-settings='{"_animation":"fadeInUp","_animation_delay":300,"_animation_mobile":"fadeInDown"}'
