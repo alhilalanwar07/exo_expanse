@@ -270,6 +270,65 @@
                 flex-shrink: 0;
             }
 
+            /* Couple initials monogram, overlapping the bottom of the quote photo */
+            /* Full width so the oval's height is measured correctly in the flex column (with the
+               default width the verse slid ~27px under the photo), plus room for the monogram. */
+            .elementor-1556 .elementor-element.elementor-element-49e6337 {
+                width: 100%;
+            }
+            .elementor-1556 .elementor-element.elementor-element-49e6337:has(.haven-monogram) {
+                margin-bottom: 50px !important;
+            }
+            .haven-quote-photo {
+                position: relative;
+                width: 100%;
+            }
+            .haven-monogram {
+                --haven-mono-ink: var(--haven-text-color, #645345);
+                position: absolute;
+                left: 50%;
+                bottom: 0;
+                transform: translate(-50%, 50%);
+                z-index: 2;
+                width: 92px;
+                height: 92px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 1px;
+                background: #FBF6EF;
+                border: 1.5px solid var(--haven-mono-ink);
+                outline: 1px solid var(--haven-mono-ink);
+                outline-offset: 3px;
+                box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+                font-family: "Great Vibes", cursive;
+                line-height: 1;
+                color: var(--haven-mono-ink) !important;
+                white-space: nowrap;
+                pointer-events: none;
+            }
+            .haven-monogram--solo {
+                position: relative;
+                left: auto;
+                bottom: auto;
+                transform: none;
+                margin: 0 auto 18px;
+            }
+            .haven-monogram span {
+                color: var(--haven-mono-ink) !important;
+                font-family: inherit !important;
+            }
+            .haven-monogram .haven-monogram-letter {
+                font-size: 33px;
+                transform: translateY(2px);
+            }
+            .haven-monogram .haven-monogram-amp {
+                font-size: 18px;
+                opacity: 0.8;
+                margin: 0 2px 0 0;
+            }
+
             .haven-couple-frame {
                 width: min(58%, 220px);
                 aspect-ratio: 2 / 3;
@@ -1487,13 +1546,34 @@
                 <div id="sc"
                     class="has_eae_slider elementor-element elementor-element-b4f49ae e-con-full e-flex e-con e-child"
                     data-e-type="container" data-element_type="container" data-id="b4f49ae">
+                    @php
+                        $havenInitial = function ($person) {
+                            $name = trim((string) ($person->nickname ?: $person->fullName));
+
+                            return $name !== '' ? mb_strtoupper(mb_substr($name, 0, 1)) : '';
+                        };
+                        $monogramFirst = $havenInitial($wedding->couple->first());
+                        $monogramSecond = $havenInitial($wedding->couple->second());
+                        $showMonogram = $monogramFirst !== '' && $monogramSecond !== '';
+                    @endphp
                     @if($wedding->quote->photoUrl)
                         <div class="elementor-element elementor-element-49e6337 elementor-widget elementor-widget-image"
                             data-widget_type="image.default">
-                            <div class="haven-quote-frame">
-                                <img alt="{{ $wedding->cover->title }}" class="attachment-full size-full wp-image-1997"
-                                    loading="lazy" decoding="async" src="{{ $wedding->quote->photoUrl }}" />
+                            <div class="haven-quote-photo">
+                                <div class="haven-quote-frame">
+                                    <img alt="{{ $wedding->cover->title }}" class="attachment-full size-full wp-image-1997"
+                                        loading="lazy" decoding="async" src="{{ $wedding->quote->photoUrl }}" />
+                                </div>
+                                @if($showMonogram)
+                                    <div class="haven-monogram" aria-label="Inisial {{ $monogramFirst }} dan {{ $monogramSecond }}">
+                                        <span class="haven-monogram-letter">{{ $monogramFirst }}</span><span class="haven-monogram-amp">&amp;</span><span class="haven-monogram-letter">{{ $monogramSecond }}</span>
+                                    </div>
+                                @endif
                             </div>
+                        </div>
+                    @elseif($showMonogram)
+                        <div class="haven-monogram haven-monogram--solo" aria-label="Inisial {{ $monogramFirst }} dan {{ $monogramSecond }}">
+                            <span class="haven-monogram-letter">{{ $monogramFirst }}</span><span class="haven-monogram-amp">&amp;</span><span class="haven-monogram-letter">{{ $monogramSecond }}</span>
                         </div>
                     @endif
                     <div class="elementor-element elementor-element-f097d69 elementor-invisible elementor-widget elementor-widget-text-editor"
